@@ -46,8 +46,64 @@ export function placeMeasures(
     let running = 0;
     const written = drawn.map(d => {
         const m = first.get(d.id);
-        if (m) { running = m.endTick; return m; }
-        return { ...d, startTick: running, endTick: running };
+        if (m) {
+            running = m.endTick;
+            return m;
+        }
+        return { id: d.id, x: d.x, width: d.width, startTick: running, endTick: running };
     });
     return { played: played.length > 0 ? played : written, written };
+}
+
+function findMeasureAtTick(mData: PlacedMeasure[], tick: number): number {
+    let lo = 0, hi = mData.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (mData[mid].startTick <= tick) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+function findMeasureAtX(mData: PlacedMeasure[], x: number): number {
+    let lo = 0, hi = mData.length - 1;
+    while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (mData[mid].x <= x) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+/** Map a transport tick to its SVG global X position on the score page,
+ *  parking at the first real measure's start during the count-in measure. */
+export function tickToGlobalX(mData: PlacedMeasure[], scoreTick: number): number {
+    if (mData.length === 0) return 0;
+    const musicStartTick = mData.length > 1 ? mData[1].startTick : 0;
+    if (scoreTick <= musicStartTick) {
+        return mData.length > 1 ? mData[1].x : mData[0].x;
+    }
+    const lastM = mData[mData.length - 1];
+    if (scoreTick >= lastM.endTick) {
+        return lastM.x + lastM.width;
+    }
+    const m = mData[findMeasureAtTick(mData, scoreTick)];
+    const span = m.endTick - m.startTick;
+    if (span <= 0) return m.x;
+    return m.x + ((scoreTick - m.startTick) / span) * m.width;
+}
+
+/** Inverse of `tickToGlobalX`: map an SVG global X position on the page back
+ *  to its transport tick (for dragging/seeking the score). */
+export function globalXToTick(writtenData: PlacedMeasure[], targetGlobalX: number): number {
+    if (writtenData.length === 0) return 0;
+    const firstM = writtenData[0];
+    if (targetGlobalX <= firstM.x) return firstM.startTick;
+    const lastM = writtenData[writtenData.length - 1];
+    if (targetGlobalX >= lastM.x + lastM.width) return lastM.endTick;
+
+    const m = writtenData[findMeasureAtX(writtenData, targetGlobalX)];
+    if (m.width <= 0) return m.startTick;
+    const progress = (targetGlobalX - m.x) / m.width;
+    return m.startTick + progress * (m.endTick - m.startTick);
 }

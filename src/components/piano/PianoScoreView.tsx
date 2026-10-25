@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
+import * as Tone from 'tone';
 import { useEarVeil } from '../../hooks/useEarVeil';
 import { useLoopMarks } from '../../hooks/useLoopMarks';
-import { loadSvgImage, measureNoteLefts, measureStaffLines, sliceToSprites } from '../../utils/scoreRaster';
+import { loadSvgImage, measureNoteheadWidth, measureNoteLefts, measureStaffLines, sliceToSprites } from '../../utils/scoreRaster';
 import { useVerovio } from '../../hooks/useVerovio';
 import { useGame } from '../../context/game';
 import { useStats } from '../../context/stats';
@@ -10,19 +11,11 @@ import { extractTimemap, type TimemapData } from '../../utils/timemap';
 import { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentNames } from '../../utils/mei';
 import * as PIXI from 'pixi.js';
 import { LoopRangeSelector } from '../LoopRangeSelector';
-import { placeMeasures } from '../../utils/placeMeasures';
+import { globalXToTick, placeMeasures, tickToGlobalX, type PlacedMeasure } from '../../utils/placeMeasures';
 import { expandRepeats } from '../../utils/expandRepeats';
-import { VisualMetronome } from '../../utils/visualMetronome';
+import { heardTicks, VisualMetronome } from '../../utils/visualMetronome';
 import { useMidiNotes } from '../../hooks/useMidi';
 import { useScrollPause } from '../../hooks/useScrollPause';
-
-interface MeasureData {
-    id: string;
-    x: number;
-    width: number;
-    startTick: number;
-    endTick: number;
-}
 
 // Fix 8: single source of truth for the score background colour
 const SCORE_BG_COLOR = '#888888';
@@ -40,32 +33,11 @@ const ACCENT_HEX = 0x646cff;
  *  an exponential ease, so ~95 % of the way there in three of these. */
 const EAR_SCROLL_EASE_MS = 140;
 
-// Fix 1: binary search helpers — O(log n) instead of O(n) findIndex
-function findMeasureAtTick(mData: MeasureData[], tick: number): number {
-    let lo = 0, hi = mData.length - 1;
-    while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (mData[mid].startTick <= tick) lo = mid;
-        else hi = mid - 1;
-    }
-    return lo;
-}
-
-function findMeasureAtX(mData: MeasureData[], x: number): number {
-    let lo = 0, hi = mData.length - 1;
-    while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (mData[mid].x <= x) lo = mid;
-        else hi = mid - 1;
-    }
-    return lo;
-}
-
 /** `fill`: take the whole height it is given (the phone layout), not a band of it. */
 export const PianoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
     const { toolkit } = useVerovio();
     // Fix 7: destructure setSelectedSong for error-recovery back button
-    const { loadTimemap, seek, selectedSong, setSelectedSong, playPosition, instrument, handSelection } = useGame();
+    const { loadTimemap, seek, selectedSong, setSelectedSong, playPosition, isPlaying, waitingForNotesRef, instrument, handSelection } = useGame();
     const { sessionStats } = useStats();
 
     const [loadingMsg, setLoadingMsg] = useState<string>('Initializing Engine...');
@@ -79,17 +51,18 @@ export const PianoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
     const isDragging = useRef<boolean>(false);
 
 
-    // Fix 3: keep playPosition in a ref so the ticker never needs to be re-registered
+    // Fix 3: keep playPosition and isPlaying in refs so the ticker never needs to be re-registered
     const playPositionRef = useRef(playPosition);
-    useEffect(() => {
-        playPositionRef.current = playPosition;
-    }, [playPosition]);
+    playPositionRef.current = playPosition;
+    const isPlayingRef = useRef(isPlaying);
+    isPlayingRef.current = isPlaying;
 
     // Extracted Measure Data
-    const measureDataRef = useRef<MeasureData[]>([]);
+    const measureDataRef = useRef<PlacedMeasure[]>([]);
     /** The same measures in page order, each at its first time through: for dragging the page. */
-    const writtenDataRef = useRef<MeasureData[]>([]);
+    const writtenDataRef = useRef<PlacedMeasure[]>([]);
     const stickyWidthRef = useRef<number>(0);
+    const cursorWidthRef = useRef<number>(18);
     // The visual metronome on the cursor (utils/visualMetronome.ts), and the
     // staves' span on screen, which its wave fills.
     const metronomeRef = useRef<VisualMetronome | null>(null);
@@ -246,76 +219,52 @@ export const PianoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                         const hitLineScreenX = window.innerWidth * 0.05 + stickyWidthRef.current * scale;
                         const targetGlobalX = (hitLineScreenX - newX) / scale;
 
-                        // Fix 1: binary search instead of findIndex
-                        const mData = writtenDataRef.current;
-                        let targetTick = 0;
-                        if (mData.length > 0) {
-                            if (targetGlobalX <= mData[0].x) {
-                                targetTick = mData[0].startTick;
-                            } else if (targetGlobalX >= mData[mData.length - 1].x + mData[mData.length - 1].width) {
-                                targetTick = mData[mData.length - 1].endTick;
-                            } else {
-                                const mIndex = findMeasureAtX(mData, targetGlobalX);
-                                const m = mData[mIndex];
-                                const progress = (targetGlobalX - m.x) / m.width;
-                                targetTick = m.startTick + progress * (m.endTick - m.startTick);
-                            }
-                        }
-
-                        seek(targetTick);
+                        seek(globalXToTick(writtenDataRef.current, targetGlobalX));
                     }
                 });
 
                 // Fix 3: ticker registered here — inside initPixi — so it runs only
-                // after the app is live. Reads playPosition via ref so it never needs
-                // to be torn down and re-added on every 50 ms position update.
-                // The cursor line sits at a fixed screen X; only redraw when that changes.
-                let lastHitLineX = -1;
+                // after the app is live. Reads the audio clock directly while playing
+                // (and playPosition via ref when paused) for frame-accurate 60–120 Hz scrolling.
+                let lastCursorHeight = -1;
+                let lastCursorWidth = -1;
                 const update = () => {
                     if (!scrollContainerRef.current || !cursorRef.current) return;
 
                     const scale = scaleRef.current;
                     const hitLineScreenX = window.innerWidth * 0.05 + stickyWidthRef.current * scale;
+                    const cursorW = cursorWidthRef.current;
 
-                    // Fix 3: skip cursor redraw when position hasn't changed
-                    if (Math.abs(hitLineScreenX - lastHitLineX) > 0.5) {
+                    if (app.screen.height !== lastCursorHeight || cursorW !== lastCursorWidth) {
                         cursor.clear();
-                        cursor.rect(hitLineScreenX, 0, 4, app.screen.height);
-                        cursor.fill(ACCENT_HEX);
-                        lastHitLineX = hitLineScreenX;
+                        cursor.rect(0, 0, cursorW, app.screen.height);
+                        cursor.fill({ color: ACCENT_HEX, alpha: 0.2 });
+                        cursor.stroke({ width: 1.5, color: ACCENT_HEX, alpha: 0.85 });
+                        lastCursorHeight = app.screen.height;
+                        lastCursorWidth = cursorW;
                     }
+                    cursor.x = hitLineScreenX;
+
+                    const livePlaying =
+                        isPlayingRef.current &&
+                        !easeScrollRef.current &&
+                        waitingForNotesRef.current.length === 0 &&
+                        Tone.getTransport().state === 'started';
+                    const scoreTick = livePlaying ? Math.max(0, heardTicks()) : playPositionRef.current;
 
                     if (!isDragging.current && measureDataRef.current.length > 0) {
-                        const scoreTick = playPositionRef.current;
-
-                        const mData = measureDataRef.current;
-                        let globalX = 0;
-
-                        // Park the cursor at the first real measure while inside
-                        // the n="0" count-in measure (which doubles as the sticky
-                        // clef strip and never scrolls).
-                        const musicStartTick = mData.length > 1 ? mData[1].startTick : 0;
-                        if (scoreTick <= musicStartTick) {
-                            globalX = mData.length > 1 ? mData[1].x : mData[0].x;
-                        } else if (scoreTick >= mData[mData.length - 1].endTick) {
-                            globalX = mData[mData.length - 1].x + mData[mData.length - 1].width;
-                        } else {
-                            // Fix 1: binary search
-                            const mIndex = findMeasureAtTick(mData, scoreTick);
-                            const m = mData[mIndex];
-                            const progress = (scoreTick - m.startTick) / (m.endTick - m.startTick);
-                            globalX = m.x + progress * m.width;
-                        }
+                        const globalX = tickToGlobalX(measureDataRef.current, scoreTick);
 
                         const targetScrollX = hitLineScreenX - globalX * scale;
                         const currentX = scrollContainerRef.current.x;
-                        if (Math.abs(currentX - targetScrollX) > 0.5) {
+                        const diff = targetScrollX - currentX;
+                        if (Math.abs(diff) > 0.01) {
                             // By ear the page glides to each new place instead
                             // of jumping, always towards the latest target — a
                             // quick player skips ahead, nothing queues up.
                             // Everywhere else it is locked to the transport.
-                            scrollContainerRef.current.x = easeScrollRef.current
-                                ? currentX + (targetScrollX - currentX) * (1 - Math.exp(-app.ticker.deltaMS / EAR_SCROLL_EASE_MS))
+                            scrollContainerRef.current.x = easeScrollRef.current && Math.abs(diff) > 0.05
+                                ? currentX + diff * (1 - Math.exp(-app.ticker.deltaMS / EAR_SCROLL_EASE_MS))
                                 : targetScrollX;
                         }
                     }
@@ -333,7 +282,6 @@ export const PianoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                     const playheadEl = playheadRef.current;
                     const totalTicks = totalScoreTicksRef.current;
                     if (playheadEl && totalTicks > 0) {
-                        const scoreTick = playPositionRef.current;
                         const pct = Math.max(0, Math.min(100, (scoreTick / totalTicks) * 100));
                         playheadEl.style.left = `${pct}%`;
                     }
@@ -467,6 +415,7 @@ export const PianoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
         // the loop's repeat signs.
         const noteLeft = measureNoteLefts(hiddenDiv, svgOuterBBox.left);
         const staves = measureStaffLines(hiddenDiv, svgOuterBBox.top);
+        const noteheadSvgW = measureNoteheadWidth(hiddenDiv, staves);
 
         // Detect grand-staff midpoint for hand-selection overlays.
         // Cluster .staff elements by top-Y: smaller-Y cluster = treble (right
@@ -574,6 +523,7 @@ export const PianoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
 
         const scaleFactor = Math.min(1, appRef.current.screen.height / TEXTURE_HEIGHT);
         scaleRef.current = scaleFactor;
+        cursorWidthRef.current = Math.max(10, noteheadSvgW * scaleFactor);
 
         if (scrollContainerRef.current) {
             scrollContainerRef.current.scale.set(scaleFactor);

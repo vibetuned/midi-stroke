@@ -1,24 +1,17 @@
 import React, { useEffect, useState, useRef } from 'react';
+import * as Tone from 'tone';
 import { useVerovio } from '../../hooks/useVerovio';
 import { useGame } from '../../context/game';
 import { loadSongText } from '../../utils/songUrl';
 import { extractTimemap, type TimemapData } from '../../utils/timemap';
 import { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentNames } from '../../utils/mei';
 import * as PIXI from 'pixi.js';
-import { placeMeasures } from '../../utils/placeMeasures';
+import { globalXToTick, placeMeasures, tickToGlobalX, type PlacedMeasure } from '../../utils/placeMeasures';
 import { expandRepeats } from '../../utils/expandRepeats';
-import { VisualMetronome } from '../../utils/visualMetronome';
-import { measureStaffLines } from '../../utils/scoreRaster';
+import { heardTicks, VisualMetronome } from '../../utils/visualMetronome';
+import { measureNoteheadWidth, measureStaffLines } from '../../utils/scoreRaster';
 import { useMidiNotes } from '../../hooks/useMidi';
 import { useScrollPause } from '../../hooks/useScrollPause';
-
-interface MeasureData {
-    id: string;
-    x: number;
-    width: number;
-    startTick: number;
-    endTick: number;
-}
 
 // Fix 11: ordered loading steps used by the progress dots
 const LOADING_STEPS = ['Loading Score...', 'Rendering SVG...', 'Slicing Textures...'];
@@ -35,32 +28,11 @@ const FIT_MARGIN = 40;
 /** How far back from the cursor the metronome's trace reaches, in screen pixels. */
 const METRONOME_WIDTH = 200;
 
-// Fix 1: binary search helpers — O(log n) instead of O(n) findIndex
-function findMeasureAtTick(mData: MeasureData[], tick: number): number {
-    let lo = 0, hi = mData.length - 1;
-    while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (mData[mid].startTick <= tick) lo = mid;
-        else hi = mid - 1;
-    }
-    return lo;
-}
-
-function findMeasureAtX(mData: MeasureData[], x: number): number {
-    let lo = 0, hi = mData.length - 1;
-    while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (mData[mid].x <= x) lo = mid;
-        else hi = mid - 1;
-    }
-    return lo;
-}
-
 /** `fill`: take the whole height it is given (the phone layout), not a band of it. */
 export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
     const { toolkit } = useVerovio();
     // Fix 7: destructure setSelectedSong for error-recovery back button
-    const { loadTimemap, seek, selectedSong, setSelectedSong, playPosition } = useGame();
+    const { loadTimemap, seek, selectedSong, setSelectedSong, playPosition, isPlaying, waitingForNotesRef } = useGame();
 
     const [loadingMsg, setLoadingMsg] = useState<string>('Initializing Engine...');
     const pixiContainerRef = useRef<HTMLDivElement>(null);
@@ -71,17 +43,18 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
     const cursorRef = useRef<PIXI.Graphics | null>(null);
     const isDragging = useRef<boolean>(false);
 
-    // Fix 3: keep playPosition in a ref so the ticker never needs to be re-registered
+    // Fix 3: keep playPosition and isPlaying in refs so the ticker never needs to be re-registered
     const playPositionRef = useRef(playPosition);
-    useEffect(() => {
-        playPositionRef.current = playPosition;
-    }, [playPosition]);
+    playPositionRef.current = playPosition;
+    const isPlayingRef = useRef(isPlaying);
+    isPlayingRef.current = isPlaying;
 
     // Extracted Measure Data
-    const measureDataRef = useRef<MeasureData[]>([]);
+    const measureDataRef = useRef<PlacedMeasure[]>([]);
     /** The same measures in page order, each at its first time through: for dragging the page. */
-    const writtenDataRef = useRef<MeasureData[]>([]);
+    const writtenDataRef = useRef<PlacedMeasure[]>([]);
     const totalWidthRef = useRef<number>(0);
+    const cursorWidthRef = useRef<number>(18);
     // The visual metronome on the cursor (utils/visualMetronome.ts), and the
     // staff's span on screen, which its wave fills.
     const metronomeRef = useRef<VisualMetronome | null>(null);
@@ -178,53 +151,28 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                 });
 
                 const seekToGlobalX = (targetGlobalX: number) => {
-                    // Fix 1: binary search instead of findIndex
-                    const mData = writtenDataRef.current;
-                    let targetTick = 0;
-                    if (mData.length > 0) {
-                        if (targetGlobalX <= mData[0].x) {
-                            targetTick = mData[0].startTick;
-                        } else if (targetGlobalX >= mData[mData.length - 1].x + mData[mData.length - 1].width) {
-                            targetTick = mData[mData.length - 1].endTick;
-                        } else {
-                            const mIndex = findMeasureAtX(mData, targetGlobalX);
-                            const m = mData[mIndex];
-                            const progress = (targetGlobalX - m.x) / m.width;
-                            targetTick = m.startTick + progress * (m.endTick - m.startTick);
-                        }
-                    }
-
-                    seek(targetTick);
+                    seek(globalXToTick(writtenDataRef.current, targetGlobalX));
                 };
 
                 // Fix 3: ticker registered here so it runs after the app is live.
-                // Reads playPosition via ref; only redraws the cursor when it has moved.
-                let lastCursorX = -1;
+                // Reads live WebAudio transport clock during active playback; positions cursor via GPU transform.
+                let lastCursorHeight = -1;
+                let lastCursorWidth = -1;
                 const update = () => {
                     if (!scrollContainerRef.current || !cursorRef.current) return;
 
                     const scale = scaleRef.current;
 
                     if (!isDragging.current && measureDataRef.current.length > 0) {
-                        const scoreTick = playPositionRef.current;
+                        const scoreTick = (
+                            isPlayingRef.current &&
+                            waitingForNotesRef.current.length === 0 &&
+                            Tone.getTransport().state === 'started'
+                        )
+                            ? heardTicks()
+                            : playPositionRef.current;
 
-                        const mData = measureDataRef.current;
-                        let globalX = 0;
-
-                        // Park the cursor at the first real measure while inside
-                        // the n="0" count-in measure.
-                        const musicStartTick = mData.length > 1 ? mData[1].startTick : 0;
-                        if (scoreTick <= musicStartTick) {
-                            globalX = mData.length > 1 ? mData[1].x : mData[0].x;
-                        } else if (scoreTick >= mData[mData.length - 1].endTick) {
-                            globalX = mData[mData.length - 1].x + mData[mData.length - 1].width;
-                        } else {
-                            // Fix 1: binary search
-                            const mIndex = findMeasureAtTick(mData, scoreTick);
-                            const m = mData[mIndex];
-                            const progress = (scoreTick - m.startTick) / (m.endTick - m.startTick);
-                            globalX = m.x + progress * m.width;
-                        }
+                        const globalX = tickToGlobalX(measureDataRef.current, scoreTick);
 
                         const scoreDisplayWidth = totalWidthRef.current * scale;
                         // Scrolling: the music comes to a fixed cursor. Fitting: the page is centred and the cursor moves.
@@ -232,14 +180,17 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                             ? app.screen.width * HIT_LINE - globalX * scale
                             : (window.innerWidth - scoreDisplayWidth) / 2;
                         const targetCursorX = offsetX + globalX * scale;
+                        const cursorW = cursorWidthRef.current;
 
-                        // Fix 3: skip cursor redraw when position hasn't changed
-                        if (Math.abs(targetCursorX - lastCursorX) > 0.5) {
+                        if (app.screen.height !== lastCursorHeight || cursorW !== lastCursorWidth) {
                             cursor.clear();
-                            cursor.rect(targetCursorX, 0, 4, app.screen.height);
-                            cursor.fill(0xf5576c);
-                            lastCursorX = targetCursorX;
+                            cursor.rect(0, 0, cursorW, app.screen.height);
+                            cursor.fill({ color: 0xf5576c, alpha: 0.2 });
+                            cursor.stroke({ width: 1.5, color: 0xf5576c, alpha: 0.85 });
+                            lastCursorHeight = app.screen.height;
+                            lastCursorWidth = cursorW;
                         }
+                        cursor.x = targetCursorX;
 
                         // The metronome: a few beats back from the cursor, wherever it is.
                         const span = metronomeSpanRef.current;
@@ -247,7 +198,7 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                         metronomeRef.current?.update();
 
                         // Keep the score in place: centred, or scrolled to the cursor (no-op once there)
-                        if (Math.abs(scrollContainerRef.current.x - offsetX) > 0.5) {
+                        if (Math.abs(scrollContainerRef.current.x - offsetX) > 0.01) {
                             scrollContainerRef.current.x = offsetX;
                         }
                     }
@@ -373,6 +324,7 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
         // Fix 4: batch all getBoundingClientRect reads up front
         const svgOuterBBox = hiddenDiv.querySelector('svg')?.getBoundingClientRect() || { left: 0, top: 0, width: 0 };
         const staves = measureStaffLines(hiddenDiv, svgOuterBBox.top);
+        const noteheadSvgW = measureNoteheadWidth(hiddenDiv, staves);
         const measureBBoxes = measures.map(m => m.getBoundingClientRect());
 
         // The measures on the page, placed in time (utils/placeMeasures.ts): as
@@ -422,6 +374,7 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
 
         const scaleFactor = Math.min(1.5, appRef.current.screen.height / TEXTURE_HEIGHT);
         scaleRef.current = scaleFactor;
+        cursorWidthRef.current = Math.max(10, noteheadSvgW * scaleFactor);
 
         if (scrollContainerRef.current) {
             scrollContainerRef.current.scale.set(scaleFactor);

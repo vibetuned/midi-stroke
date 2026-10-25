@@ -108,3 +108,20 @@ export function measureStaffLines(hiddenDiv: HTMLElement, svgTop: number): Array
     });
     return staves.sort((a, b) => a.top - b.top);
 }
+
+/** Width of a rendered notehead on the page (in SVG pixels), or a fallback
+ *  derived from the staff line spacing (~1.35 staff spaces). */
+export function measureNoteheadWidth(
+    hiddenDiv: HTMLElement,
+    staves: Array<{ top: number; bottom: number }>,
+): number {
+    const head = hiddenDiv.querySelector('.notehead');
+    if (head) {
+        const w = head.getBoundingClientRect().width;
+        if (w > 4) return w;
+    }
+    if (staves.length > 0) {
+        return ((staves[0].bottom - staves[0].top) / 4) * 1.35;
+    }
+    return 18;
+}
