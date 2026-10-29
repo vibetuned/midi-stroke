@@ -157,7 +157,7 @@ eq('4. …at the tempo in force there', call.tempo.marks[0].bpm, 120);
   };
   const files = ['piano', 'saxo', 'drums'].flatMap(d => walk(join(ROOT, 'public', d)));
   const repeats = files.filter(f => /\b(left|right)="rpt(start|end|both)"|<ending\b|<repeatMark\b/.test(readFileSync(f, 'utf8')));
-  ok(`7. the library's ${files.length} scores have their repeats written out`, files.length > 500 && repeats.length === 0,
+  ok(`7. the library's ${files.length} scores have their repeats written out`, files.length > 400 && repeats.length === 0,
     `${repeats.map(f => f.slice(ROOT.length + 8)).join(', ')} — run npm run expand-repeats`);
 }
 

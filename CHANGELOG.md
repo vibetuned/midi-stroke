@@ -6,6 +6,31 @@ the way. Install channels and downloads:
 [ms.vibetuned.com/desktop](https://ms.vibetuned.com/desktop/) ·
 [GitHub releases](https://github.com/vibetuned/midi-stroke/releases).
 
+## Unreleased
+
+### Score views
+
+- **The score scrolls with the music as it is heard**, in the piano, saxophone and drums apps:
+  while it plays, the page follows the audio clock at every frame — the time the visual metronome
+  and the judging already keep — rather than the position the app takes every 50 ms, which ran a
+  tenth of a second ahead of the sound and moved in steps. Paused, waiting for your notes in
+  Practice, or by ear, it follows the playhead as before. The piano's and the saxophone's minimap
+  follow the same position.
+- **Fixed:** in Practice, the cursor jumped ahead to each note it waits for a tenth of a second
+  before the note sounded — the transport stops on the note a look-ahead early. It now plays on to
+  the note with the music and stops there as it is heard (`cursorTicks`,
+  [src/utils/visualMetronome.ts](src/utils/visualMetronome.ts)).
+- **The cursor is a band a notehead wide** — the instrument's colour, translucent and outlined —
+  rather than a 4-pixel line, so the note to play sits inside it. Its width is the score's own
+  noteheads' at the score's scale (`measureNoteheadWidth`,
+  [src/utils/scoreRaster.ts](src/utils/scoreRaster.ts)), and it moves without being redrawn.
+- The three views share one mapping between a score's time and its place on the page — for the
+  cursor and for dragging the page (`tickToGlobalX`, `globalXToTick`,
+  [src/utils/placeMeasures.ts](src/utils/placeMeasures.ts)) — guarded against a measure of no
+  length or width.
+- `npm run check:loop` counts the library as it is since the drum collections were cut to fifty
+  patterns each (468 scores); it expected more than 500 and failed.
+
 ## 1.1.0 — 2026-10-21
 
 Midi Stroke comes to Android and iOS — phones held sideways, and tablets — with the platform's own

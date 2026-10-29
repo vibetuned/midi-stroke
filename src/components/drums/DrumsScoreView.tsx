@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react';
-import * as Tone from 'tone';
 import { useVerovio } from '../../hooks/useVerovio';
 import { useGame } from '../../context/game';
 import { loadSongText } from '../../utils/songUrl';
@@ -8,7 +7,7 @@ import { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentName
 import * as PIXI from 'pixi.js';
 import { globalXToTick, placeMeasures, tickToGlobalX, type PlacedMeasure } from '../../utils/placeMeasures';
 import { expandRepeats } from '../../utils/expandRepeats';
-import { heardTicks, VisualMetronome } from '../../utils/visualMetronome';
+import { cursorTicks, VisualMetronome } from '../../utils/visualMetronome';
 import { measureNoteheadWidth, measureStaffLines } from '../../utils/scoreRaster';
 import { useMidiNotes } from '../../hooks/useMidi';
 import { useScrollPause } from '../../hooks/useScrollPause';
@@ -164,13 +163,7 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                     const scale = scaleRef.current;
 
                     if (!isDragging.current && measureDataRef.current.length > 0) {
-                        const scoreTick = (
-                            isPlayingRef.current &&
-                            waitingForNotesRef.current.length === 0 &&
-                            Tone.getTransport().state === 'started'
-                        )
-                            ? heardTicks()
-                            : playPositionRef.current;
+                        const scoreTick = cursorTicks(playPositionRef.current, isPlayingRef.current, waitingForNotesRef.current.length > 0);
 
                         const globalX = tickToGlobalX(measureDataRef.current, scoreTick);
 

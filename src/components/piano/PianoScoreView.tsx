@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from 'react';
-import * as Tone from 'tone';
 import { useEarVeil } from '../../hooks/useEarVeil';
 import { useLoopMarks } from '../../hooks/useLoopMarks';
 import { loadSvgImage, measureNoteheadWidth, measureNoteLefts, measureStaffLines, sliceToSprites } from '../../utils/scoreRaster';
@@ -13,7 +12,7 @@ import * as PIXI from 'pixi.js';
 import { LoopRangeSelector } from '../LoopRangeSelector';
 import { globalXToTick, placeMeasures, tickToGlobalX, type PlacedMeasure } from '../../utils/placeMeasures';
 import { expandRepeats } from '../../utils/expandRepeats';
-import { heardTicks, VisualMetronome } from '../../utils/visualMetronome';
+import { cursorTicks, VisualMetronome } from '../../utils/visualMetronome';
 import { useMidiNotes } from '../../hooks/useMidi';
 import { useScrollPause } from '../../hooks/useScrollPause';
 
@@ -245,12 +244,11 @@ export const PianoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                     }
                     cursor.x = hitLineScreenX;
 
-                    const livePlaying =
-                        isPlayingRef.current &&
-                        !easeScrollRef.current &&
-                        waitingForNotesRef.current.length === 0 &&
-                        Tone.getTransport().state === 'started';
-                    const scoreTick = livePlaying ? Math.max(0, heardTicks()) : playPositionRef.current;
+                    // By ear the page eases to the saved position; otherwise it
+                    // follows the music as it is heard.
+                    const scoreTick = easeScrollRef.current
+                        ? playPositionRef.current
+                        : cursorTicks(playPositionRef.current, isPlayingRef.current, waitingForNotesRef.current.length > 0);
 
                     if (!isDragging.current && measureDataRef.current.length > 0) {
                         const globalX = tickToGlobalX(measureDataRef.current, scoreTick);

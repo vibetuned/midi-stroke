@@ -57,6 +57,20 @@ export function heardTicks(): number {
     }
 }
 
+/**
+ * The tick a score's cursor shows: while the music plays, the position heard;
+ * stopped, `saved` — the game's playPosition, where a pause, a seek or a drag
+ * left it. Waiting for notes in Practice, the transport has stopped on the
+ * note and `saved` is the note, but the stop is scheduled a look-ahead (0.1 s)
+ * before the note sounds: the cursor plays on to it with the music rather
+ * than jumping there.
+ */
+export function cursorTicks(saved: number, playing: boolean, waiting: boolean): number {
+    if (!playing) return saved;
+    if (waiting) return Math.min(heardTicks(), saved);
+    return Tone.getTransport().state === 'started' ? Math.max(0, heardTicks()) : saved;
+}
+
 export class VisualMetronome {
     readonly view = new PIXI.Graphics();
     private readonly color: number;
