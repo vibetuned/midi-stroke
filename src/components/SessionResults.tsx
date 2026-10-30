@@ -19,7 +19,8 @@ import { cardStyle, closeStyle } from './dialogStyles';
  * The end of a piece: its session recorded, and the results shown — the
  * stats, this session against the ones before it, where the mistakes were on
  * a strip of the whole piece, and the visual metronome's wave for the whole
- * piece with a dot for every key played — then ↺ Replay or Play next.
+ * piece with a dot for every key played — then ↺ Replay or Play next, and
+ * after Practice, Rhythm: the same piece again, timed.
  *
  * Mounted once in each app (piano, saxophone, drums). A drum pattern loops
  * on: each pass is recorded, but there is no end to show. Learn by ear has
@@ -44,7 +45,7 @@ const GREEN = '#4ade80';
 
 export const SessionResults: React.FC = () => {
     const {
-        songCompleted, setSongCompleted, selectedSong, setSelectedSong, gameMode, timemap,
+        songCompleted, setSongCompleted, selectedSong, setSelectedSong, gameMode, setGameMode, timemap,
         instrument, handSelection, isPlaying, tempo, scoreTempo,
     } = useGame();
     const { recordPlay, recordSessionEnd, resetSession, sessionStats, getSongStats } = useStats();
@@ -100,8 +101,24 @@ export const SessionResults: React.FC = () => {
         void latestToggle.current();
     }, [selectedSong, timemap]);
 
+    // Rhythm, after Practice: the piece starts again — count-in and all — once
+    // the mode has turned, so the practice pauses are off when it does.
+    const rhythmPending = useRef(false);
+    useEffect(() => {
+        if (!rhythmPending.current || gameMode !== 'standard') return;
+        rhythmPending.current = false;
+        void latestToggle.current();
+    }, [gameMode]);
+
     if (!result) return null;
     const replay = () => { setResult(null); void togglePlay(); };
+    const rhythm = result.mode === 'practice'
+        ? () => {
+            rhythmPending.current = true;
+            setResult(null);
+            setGameMode('standard');
+        }
+        : null;
     const playNext = nextTarget && result.song === selectedSong
         ? () => {
             pending.current = { song: nextTarget, after: timemap };
@@ -110,7 +127,7 @@ export const SessionResults: React.FC = () => {
         }
         : null;
     return createPortal(
-        <ResultsDialog result={result} nextTarget={nextTarget} onClose={() => setResult(null)} onReplay={replay} onNext={playNext} />,
+        <ResultsDialog result={result} nextTarget={nextTarget} onClose={() => setResult(null)} onRhythm={rhythm} onReplay={replay} onNext={playNext} />,
         document.body,
     );
 };
@@ -119,9 +136,11 @@ const ResultsDialog: React.FC<{
     result: Result;
     nextTarget: string | null;
     onClose: () => void;
+    /** After Practice: switch to Rhythm and play the piece again. */
+    onRhythm: (() => void) | null;
     onReplay: () => void;
     onNext: (() => void) | null;
-}> = ({ result, nextTarget, onClose, onReplay, onNext }) => {
+}> = ({ result, nextTarget, onClose, onRhythm, onReplay, onNext }) => {
     const { songName } = useSongNeighbours();
     const phone = useMobileLayout();
     const { record, previous, mode } = result;
@@ -252,6 +271,9 @@ const ResultsDialog: React.FC<{
                 )}
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+                    {onRhythm && (
+                        <button onClick={onRhythm} title="Switch to Rhythm and play this piece again from the start: it plays on in time, and scores your timing" style={buttonStyle(false, true)}>Rhythm</button>
+                    )}
                     <button onClick={onReplay} title="Play this piece again from the start" style={buttonStyle(false, true)}>↺ Replay</button>
                     <button
                         onClick={() => onNext?.()}

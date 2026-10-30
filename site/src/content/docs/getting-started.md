@@ -124,7 +124,9 @@ When a piece plays to its end, its results open:
   note went unplayed. A dot in a trough is on the beat; on the slope before it,
   early; after it, late. Scroll it, or click the strip above to go to a part.
 - **↺ Replay** plays the piece again, count-in and all; **Play next** opens the
-  next piece of the collection and starts it once it has loaded.
+  next piece of the collection and starts it once it has loaded. After a
+  Practice session, **Rhythm** switches to Rhythm and plays the piece again,
+  timed.
 
 A drum pattern loops on, so it has no end to show; *By ear* keeps its own
 results.

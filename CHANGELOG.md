@@ -28,6 +28,16 @@ the way. Install channels and downloads:
   cursor and for dragging the page (`tickToGlobalX`, `globalXToTick`,
   [src/utils/placeMeasures.ts](src/utils/placeMeasures.ts)) — guarded against a measure of no
   length or width.
+
+### Results
+
+- **Rhythm, after a Practice session**: the results of a piece played in Practice have a
+  **Rhythm** button left of ↺ Replay. It switches the mode to Rhythm and plays the piece again,
+  count-in and all — the notes learnt, now in time
+  ([src/components/SessionResults.tsx](src/components/SessionResults.tsx)).
+
+### Checks
+
 - `npm run check:loop` counts the library as it is since the drum collections were cut to fifty
   patterns each (468 scores); it expected more than 500 and failed.
 

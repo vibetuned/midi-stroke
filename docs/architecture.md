@@ -344,7 +344,8 @@ metronome's wave over the whole piece (`swingAt(beatsAt(...))` at the meter's `p
 cursor's own) as a scrolling SVG, every logged key a dot on it, the strip showing and moving its
 window. ↺ Replay calls `usePlayToggle()`; Play next sets the next piece
 ([useSongNeighbours.ts](../src/hooks/useSongNeighbours.ts), the header's ◀ ▶ too) and plays it once
-its timemap has loaded. `npm run check:session`.
+its timemap has loaded; Rhythm, after a Practice session, sets the mode to `standard` and plays once
+it has turned (the practice pauses read it through an effect). `npm run check:session`.
 
 ## 7. Score assets
 
