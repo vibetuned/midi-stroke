@@ -41,6 +41,16 @@ the way. Install channels and downloads:
 - `npm run check:loop` counts the library as it is since the drum collections were cut to fifty
   patterns each (468 scores); it expected more than 500 and failed.
 
+### Building
+
+- **Debug builds carry less debug info** (`[profile.dev]` in
+  [src-tauri/Cargo.toml](src-tauri/Cargo.toml)): line tables only for the shell and the MIDI
+  plugin — file and line in panics and backtraces, but no variables for a debugger — and none for
+  the other dependencies, whose frames keep their names. A desktop debug build takes 1.1 GB instead
+  of 1.9 GB, and its static library — the one the iOS app links — 101 MB instead of 275 MB.
+- Android Studio's signed bundles and APKs, written to `src-tauri/gen/android/app/<flavour>/`, are
+  git-ignored.
+
 ## 1.1.0 — 2026-10-21
 
 Midi Stroke comes to Android and iOS — phones held sideways, and tablets — with the platform's own

@@ -18,3 +18,11 @@ keystore.properties
 
 /.tauri
 /tauri.settings.gradle
+
+# Android Studio's Generate Signed Bundle / APK writes beside the sources, in
+# app/<flavour>/<build type>/, not under build/ as the Tauri CLI does.
+/app/universal
+/app/arm64
+/app/arm
+/app/x86
+/app/x86_64

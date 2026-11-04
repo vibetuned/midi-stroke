@@ -42,6 +42,19 @@ core-foundation = "0.10"
 #   cargo build --release --features custom-protocol
 custom-protocol = ["tauri/custom-protocol"]
 
+[profile.dev]
+# File and line in panics and backtraces, without the variables and types a
+# debugger shows: full debug info made each platform's debug build several GB.
+debug = "line-tables-only"
+
+# Dependencies without any: their frames in a backtrace keep their names, and a
+# panic its file and line. The MIDI plugin, outside this workspace, keeps its lines.
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.tauri-plugin-native-midi]
+debug = "line-tables-only"
+
 [profile.release]
 # Fast-enough builds; full LTO not worth it for the shell.
 lto = false

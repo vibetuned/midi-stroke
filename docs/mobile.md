@@ -117,6 +117,9 @@ npx tauri ios dev "iPhone 17e"
 npx tauri android dev
 ```
 
+Run from Android Studio on a device with the *arm64Debug* build variant: *universal*, the default
+so that the Play bundle carries every ABI, compiles the Rust shell four times over.
+
 Debugging the page: Android — `chrome://inspect` (debug builds enable WebView debugging); iOS —
 Safari → Develop → the device (Settings → Safari → Advanced → Web Inspector on the device).
 
@@ -145,7 +148,8 @@ team's wildcard development profile):
 1. `npx tauri android build --open`
 2. In Android Studio: **Build → Generate Signed App Bundle or APK → Android App Bundle**, the
    upload key, the *universalRelease* variant.
-3. Upload the `.aab` to the Play Console: internal testing first.
+3. Upload the `.aab` to the Play Console: internal testing first. Android Studio leaves it in
+   `src-tauri/gen/android/app/universal/release/` (git-ignored).
 
 (Without the IDEs: `npx tauri android build --aab` signs with the key in `keystore.properties`;
 `npx tauri ios build --export-method app-store-connect` gives an `.ipa` for Transporter.)
