@@ -31,8 +31,9 @@
   --sl-color-black: #ffffff;
 }
 
-/* Screenshots: framed, rounded, and never wider than the prose column. */
-.sl-markdown-content img {
+/* Screenshots: framed, rounded, and never wider than the prose column.
+   Not the store badges, which are `not-content`. */
+.sl-markdown-content img:not(:where(.not-content *)) {
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 10px;
 }
@@ -40,4 +41,12 @@
 /* Musical glyphs inside prose (♭ ♯ ♮) need a font that has them. */
 .sl-markdown-content {
   font-feature-settings: normal;
+}
+
+/* The store badges' trademark credit, which Apple's guidelines ask for
+   wherever legal notices go: the foot of the home page, small. */
+.sl-markdown-content .trademarks {
+  margin-top: 3rem;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
 }

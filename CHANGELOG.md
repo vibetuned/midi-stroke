@@ -8,6 +8,13 @@ the way. Install channels and downloads:
 
 ## Unreleased
 
+### Site
+
+- **Download buttons** on the home page of <https://ms.vibetuned.com>: the App Store, Google Play
+  and GitHub Releases for the desktop builds, as on battuta's
+  ([site/src/components/Downloads.astro](site/src/components/Downloads.astro)), with the
+  stores' trademark credit at the foot of the page.
+
 ### Score views
 
 - **The score scrolls with the music as it is heard**, in the piano, saxophone and drums apps:
