@@ -6,14 +6,14 @@ the way. Install channels and downloads:
 [ms.vibetuned.com/desktop](https://ms.vibetuned.com/desktop/) ·
 [GitHub releases](https://github.com/vibetuned/midi-stroke/releases).
 
-## Unreleased
+## 1.1.1 — 2026-11-04
 
-### Site
-
-- **Download buttons** on the home page of <https://ms.vibetuned.com>: the App Store, Google Play
-  and GitHub Releases for the desktop builds, as on battuta's
-  ([site/src/components/Downloads.astro](site/src/components/Downloads.astro)), with the
-  stores' trademark credit at the foot of the page.
+The score moves with the music as you hear it: in the piano, saxophone and drums apps the page
+follows the sound at every frame, where it used to step a tenth of a second ahead of it, and in
+Practice the cursor no longer jumps to the next note before it sounds. The cursor is a band as wide
+as a notehead, the note to play inside it. After a piece played in Practice, Rhythm plays it again,
+in time. The Windows installer is back — 1.1.0 shipped without one — and the site's home page links
+the App Store, Google Play and the desktop downloads.
 
 ### Score views
 
@@ -43,6 +43,13 @@ the way. Install channels and downloads:
   count-in and all — the notes learnt, now in time
   ([src/components/SessionResults.tsx](src/components/SessionResults.tsx)).
 
+### Site
+
+- **Download buttons** on the home page of <https://ms.vibetuned.com>: the App Store, Google Play
+  and GitHub Releases for the desktop builds, as on battuta's
+  ([site/src/components/Downloads.astro](site/src/components/Downloads.astro)), with the
+  stores' trademark credit at the foot of the page.
+
 ### Checks
 
 - `npm run check:loop` counts the library as it is since the drum collections were cut to fifty
@@ -50,6 +57,10 @@ the way. Install channels and downloads:
 
 ### Building
 
+- **Fixed:** the Windows build stopped at the licences (`spawnSync npm ENOENT`): Node starts
+  `npm` — `npm.cmd` on Windows — only through a shell, which
+  [scripts/build-licenses.mjs](scripts/build-licenses.mjs) now uses. 1.1.0 shipped without its
+  Windows installer.
 - **Debug builds carry less debug info** (`[profile.dev]` in
   [src-tauri/Cargo.toml](src-tauri/Cargo.toml)): line tables only for the shell and the MIDI
   plugin — file and line in panics and backtraces, but no variables for a debugger — and none for

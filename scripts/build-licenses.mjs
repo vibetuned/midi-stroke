@@ -12,7 +12,7 @@
  *
  *   node scripts/build-licenses.mjs        (run by npm run build)
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -40,7 +40,8 @@ const url = repo => {
 // ------------------------------------------------------------ npm
 const packages = [];
 {
-    const tree = JSON.parse(execFileSync('npm', ['ls', '--omit=dev', '--all', '--json', '--long'], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString());
+    // Through a shell: on Windows npm is npm.cmd, which Node starts only through one.
+    const tree = JSON.parse(execSync('npm ls --omit=dev --all --json --long', { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString());
     const seen = new Set();
     const walk = deps => {
         for (const [name, d] of Object.entries(deps ?? {})) {
