@@ -87,7 +87,8 @@ regenerate them: `src-tauri/icons/source/README.md`.
 ## 3. Building and running
 
 You need: Xcode with the **simulator runtime matching its SDK** (Xcode → Settings → Components;
-the Tauri CLI refuses an older runtime), the Android SDK with NDK 27, a JDK (21), the Rust
+the Tauri CLI refuses an older runtime), the Android SDK with NDK 27, a JDK (21), Android Studio
+Rabbit (2026.2.1) or later for the Android project (Gradle 9.8, Android Gradle plugin 9.4), the Rust
 targets (`rustup target add aarch64-apple-ios aarch64-apple-ios-sim aarch64-linux-android
 armv7-linux-androideabi i686-linux-android x86_64-linux-android`), rustup's `llvm-tools`
 (`rustup component add llvm-tools`: Xcode 27 hides the plugin's Swift entry points in release

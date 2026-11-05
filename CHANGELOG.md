@@ -6,6 +6,26 @@ the way. Install channels and downloads:
 [ms.vibetuned.com/desktop](https://ms.vibetuned.com/desktop/) ·
 [GitHub releases](https://github.com/vibetuned/midi-stroke/releases).
 
+## Unreleased
+
+### Building
+
+- **Gradle 9.8 and the Android Gradle plugin 9.4** for the Android app
+  ([src-tauri/gen/android](src-tauri/gen/android)), with the Kotlin Gradle plugin 2.4: Gradle 9.6
+  and later no longer run the Android Gradle plugin 8. The Rust build step runs its command through
+  Gradle's `ExecOperations` (`project.exec` is gone in Gradle 9). Tauri's own Android libraries
+  still apply the `kotlin-android` plugin, so the plugin's built-in Kotlin and its new DSL are
+  turned off in `gradle.properties` until they no longer do; the app and the MIDI plugin set their
+  Kotlin target through `compilerOptions`, and the app stays on Java 8 (the plugin's default became
+  11). The release lint crashed on the Tauri CLI's `tauri.build.gradle.kts`, applied from a plain
+  string; the app applies it through `file(…)`, which lint does not follow. The Android project
+  needs Android Studio 2026.2.1 or later.
+
+### Releasing
+
+- The 1.1.1 release notes for Google Play and the App Store
+  ([docs/store-listing.md](docs/store-listing.md#release-notes)).
+
 ## 1.1.1 — 2026-11-04
 
 The score moves with the music as you hear it: in the piano, saxophone and drums apps the page

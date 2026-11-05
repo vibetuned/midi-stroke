@@ -45,7 +45,31 @@ privacy policy `https://ms.vibetuned.com/privacy/` (`site/src/content/docs/priva
 ## Release notes
 
 **Google Play** — the release's *Release notes* box (Play Console → the release → *Release
-notes*), 500 characters per language, between language tags, pasted as is:
+notes*), 500 characters per language, between language tags, pasted as is. **App Store** —
+*What's New in This Version*, on the version's page in App Store Connect, 4,000 characters.
+
+### 1.1.1
+
+Google Play:
+
+```
+<en-US>
+The score now moves with the music as you hear it, smoothly, where it used to step a little ahead of the sound. In Practice the cursor no longer jumps to the next note before it plays, and the cursor is now a band as wide as a note, with the note to play inside it. After a piece played in Practice, the new Rhythm button plays it again from the start, in time: from learning the notes to playing them in tempo.
+</en-US>
+```
+
+App Store:
+
+> - The score moves with the music as you hear it, smoothly, where it used to step a little ahead
+>   of the sound.
+> - In Practice, the cursor no longer jumps to the next note before it plays.
+> - The cursor is a band as wide as a note, with the note to play inside it.
+> - After a piece played in Practice, the new Rhythm button plays it again from the start, in
+>   time: from learning the notes to playing them in tempo.
+
+### 1.1.0 — the first release
+
+Google Play:
 
 ```
 <en-US>
@@ -53,11 +77,7 @@ Midi Stroke on Android: train piano, drums and saxophone on your own MIDI instru
 </en-US>
 ```
 
-**App Store** — *What's New in This Version* is not asked for an app's first version; from the
-next one on:
-
-> Midi Stroke on iPhone and iPad: the piano, drums and saxophone trainers, USB and Bluetooth MIDI,
-> results after every piece, and the games.
+The App Store asks for no *What's New* for an app's first version.
 
 ## Privacy answers
 

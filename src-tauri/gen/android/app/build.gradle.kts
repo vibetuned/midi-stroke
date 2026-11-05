@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -71,11 +72,19 @@ android {
     // the first alphabetically, "arm" (32-bit only); "universal" carries all four,
     // as the Tauri CLI builds it.
     productFlavors.getByName("universal").isDefault = true
-    kotlinOptions {
-        jvmTarget = "1.8"
+    // Java 8, as before AGP 9 (which defaults to 11), so that Java and Kotlin agree.
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
     buildFeatures {
         buildConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_1_8
     }
 }
 
@@ -94,4 +103,6 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.0")
 }
 
-apply(from = "tauri.build.gradle.kts")
+// Through file(): AGP 9.4's release lint follows a script applied from a plain string and
+// crashes on it ("findFirCompiledSymbol only works on compiled declarations").
+apply(from = file("tauri.build.gradle.kts"))
