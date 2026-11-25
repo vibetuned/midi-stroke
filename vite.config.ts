@@ -39,17 +39,34 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        // Precache Vite bundles + catalog JSON files
-        globPatterns: ['**/*.{js,css,html,wasm}', '*.json'],
+        // Precached — there offline from the first visit, and replaced with
+        // each deploy: the Vite bundles and the catalog JSON files, and the
+        // small fixed assets a feature cannot do without: the jazz licks, the
+        // games' sounds, the licences' texts.
+        globPatterns: ['**/*.{js,css,html,wasm}', '*.json', 'jazz/*.json', 'games/sounds/**/*.mp3', 'licenses/*.txt'],
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024, // 50 MiB (Verovio WASM is large)
+        // Cached as they are first used, once the worker has the page: the
+        // scores are too many to fetch up front. Every instrument's, so what
+        // was played online plays offline — and what the song picker's "Save
+        // for offline" puts in `mei-files` itself (components/SongSelector.tsx)
+        // is served from there.
         runtimeCaching: [
           {
-            // Cache MEI score files on first access
-            urlPattern: /\/(?:piano|drums)\/.*\.mei$/i,
+            // MEI score files: piano, drums and saxophone
+            urlPattern: /\/(?:piano|drums|saxo)\/.*\.mei$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'mei-files',
               expiration: { maxEntries: 700, maxAgeSeconds: 30 * 24 * 60 * 60 },
+            },
+          },
+          {
+            // Theory: each exercise's worksheet and model answer (public/courses/)
+            urlPattern: /\/courses\/.*\.musicxml$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'course-files',
+              expiration: { maxEntries: 1500, maxAgeSeconds: 30 * 24 * 60 * 60 },
             },
           },
           {

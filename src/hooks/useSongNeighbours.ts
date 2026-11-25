@@ -13,6 +13,14 @@ interface SongFile {
     name: string;
 }
 
+/** A song by name: a generated exercise as its builder describes it, a file by its file name. */
+export function describeSong(song: string): string {
+    const name = describeScaleUrl(song) ?? describeJazzUrl(song) ?? describeLickUrl(song)
+        ?? describeDrumUrl(song) ?? describeGrooveUrl(song) ?? song.split('/').pop() ?? song;
+    // Server URLs carry percent-encoded names; show them decoded.
+    try { return decodeURIComponent(name); } catch { return name; }
+}
+
 /**
  * The song playing, by name, and its neighbours in its collection — the
  * header's ◀ ▶ (components/SongNavigator.tsx) and the results' Play next
@@ -45,12 +53,7 @@ export function useSongNeighbours(): { songName: string; prevTarget: string | nu
     const files = [...catalogFiles, ...opfsFiles];
 
     const isLocal = selectedSong.startsWith('blob:');
-    // Server URLs carry percent-encoded names; show them decoded.
-    let songName = describeScaleUrl(selectedSong) ?? describeJazzUrl(selectedSong) ?? describeLickUrl(selectedSong)
-        ?? describeDrumUrl(selectedSong) ?? describeGrooveUrl(selectedSong) ?? selectedSong.split('/').pop() ?? selectedSong;
-    try {
-        songName = decodeURIComponent(songName);
-    } catch { /* keep raw name */ }
+    const songName = describeSong(selectedSong);
 
     // Compute prev/next within the current song's collection (path). Local-file
     // (blob:) songs aren't in any catalog list, so navigation is disabled.

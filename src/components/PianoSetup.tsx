@@ -5,7 +5,7 @@ import { getMidiState } from '../utils/midiInput';
 
 export const PianoSetup: React.FC = () => {
     const { pianoRange, setPianoRange } = useGame();
-    const [step, setStep] = useState<'intro' | 'low' | 'wait_low' | 'high' | 'wait_high' | 'done'>('intro');
+    const [step, setStep] = useState<'intro' | 'low' | 'wait_low' | 'high' | 'wait_high'>('intro');
     const [tempLow, setTempLow] = useState<number | null>(null);
     const [tempHigh, setTempHigh] = useState<number | null>(null);
 
@@ -32,19 +32,24 @@ export const PianoSetup: React.FC = () => {
                 const max = Math.max(tempLow, tempHigh);
                 console.log("Setup Done. Range:", min, max);
                 setPianoRange({ min, max });
-                setStep('done');
+                // Back to the beginning, for the next time it is asked (the ⚙ settings' Recalibrate).
+                setStep('intro');
             }
         },
     });
 
-    // If already set up, don't show
+    // If already set up, don't show: the range is remembered on the device
+    // (context/GameContext.tsx), so this is asked once — and again only from
+    // the ⚙ settings' Recalibrate, which forgets it.
     if (pianoRange) return null;
 
     return (
-        <div style={{
+        // A dialog: while it is up, a key pressed is for it — not the song's start (MidiStartHint).
+        <div role="dialog" aria-label="Piano setup" style={{
             position: 'absolute',
             top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(0,0,0,0.9)',
+            // Nearly opaque: asked again from the settings, a song and its start hint lie behind it.
+            background: 'rgba(0,0,0,0.96)',
             zIndex: 200,
             display: 'flex',
             flexDirection: 'column',

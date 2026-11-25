@@ -57,6 +57,12 @@ export function heardTicks(): number {
     }
 }
 
+/** How fast the transport is moving now, in ticks a second: turns a stretch of time into ticks. */
+export function heardTicksPerSecond(): number {
+    const transport = Tone.getTransport();
+    return (transport.bpm.value * transport.PPQ) / 60;
+}
+
 /**
  * The tick a score's cursor shows: while the music plays, the position heard;
  * stopped, `saved` — the game's playPosition, where a pause, a seek or a drag

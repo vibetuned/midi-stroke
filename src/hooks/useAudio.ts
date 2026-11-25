@@ -5,6 +5,7 @@ import { useGame } from '../context/game';
 import { createDrumKit, padForScoreNote, type DrumKit } from '../utils/drumKit';
 import { getDrumMap, voiceForInput } from '../utils/drumMap';
 import { registerPlaybackVoice, schedulePlayback } from '../utils/playback';
+import { clickTicks, pulseTicksOf } from '../utils/metronomeBeat';
 
 export function useAudio() {
     // Piano sampler for piano/theory, a reed-ish PolySynth for saxo — both
@@ -15,10 +16,15 @@ export function useAudio() {
     const drumKitRef = useRef<DrumKit | null>(null);
     const extraNodesRef = useRef<Tone.ToneAudioNode[]>([]);
     const metronomeRef = useRef<Tone.MembraneSynth | null>(null);
-    const { isAudioStarted, isMetronomeMuted, gameMode, instrument, timemap, playbackTarget, tempoLock } = useGame();
+    const { isAudioStarted, isMetronomeMuted, gameMode, instrument, timemap, playbackTarget, tempoLock, tempo } = useGame();
     // An accompaniment keeps the time itself; the click would only fight it.
     const accompaniedRef = useRef(tempoLock !== null);
     useEffect(() => { accompaniedRef.current = tempoLock !== null; }, [tempoLock]);
+    // Practice waits for the player, so it has no click. Read through a ref by
+    // the click itself: the mode changing must not rebuild the engine — the
+    // piano's samples would be fetched and decoded again at every switch.
+    const gameModeRef = useRef(gameMode);
+    useEffect(() => { gameModeRef.current = gameMode; }, [gameMode]);
     // Only the piano samples take time to arrive; the drum kit and the saxo
     // synth are ready the moment the engine is built.
     const [samplesLoaded, setSamplesLoaded] = useState(false);
@@ -138,13 +144,6 @@ export function useAudio() {
         }).toDestination();
         metronomeRef.current = metro;
 
-        // 4. Setup Transport Loop
-        const loopId = Tone.getTransport().scheduleRepeat((time) => {
-            if (gameMode !== 'practice' && !accompaniedRef.current) {
-                metro.triggerAttackRelease("C1", "8n", time);
-            }
-        }, "4n");
-
         console.log("Audio Engine Initialized");
 
         return () => {
@@ -154,12 +153,31 @@ export function useAudio() {
             extraNodesRef.current.forEach(n => n.dispose());
             extraNodesRef.current = [];
             metro.dispose();
-            Tone.getTransport().clear(loopId);
             samplerRef.current = null;
             drumKitRef.current = null;
             metronomeRef.current = null;
         };
-    }, [isAudioStarted, gameMode, instrument]);
+    }, [isAudioStarted, instrument]);
+
+    // 4. The metronome's click, on the transport: on every bar line and each
+    //    beat after it — the meter's beat as it is counted at the tempo
+    //    (utils/metronomeBeat.ts), the count-in's and the visual metronome's.
+    //    So a jig clicks in dotted quarters, a slow 6/8 in eighths, and a tune
+    //    with a pickup clicks on its beats, not between them. Scheduled again
+    //    only when the score or the beat changes, not at every step of the
+    //    tempo slider.
+    const pulseTicks = timemap ? pulseTicksOf(timemap.meter, tempo) : null;
+    useEffect(() => {
+        if (!isAudioStarted || !timemap || !pulseTicks) return;
+        const transport = Tone.getTransport();
+        const bars = [...new Set(timemap.measureTicks.values())].sort((a, b) => a - b);
+        const ids = clickTicks(bars, pulseTicks, timemap.totalTicks).map(tick => transport.schedule(time => {
+            if (gameModeRef.current !== 'practice' && !accompaniedRef.current) {
+                metronomeRef.current?.triggerAttackRelease("C1", "8n", time);
+            }
+        }, `${tick}i`));
+        return () => { ids.forEach(id => transport.clear(id)); };
+    }, [isAudioStarted, timemap, pulseTicks]);
 
     // Handle Mute — master mute: metronome + player-input instrument
     useEffect(() => {

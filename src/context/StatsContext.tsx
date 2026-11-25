@@ -1,4 +1,4 @@
-import React, { useState, useCallback, type ReactNode } from 'react';
+import React, { useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { StatsContext, type ModeStats, type SessionStats, type SongRecord } from './stats';
 import { clearSessionLog } from '../utils/sessionLog';
 import { appendHistory, type SessionRecord } from '../utils/sessionResults';
@@ -37,17 +37,58 @@ function saveStore(store: StatsStore): void {
 
 const emptySession = (): SessionStats => ({ hits: 0, wrongs: 0, goods: 0, combo: 0, maxCombo: 0, score: 0 });
 
+/** How long the store may wait to be written while keys are coming. */
+const SAVE_DELAY_MS = 2000;
+
 export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [store, setStore] = useState<StatsStore>(loadStore);
     const [sessionStats, setSessionStats] = useState<SessionStats>(emptySession);
 
-    /** Mutate the persistent store and flush to localStorage. */
-    const updateStore = useCallback((updater: (s: StatsStore) => StatsStore) => {
-        setStore(prev => {
-            const next = updater(prev);
-            saveStore(next);
-            return next;
-        });
+    // Writing the store out — every song, every session kept — is not done on
+    // each key: a count changes with every note played, and serialising all of
+    // it on the path of a key press is work the timing does not need. It is
+    // written a moment later, at most every SAVE_DELAY_MS, and at once
+    // whenever it must not be lost: at the end of a piece, when statistics are
+    // cleared, when the page is hidden or left, and when the instrument is
+    // closed (each app has its own provider, which reads the store as it opens).
+    const latestRef = useRef(store);
+    const savedRef = useRef(store);
+    const urgentRef = useRef(false);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const flush = useCallback(() => {
+        if (timerRef.current !== null) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
+        if (savedRef.current === latestRef.current) return;
+        savedRef.current = latestRef.current;
+        saveStore(latestRef.current);
+    }, []);
+    useEffect(() => {
+        latestRef.current = store;
+        if (store === savedRef.current) return;
+        if (urgentRef.current) {
+            urgentRef.current = false;
+            flush();
+        } else if (timerRef.current === null) {
+            timerRef.current = setTimeout(flush, SAVE_DELAY_MS);
+        }
+    }, [store, flush]);
+    useEffect(() => {
+        const onHidden = () => { if (document.visibilityState === 'hidden') flush(); };
+        window.addEventListener('pagehide', flush);
+        document.addEventListener('visibilitychange', onHidden);
+        return () => {
+            window.removeEventListener('pagehide', flush);
+            document.removeEventListener('visibilitychange', onHidden);
+            flush();
+        };
+    }, [flush]);
+
+    /** Change the store; it is written to localStorage a moment later, or at once when `now`. */
+    const updateStore = useCallback((updater: (s: StatsStore) => StatsStore, now = false) => {
+        if (now) urgentRef.current = true;
+        setStore(updater);
     }, []);
 
     /** Ensure a record exists for this song before mutating it. */
@@ -138,7 +179,7 @@ export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                     },
                 },
             };
-        });
+        }, true);
     }, [updateStore]);
 
     const getSongStats = useCallback((songPath: string): SongRecord | null => {
@@ -157,7 +198,7 @@ export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                 return next;
             }
             return {};
-        });
+        }, true);
     }, [updateStore]);
 
     const resetSession = useCallback(() => {

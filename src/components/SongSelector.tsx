@@ -5,6 +5,8 @@ import { buildSongUrl, catalogUrl, resolveSongUrl } from '../utils/songUrl';
 import { OPFS_PREFIX, isOpfsSupported, listOpfsSongs, importZipToOpfs, deleteOpfsCollection } from '../utils/opfs';
 import { removeAccompaniment, removeAccompanimentsUnder } from '../utils/accompaniment';
 import { useAccompaniments } from '../hooks/useAccompaniment';
+import { describeSong } from '../hooks/useSongNeighbours';
+import { rememberedSong } from '../utils/remembered';
 import { ScaleBuilder } from './ScaleBuilder';
 import { JazzScaleBuilder } from './saxo/JazzScaleBuilder';
 import { JazzLickBuilder } from './saxo/JazzLickBuilder';
@@ -93,6 +95,17 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
     );
     const [serverError, setServerError] = useState<string | null>(null);
     const [isConnecting, setIsConnecting] = useState(false);
+    // The connect field is for those who run a score server (server/README.md),
+    // not for everyone who opens the picker: it shows in a development build,
+    // on a device that has connected to one before, and when the page is
+    // opened with ?server — and stays while one is connected.
+    const [serverKnown] = useState<boolean>(() => {
+        try {
+            return localStorage.getItem('mei-server-url') !== null
+                || new URLSearchParams(window.location.search).has('server');
+        } catch { return false; }
+    });
+    const showServer = import.meta.env.DEV || serverKnown || !!serverBase;
 
     // Upload-to-server form state
     const [uploadCategory, setUploadCategory] = useState('');
@@ -135,16 +148,36 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
         [allFiles],
     );
 
+    // The piece last played on this instrument (utils/remembered.ts), offered
+    // again — "Continue" — when it is still there to open: a piece of the
+    // library or of an imported collection that is still listed, or a
+    // generated exercise, a lick, a groove, which its key alone rebuilds.
+    const lastSong = rememberedSong(instrument);
+    const lastFile = useMemo(
+        () => (lastSong && !serverBase
+            ? allFiles.find(f => buildSongUrl(null, instrument, f.path, f.name) === lastSong) ?? null
+            : null),
+        [lastSong, serverBase, allFiles, instrument],
+    );
+    const lastGenerated = !!lastSong && /^(scale|sax|drums|lick|groove):/.test(lastSong);
+    // Where it is in the picker: its collection, or the builder that made it.
+    const lastPath = lastFile ? lastFile.path
+        : !lastGenerated || !lastSong ? null
+            : lastSong.startsWith('lick:') ? LICKS_PATH
+                : lastSong.startsWith('groove:') ? GROOVES_PATH
+                    : SCALES_PATH;
+
     // Keep the current selection when it survives a reload (e.g. after an
-    // upload or ZIP import); otherwise fall back to the first collection.
+    // upload or ZIP import); otherwise open on the collection of the piece
+    // last played, or failing that the first one.
     useEffect(() => {
         if (isLoading) return;
         setSelectedPath(prev =>
             (prev === SCALES_PATH || prev === LICKS_PATH || prev === GROOVES_PATH || (prev && availablePaths.includes(prev)))
                 ? prev
-                : (availablePaths[0] ?? '')
+                : (lastPath ?? availablePaths[0] ?? '')
         );
-    }, [availablePaths, isLoading]);
+    }, [availablePaths, isLoading, lastPath]);
 
     // Pieces of the currently-selected collection.
     const recordsForPath = useMemo(
@@ -353,8 +386,19 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
         }
     };
 
-    if (!isAudioStarted || selectedSong) return null;
-    if (instrument === 'piano' && !pianoRange) return null;
+    // The piece last played, brought into view in its collection's list — and
+    // its collection in the list of collections, which on a phone is short.
+    const lastRowRef = useRef<HTMLButtonElement>(null);
+    const activeCollectionRef = useRef<HTMLButtonElement>(null);
+    const visible = isAudioStarted && !selectedSong && !(instrument === 'piano' && !pianoRange);
+    useEffect(() => {
+        if (!visible || isLoading) return;
+        activeCollectionRef.current?.scrollIntoView({ block: 'nearest' });
+        lastRowRef.current?.scrollIntoView({ block: 'center' });
+    }, [visible, isLoading, selectedPath, lastFile]);
+
+    if (!visible) return null;
+    const continueLabel = lastFile ? niceName(lastFile.name) : lastGenerated && lastSong ? describeSong(lastSong) : null;
 
     return (
         <div style={overlayStyle}>
@@ -367,8 +411,24 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
                             {allFiles.length} pieces · {availablePaths.length} collections
                         </span>
                     )}
+                    {lastSong && continueLabel && (
+                        <button
+                            onClick={() => setSelectedSong(lastSong)}
+                            title={`Open the piece you played last: ${continueLabel}`}
+                            style={continueButtonStyle}
+                        >
+                            <span aria-hidden="true">▶</span>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Continue: {continueLabel}</span>
+                        </button>
+                    )}
                     {onDismiss && (
-                        <button onClick={onDismiss} title="Cancel (Esc)" style={closeButtonStyle}>✕</button>
+                        <button
+                            onClick={onDismiss}
+                            title="Cancel (Esc)"
+                            style={{ ...closeButtonStyle, marginLeft: lastSong && continueLabel ? 0 : 'auto' }}
+                        >
+                            ✕
+                        </button>
                     )}
                 </div>
 
@@ -409,7 +469,7 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
                                 const isUploaded = p.startsWith(OPFS_PREFIX);
                                 const { total, played } = collectionStats(p);
                                 return (
-                                    <button key={p} onClick={() => setSelectedPath(p)} style={collectionButtonStyle(isActive)}>
+                                    <button key={p} ref={isActive ? activeCollectionRef : undefined} onClick={() => setSelectedPath(p)} style={collectionButtonStyle(isActive)}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                                             <div style={{ flex: 1, minWidth: 0, fontSize: '0.9rem', fontWeight: isActive ? 600 : 400 }}>
                                                 {isUploaded && '📦 '}{collectionLabel(p)}
@@ -463,16 +523,21 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
                                 {recordsForPath.map(f => {
                                     const cached = !!cacheMap[f.name];
                                     const score = bestScore(f.path, f.name);
+                                    const isLast = lastFile === f;
                                     return (
                                         <button
                                             key={f.name}
+                                            ref={isLast ? lastRowRef : undefined}
                                             onClick={() => startPiece(f.name)}
                                             title={`Play ${niceName(f.name)}`}
-                                            style={pieceButtonStyle}
+                                            style={isLast ? { ...pieceButtonStyle, border: '1px solid var(--color-accent)' } : pieceButtonStyle}
                                         >
                                             <span style={{ fontSize: '0.88rem', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                 {niceName(f.name)}
                                             </span>
+                                            {isLast && (
+                                                <span style={{ fontSize: '0.7rem', color: 'var(--color-accent)', flexShrink: 0 }}>last played</span>
+                                            )}
                                             {score !== null && (
                                                 <span style={scoreBadgeStyle(score)} title="Best precision recorded">
                                                     {Math.round(score * 100)}%
@@ -534,7 +599,7 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
                             </>
                         )}
                         <div style={{ flex: 1 }} />
-                        {serverBase ? (
+                        {!showServer ? null : serverBase ? (
                             <>
                                 <span style={{ fontSize: '0.85rem', color: '#7bd88f', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     🟢 {serverBase}
@@ -712,6 +777,14 @@ const secondaryButtonStyle: React.CSSProperties = {
     background: 'transparent', color: 'var(--color-text-secondary, #cfcfd8)',
     border: '1px solid rgba(255,255,255,0.2)', borderRadius: '50px',
     cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
+};
+
+const continueButtonStyle: React.CSSProperties = {
+    marginLeft: 'auto', minWidth: 0, maxWidth: '55%',
+    display: 'flex', alignItems: 'center', gap: '0.45rem',
+    padding: '0.4rem 0.9rem', fontSize: '0.85rem', whiteSpace: 'nowrap',
+    background: 'color-mix(in srgb, var(--color-accent) 14%, transparent)', color: 'white',
+    border: '1px solid var(--color-accent)', borderRadius: '50px', cursor: 'pointer',
 };
 
 const closeButtonStyle: React.CSSProperties = {

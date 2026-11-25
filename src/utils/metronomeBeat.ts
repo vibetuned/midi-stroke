@@ -1,8 +1,9 @@
 import { TONE_PPQ } from './timemap';
 
 /**
- * The visual metronome's arithmetic (utils/visualMetronome.ts), apart from
- * its drawing, for the checks (scripts/check-metronome.mjs).
+ * The metronome's arithmetic — the visual one's (utils/visualMetronome.ts) and
+ * the click's (hooks/useAudio.ts) — apart from the drawing and the sound, for
+ * the checks (scripts/check-metronome.mjs).
  */
 
 /** The beat of a meter, in ticks: compound meters beat in dotted quarters, other eighths in eighths. */
@@ -37,4 +38,23 @@ export function pulseTicksOf(meter: { count: number; unit: number } | undefined,
     if (!meter || meter.unit !== 8) return beatTicksOf(meter);
     if (meter.count % 3 === 0 && meter.count > 3 && bpm / 1.5 >= 50) return TONE_PPQ * 1.5;
     return TONE_PPQ / 2;
+}
+
+/**
+ * Where the metronome clicks, in ticks: on every bar line and on each beat
+ * after it within its bar — exactly where the visual metronome's wave is at
+ * its lowest (swingAt(beatsAt(…)) is 1), so the click and the arrow keep one
+ * beat. `bars`: the bar lines' ticks, rising; `endTick`: where the last bar
+ * ends.
+ */
+export function clickTicks(bars: number[], beatTicks: number, endTick: number): number[] {
+    const out: number[] = [];
+    if (!(beatTicks > 0)) return out;
+    const starts = bars.length ? bars : [0];
+    starts.forEach((start, i) => {
+        const end = i + 1 < starts.length ? starts[i + 1] : endTick;
+        // Not a beat that would fall on (or a hair before) the next bar line, which clicks itself.
+        for (let t = start; t < end - beatTicks * 0.05; t += beatTicks) out.push(t);
+    });
+    return out;
 }

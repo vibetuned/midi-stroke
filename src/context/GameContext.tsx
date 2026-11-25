@@ -7,6 +7,10 @@ import type { PlaybackTarget } from '../utils/playback';
 import type { LoopRange } from '../utils/loopRange';
 import { GameContext, TEMPO_MAX, TEMPO_MIN, type GameMode, type HandSelection } from './game';
 import { useAccompanimentFor } from '../hooks/useAccompaniment';
+import {
+    rememberHand, rememberMode, rememberPianoRange, rememberSaxoTranspose, rememberSong,
+    rememberedHand, rememberedMode, rememberedPianoRange, rememberedSaxoTranspose,
+} from '../utils/remembered';
 
 /** Where playback sends notes; remembered across sessions. */
 const PLAYBACK_TARGET_KEY = 'midi-stroke-playback-target';
@@ -68,17 +72,48 @@ export const GameProvider: React.FC<{
         try { localStorage.setItem(VISUAL_METRONOME_KEY, on ? 'on' : 'off'); } catch { /* private mode */ }
     }, []);
     const [countdown, setCountdown] = useState<string | null>(null);
-    const [pianoRange, setPianoRange] = useState<{ min: number; max: number } | null>(null);
+    // The piano's range is remembered, so the keyboard is calibrated once
+    // (utils/remembered.ts). The theory app sets a range per exercise, for
+    // its own keyboard: that one is never stored.
+    const [pianoRange, setPianoRangeState] = useState<{ min: number; max: number } | null>(
+        () => (instrument === 'piano' ? rememberedPianoRange() : null),
+    );
+    const setPianoRange = useCallback((range: { min: number; max: number } | null) => {
+        setPianoRangeState(range);
+        if (instrument === 'piano') rememberPianoRange(range);
+    }, [instrument]);
     const [playSizeTicks, setPlaySizeTicks] = useState(0);
     const [playPosition, setPlayPosition] = useState(0);
     const [timemap, setTimemap] = useState<TimemapData | null>(null);
-    const [gameMode, setGameMode] = useState<GameMode>('standard');
+    // Rhythm or Practice, as last chosen on this instrument.
+    const [gameMode, setGameModeState] = useState<GameMode>(
+        () => (instrument === 'theory' ? 'standard' : rememberedMode(instrument)),
+    );
+    const setGameMode = useCallback((mode: GameMode) => {
+        setGameModeState(mode);
+        if (instrument !== 'theory') rememberMode(instrument, mode);
+    }, [instrument]);
     const [waitingForNotes, setWaitingForNotesState] = useState<number[]>([]);
     const waitingForNotesRef = React.useRef<number[]>([]);
     const [selectedSong, setSelectedSong] = useState<string | null>(initialSong);
     const [serverBase, setServerBase] = useState<string | null>(null);
     const [songCompleted, setSongCompleted] = useState(false);
-    const [handSelection, setHandSelection] = useState<HandSelection>('both');
+    const [handSelection, setHandSelectionState] = useState<HandSelection>(
+        () => (instrument === 'piano' ? rememberedHand() : 'both'),
+    );
+    const setHandSelection = useCallback((hand: HandSelection, remember = true) => {
+        setHandSelectionState(hand);
+        if (remember && instrument === 'piano') rememberHand(hand);
+    }, [instrument]);
+    const [saxoInputTranspose, setSaxoInputTransposeState] = useState<number>(rememberedSaxoTranspose);
+    const setSaxoInputTranspose = useCallback((semitones: number) => {
+        setSaxoInputTransposeState(semitones);
+        rememberSaxoTranspose(semitones);
+    }, []);
+    // The piece last played here, for the song picker to offer again.
+    useEffect(() => {
+        if (selectedSong && instrument !== 'theory') rememberSong(instrument, selectedSong);
+    }, [selectedSong, instrument]);
     const [loopRange, setLoopRangeState] = useState<LoopRange | null>(null);
 
     const setWaitingForNotes = useCallback((notes: number[]) => {
@@ -229,6 +264,8 @@ export const GameProvider: React.FC<{
             setSongCompleted,
             handSelection,
             setHandSelection,
+            saxoInputTranspose,
+            setSaxoInputTranspose,
             loopRange,
             setLoopRange,
         }}>

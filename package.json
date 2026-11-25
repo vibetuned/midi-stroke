@@ -38,7 +38,9 @@
     "check:metronome": "node scripts/check-metronome.mjs",
     "check:countdown": "node scripts/check-countdown.mjs",
     "check:session": "node scripts/check-session.mjs",
-    "check:jumps": "node scripts/check-jumps.mjs"
+    "check:jumps": "node scripts/check-jumps.mjs",
+    "check:judge": "node scripts/check-judge.mjs",
+    "check": "node scripts/check-all.mjs"
   },
   "dependencies": {
     "@types/d3": "^7.4.3",
@@ -57,6 +59,8 @@
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
+    "@xmldom/xmldom": "^0.8.11",
+    "esbuild": "^0.27.2",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",

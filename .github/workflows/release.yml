@@ -18,7 +18,12 @@ permissions:
   contents: write
 
 jobs:
+  # No installer is built from a tag whose lint, build or checks fail (ci.yml).
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: checks
     strategy:
       fail-fast: false
       matrix:

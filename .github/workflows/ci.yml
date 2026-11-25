@@ -1,0 +1,57 @@
+name: CI
+
+# What must hold before anything ships: the lint, the build (licences,
+# type-check, bundle) and every check:* script — and the build on Windows,
+# where it has broken before without anyone seeing (1.1.0 shipped without its
+# installer: scripts/build-licenses.mjs could not start npm there).
+#
+# Runs on pull requests, and is called by deploy.yml and release.yml, whose
+# builds wait for it: a push to main is not published, and a tag is not built
+# into installers, while a check fails. `npm run check` runs the same checks
+# locally.
+
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, build, checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      # Licences, tsc -b, vite build: what deploy.yml publishes.
+      - run: npm run build
+
+      # Every check:* script of package.json (scripts/check-all.mjs).
+      - run: npm run check
+
+  windows-build:
+    name: Build on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The web build the installer wraps: the step that failed in 1.1.0.
+      - run: npm run build

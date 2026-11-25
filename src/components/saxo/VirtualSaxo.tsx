@@ -4,7 +4,8 @@ import * as Tone from 'tone';
 
 import { useMidi } from '../../hooks/useMidi';
 
-import { useGameLogic, SAXO_INPUT_TRANSPOSE_SEMITONES } from '../../hooks/useGameLogic';
+import { useGameLogic } from '../../hooks/useGameLogic';
+import { useGame } from '../../context/game';
 
 import { getSaxoFingering, type AuxKey, type SaxoFingering } from './saxoFingering';
 
@@ -280,6 +281,7 @@ const BreathMeter: React.FC<{ value: number }> = ({ value }) => {
 export const VirtualSaxo: React.FC = memo(() => {
 
     const { expectedNotes } = useGameLogic();
+    const { saxoInputTranspose } = useGame();
 
     const { activeNotes, breath, saxKeys } = useMidi();
 
@@ -321,9 +323,9 @@ export const VirtualSaxo: React.FC = memo(() => {
 
     const isOpen = !!fingering?.open;
 
-    // Visual "you're holding it" cue (assumes SAXO_INPUT_TRANSPOSE = 0).
+    // Visual "you're holding it" cue: the controller's note for the written one (the ⚙ settings' octave).
 
-    const held = earRight || (target != null && activeNotes.has(target - SAXO_INPUT_TRANSPOSE_SEMITONES));
+    const held = earRight || (target != null && activeNotes.has(target - saxoInputTranspose));
 
     // Mirrored view (default): shows the sax as the player sees their own
     // hands, which beginners find easier to follow than a front-facing chart.

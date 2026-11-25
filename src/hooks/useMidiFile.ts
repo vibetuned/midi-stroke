@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import * as Tone from 'tone';
 import { padForScoreNote } from '../utils/drumKit';
-import { drumScoreLoops } from '../utils/drumGrid';
+import { DRUM_LOOP_RESTART_TICK, drumScoreLoops } from '../utils/drumGrid';
 import type { TimemapData } from '../utils/timemap';
 import { isTrackActiveForHand, useGame } from '../context/game';
 
@@ -137,7 +137,7 @@ export const useDrumsMidiFile = () => {
             if (now >= playSizeTicks) {
                 setSongCompleted(true);
                 if (loops) {
-                    seek(144);
+                    seek(DRUM_LOOP_RESTART_TICK);
                 } else {
                     Tone.getTransport().pause();
                     setIsPlaying(false);

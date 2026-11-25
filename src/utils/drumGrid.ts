@@ -90,6 +90,13 @@ export function drumBars(tm: TimemapData): Array<{ start: number; end: number }>
     return bars.slice(1);
 }
 
+/**
+ * Where a looping pattern starts again when it reaches its end: a sixteenth
+ * before its first bar, which comes after the one-beat count-in
+ * (hooks/useMidiFile.ts useDrumsMidiFile).
+ */
+export const DRUM_LOOP_RESTART_TICK = 144;
+
 /** Does the app loop this score (a pattern), or play it through (a piece, a groove)? */
 export function drumScoreLoops(tm: TimemapData): boolean {
     return drumBars(tm).length <= LOOP_MAX_BARS;

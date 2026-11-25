@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TEMPO_MAX, TEMPO_MIN, useGame } from '../context/game';
 import { useMobileLayout } from '../hooks/useMobileLayout';
+import { usePlayToggle } from '../hooks/usePlayToggle';
+import { SAXO_INPUT_TRANSPOSES } from '../utils/remembered';
 import type { TempoMap } from '../utils/tempo';
 import { cardIconStyle, cardStyle, cardTitleStyle, closeStyle } from './dialogStyles';
 
@@ -12,6 +14,8 @@ import { cardIconStyle, cardStyle, cardTitleStyle, closeStyle } from './dialogSt
  * tempo is the song's own: GameContext). The bar keeps what is used while
  * playing: the mode, the hands, reset and play, the loop. Cards as in the 🎧
  * playback panel (dialogStyles.ts): what each does is in its title, on hover.
+ * Each instrument adds what is its own: the piano, its keyboard's range, to
+ * calibrate again; the saxophone, the octave its controller sends.
  */
 export const SettingsButton: React.FC = () => {
     const [open, setOpen] = useState(false);
@@ -49,7 +53,9 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         isMetronomeMuted, setMetronomeMuted, visualMetronome, setVisualMetronome,
         countIn, setCountIn, midiStartAnywhere, setMidiStartAnywhere, pauseOnScroll, setPauseOnScroll,
         tempo, setTempo, scoreTempo, tempoLock, instrument,
+        pianoRange, setPianoRange, saxoInputTranspose, setSaxoInputTranspose, isPlaying,
     } = useGame();
+    const togglePlay = usePlayToggle();
     const key = instrument === 'drums' ? 'pad' : instrument === 'saxo' ? 'note' : 'key';
     // A phone in landscape is wide and short: the cards side by side.
     const phone = useMobileLayout();
@@ -112,6 +118,51 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         />
     );
 
+    // The instrument's own setting, if it has one.
+    const own = instrument === 'piano' && pianoRange
+        ? (
+            <div title="The keys your keyboard has, asked once and remembered on this device. Recalibrate asks again: for another keyboard, or a wrong first answer." style={cardStyle(false)}>
+                <span style={cardIconStyle} aria-hidden="true">🎹</span>
+                <span style={{ ...cardTitleStyle, flex: 1, minWidth: 0 }}>
+                    Keyboard: {noteName(pianoRange.min)} – {noteName(pianoRange.max)}
+                    <span style={{ fontWeight: 400, color: 'var(--color-text-secondary, #9a9aa8)' }}> · {pianoRange.max - pianoRange.min + 1} keys</span>
+                </span>
+                <button
+                    onClick={() => {
+                        // The setup takes the keys from here on: the music stops for it.
+                        if (isPlaying) void togglePlay();
+                        setPianoRange(null);
+                        onClose();
+                    }}
+                    style={chipStyle(false)}
+                >
+                    Recalibrate
+                </button>
+            </div>
+        )
+        : instrument === 'saxo'
+            ? (
+                <div title="Which octave your controller sends for a note on the staff. A TravelSax sends the octave below; a keyboard, or a controller set an octave up, the staff's own. Choose the one where the notes you play are the notes that count." style={cardStyle(false)}>
+                    <span style={cardIconStyle} aria-hidden="true">🎷</span>
+                    <span style={{ ...cardTitleStyle, flex: 1, minWidth: 0 }}>Controller plays</span>
+                    <span role="radiogroup" aria-label="The octave the controller sends" style={{ display: 'flex', gap: '0.3rem', flexShrink: 0 }}>
+                        {SAXO_INPUT_TRANSPOSES.map(semitones => (
+                            <button
+                                key={semitones}
+                                role="radio"
+                                aria-checked={saxoInputTranspose === semitones}
+                                onClick={() => setSaxoInputTranspose(semitones)}
+                                title={SAXO_OCTAVE_TITLE[semitones]}
+                                style={chipStyle(saxoInputTranspose === semitones)}
+                            >
+                                {SAXO_OCTAVE_LABEL[semitones]}
+                            </button>
+                        ))}
+                    </span>
+                </div>
+            )
+            : null;
+
     return (
         <div
             style={{
@@ -140,16 +191,35 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     ? (
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
                             <div style={columnStyle}>{sound}{tempoCard}{wave}</div>
-                            <div style={columnStyle}>{count}{midStart}{scroll}</div>
+                            <div style={columnStyle}>{count}{midStart}{scroll}{own}</div>
                         </div>
                     )
-                    : <div style={columnStyle}>{sound}{tempoCard}{count}{midStart}{scroll}{wave}</div>}
+                    : <div style={columnStyle}>{sound}{tempoCard}{count}{midStart}{scroll}{wave}{own}</div>}
             </div>
         </div>
     );
 };
 
 const columnStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '0.6rem', minWidth: 0 };
+
+/** A small button on a card: a choice among a few, or something to do. */
+const chipStyle = (on: boolean): React.CSSProperties => ({
+    fontSize: '0.78rem', padding: '0.25rem 0.65rem', borderRadius: '8px', cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
+    background: on ? 'var(--color-accent)' : 'transparent', color: on ? 'white' : 'var(--color-accent)',
+    border: '1px solid var(--color-accent)',
+});
+
+const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+/** A MIDI note by name: 21 is A0, 60 is C4, 108 is C8. */
+const noteName = (midi: number) => `${NOTE_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+
+/** The saxophone's controller octaves (utils/remembered.ts): semitones added to what it sends. */
+const SAXO_OCTAVE_LABEL: Record<number, string> = { 12: '8vb', 0: 'as written', [-12]: '8va' };
+const SAXO_OCTAVE_TITLE: Record<number, string> = {
+    12: 'The controller sends the octave below the staff — a TravelSax does.',
+    0: 'The controller sends the notes as they are written on the staff.',
+    [-12]: 'The controller sends the octave above the staff.',
+};
 
 /** A setting that is on or off: a card with its icon, its name and a switch; what it does on hover. */
 const Toggle: React.FC<{ icon: React.ReactNode; label: string; detail: string; on: boolean; onChange: (on: boolean) => void }> = ({ icon, label, detail, on, onChange }) => (

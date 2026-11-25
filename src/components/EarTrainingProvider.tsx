@@ -9,7 +9,6 @@ import {
 } from '../utils/earTraining';
 import { playTimemap } from '../utils/playback';
 import { inRange } from '../utils/loopRange';
-import { SAXO_INPUT_TRANSPOSE_SEMITONES } from '../hooks/useGameLogic';
 
 /** The pause between a completed response and the longer call. */
 const BREATH_MS = 500;
@@ -22,11 +21,11 @@ const BREATH_MS = 500;
 export const EarTrainingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const {
         gameMode, setGameMode, timemap, handSelection, setHandSelection, tempo,
-        playbackTarget, seek, isPlaying, setIsPlaying, isMetronomeMuted, instrument, loopRange,
+        playbackTarget, seek, isPlaying, setIsPlaying, isMetronomeMuted, instrument, loopRange, saxoInputTranspose,
     } = useGame();
     // A saxo controller sends one octave below the written staff the score is
     // in, exactly as in the other modes (hooks/useGameLogic.ts).
-    const inputOffset = instrument === 'saxo' ? SAXO_INPUT_TRANSPOSE_SEMITONES : 0;
+    const inputOffset = instrument === 'saxo' ? saxoInputTranspose : 0;
 
     const active = gameMode === 'ear' && !!timemap;
     const staff: EarStaff = handSelection === 'left' ? 2 : 1;
@@ -139,7 +138,8 @@ export const EarTrainingProvider: React.FC<{ children: React.ReactNode }> = ({ c
         melody,
         staff,
         staves,
-        setStaff: (s: EarStaff) => setHandSelection(s === 2 ? 'left' : 'right'),
+        // The staff to train, not the hands to play with: not remembered as those.
+        setStaff: (s: EarStaff) => setHandSelection(s === 2 ? 'left' : 'right', false),
         rhythm,
         setRhythm,
         exactOctave,

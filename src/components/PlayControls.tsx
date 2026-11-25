@@ -152,7 +152,8 @@ export const PlayControls: React.FC = () => {
                         onClick={() => {
                             // By ear trains one staff: on the piano, treble
                             // unless the left hand was already chosen.
-                            if (instrument === 'piano' && handSelection === 'both') setHandSelection('right');
+                            // (Its staff, not the hands the player chose: not remembered.)
+                            if (instrument === 'piano' && handSelection === 'both') setHandSelection('right', false);
                             setGameMode('ear');
                         }}
                         title="Learn by ear: hear a phrase, play it back from memory, one more note each round"

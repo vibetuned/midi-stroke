@@ -66,6 +66,8 @@ export interface GameState {
      *  Shared by the transport and the exercise builders' audition button. */
     playbackTarget: PlaybackTarget;
     setPlaybackTarget: (target: PlaybackTarget) => void;
+    /** The keys the keyboard has (components/PianoSetup.tsx). The piano's is remembered on the
+     *  device, so it is asked once; null asks again (the ⚙ settings' Recalibrate). */
     pianoRange: { min: number; max: number } | null;
     setPianoRange: (range: { min: number; max: number } | null) => void;
     playSizeTicks: number;
@@ -76,7 +78,8 @@ export interface GameState {
      *  note onsets, durations, measure ticks and song length. */
     timemap: TimemapData | null;
     loadTimemap: (data: TimemapData) => void;
-    /** Rhythm (`standard`), Practice, or Learn by ear (`ear`, piano and saxo). */
+    /** Rhythm (`standard`), Practice, or Learn by ear (`ear`, piano and saxo). Rhythm or
+     *  Practice, whichever was last chosen on this instrument, is where it opens next time. */
     gameMode: GameMode;
     setGameMode: (mode: GameMode) => void;
     waitingForNotes: number[];
@@ -94,7 +97,13 @@ export interface GameState {
     songCompleted: boolean;
     setSongCompleted: (v: boolean) => void;
     handSelection: HandSelection;
-    setHandSelection: (h: HandSelection) => void;
+    /** The piano's hands. Remembered on the device unless `remember` is false — By ear picks
+     *  a staff of its own, which is not the hands the player chose to play with. */
+    setHandSelection: (h: HandSelection, remember?: boolean) => void;
+    /** Saxophone: semitones added to what the controller sends to reach the written staff
+     *  (utils/remembered.ts SAXO_INPUT_TRANSPOSE_SEMITONES), chosen in the ⚙ settings. */
+    saxoInputTranspose: number;
+    setSaxoInputTranspose: (semitones: number) => void;
     /** Bars chosen on the minimap (null = the whole piece): looped in rhythm
      *  and practice, the melody to learn by ear. Cleared by a new score. */
     loopRange: LoopRange | null;

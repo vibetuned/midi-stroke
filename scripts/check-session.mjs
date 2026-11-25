@@ -14,6 +14,10 @@
  *      last and the best.
  *   5. The wave on a real score: a session played exactly on its notes puts
  *      every note on a beat in a trough, starting after the count-in.
+ *   6. What is remembered between visits (src/utils/remembered.ts): the
+ *      keyboard's range, the mode, the hands, the piece last played, the
+ *      saxophone controller's octave — written and read back, and anything
+ *      that is not what was written read as the default.
  *
  *   node scripts/check-session.mjs        (npm run check:session)
  */
@@ -36,6 +40,7 @@ export { musicStartOf } from ${JSON.stringify(join(ROOT, 'src/utils/countdown.ts
 export { extractTimemap, TONE_PPQ } from ${JSON.stringify(join(ROOT, 'src/utils/timemap.ts'))};
 export { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentNames } from ${JSON.stringify(join(ROOT, 'src/utils/mei.ts'))};
 export { expandRepeats } from ${JSON.stringify(join(ROOT, 'src/utils/expandRepeats.ts'))};
+export * as R from ${JSON.stringify(join(ROOT, 'src/utils/remembered.ts'))};
 `);
 // countdown.ts (musicStartOf) imports Tone, which the checks never run: a stand-in.
 writeFileSync(join(outDir, 'tone.mjs'), 'export const now = () => 0; export const immediate = () => 0; export class MembraneSynth {}');
@@ -158,6 +163,75 @@ const czerny = load('public/piano/first_two_hand_exercises/001_Czerny_Carl_-_Op_
 // ------------------------------------------------------------ the words
 eq('formatPlayed', [E.formatPlayed(0), E.formatPlayed(61_400), E.formatPlayed(151_000)], ['0:00', '1:01', '2:31']);
 eq('describeTiming', [E.describeTiming(4), E.describeTiming(-9), E.describeTiming(18), E.describeTiming(-12)], ['on time', 'on time', '18 ms late', '12 ms early']);
+
+// ------------------------------------------------------------ 6. what is remembered
+{
+    const R = E.R;
+    // A device's storage, for the checks: Node has none worth the name.
+    const kept = new Map();
+    const storage = { getItem: k => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: k => { kept.delete(k); } };
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true, writable: true });
+
+    eq('6. nothing kept: no range, Rhythm, both hands, no piece, the TravelSax\'s octave',
+        [R.rememberedPianoRange(), R.rememberedMode('piano'), R.rememberedHand(), R.rememberedSong('piano'), R.rememberedSaxoTranspose()],
+        [null, 'standard', 'both', null, R.SAXO_INPUT_TRANSPOSE_SEMITONES]);
+    eq('6. the TravelSax sends the octave below the staff', R.SAXO_INPUT_TRANSPOSE_SEMITONES, 12);
+
+    R.rememberPianoRange({ min: 21, max: 108 });
+    eq('6. the keyboard\'s range is read back', R.rememberedPianoRange(), { min: 21, max: 108 });
+    R.rememberPianoRange(null);
+    eq('6. …and forgotten when asked (Recalibrate)', [R.rememberedPianoRange(), kept.size], [null, 0]);
+    eq('6. a range is two MIDI notes, the lower first — anything else is no range',
+        ['{"min":21,"max":108}', '{"min":108,"max":21}', '{"min":60,"max":60}', '{"min":-1,"max":60}', '{"min":0,"max":128}', '{"min":"21","max":108}', '{"min":21.5,"max":108}', '[21,108]', 'null', 'not json', '', null].map(R.parseKeyRange),
+        [{ min: 21, max: 108 }, null, null, null, null, null, null, null, null, null, null, null]);
+
+    R.rememberMode('piano', 'practice');
+    eq('6. the mode is kept per instrument', [R.rememberedMode('piano'), R.rememberedMode('saxo')], ['practice', 'standard']);
+    R.rememberMode('piano', 'ear');
+    eq('6. By ear is not where an instrument opens: the mode before it stays', R.rememberedMode('piano'), 'practice');
+    kept.set('midi-stroke-mode-piano', 'ear');
+    eq('6. …even if it were written', R.rememberedMode('piano'), 'standard');
+
+    R.rememberHand('left');
+    eq('6. the hands are read back', R.rememberedHand(), 'left');
+    kept.set('midi-stroke-hand', 'feet');
+    eq('6. …and anything else is both', R.rememberedHand(), 'both');
+
+    const songs = {
+        'piano/first_two_hand_exercises/001_Czerny_Carl_-_Op_824_-_Nr_1.mei': true,
+        'opfs:piano/My_pieces/tune.mei': true,
+        'scale:C:major:parallel': true, 'sax:Bb:bebop': true, 'drums:e=euclid': true, 'lick:10:c': true, 'groove:drummer1/session1/1': true,
+        'blob:http://localhost/1b2c': false, 'data:application/xml;base64,AAAA': false, 'https://192.168.1.2:3001/api/piano/files/a/b.mei': false, 'http://localhost:3001/api/piano/files/a/b.mei': false, '': false,
+    };
+    eq('6. a piece is remembered when its key opens it again another day: not a local file, nor a score server\'s',
+        Object.keys(songs).map(R.canRememberSong), Object.values(songs));
+    R.rememberSong('piano', 'piano/a/b.mei');
+    R.rememberSong('piano', 'blob:http://localhost/1b2c');
+    eq('6. a local file does not replace the piece remembered', R.rememberedSong('piano'), 'piano/a/b.mei');
+    eq('6. …which is the instrument\'s own', R.rememberedSong('drums'), null);
+    kept.set('midi-stroke-last-song-piano', 'https://example.org/x.mei');
+    eq('6. a server\'s piece found in storage is not offered', R.rememberedSong('piano'), null);
+
+    R.rememberSaxoTranspose(0);
+    eq('6. the controller\'s octave is read back', R.rememberedSaxoTranspose(), 0);
+    R.rememberSaxoTranspose(-12);
+    eq('6. …an octave above too', R.rememberedSaxoTranspose(), -12);
+    R.rememberSaxoTranspose(R.SAXO_INPUT_TRANSPOSE_SEMITONES);
+    eq('6. the default is not written down', kept.has('midi-stroke-saxo-input-transpose'), false);
+    for (const junk of ['7', 'abc', '', '24']) {
+        kept.set('midi-stroke-saxo-input-transpose', junk);
+        eq(`6. "${junk}" is not an octave: the default`, R.rememberedSaxoTranspose(), R.SAXO_INPUT_TRANSPOSE_SEMITONES);
+    }
+    eq('6. the octaves offered: below, as written, above', [...R.SAXO_INPUT_TRANSPOSES], [12, 0, -12]);
+
+    // Storage that refuses (private mode): nothing thrown, the defaults.
+    Object.defineProperty(globalThis, 'localStorage', { value: { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } }, configurable: true, writable: true });
+    let threw = false;
+    try { R.rememberPianoRange({ min: 1, max: 2 }); R.rememberMode('piano', 'practice'); R.rememberHand('left'); R.rememberSong('piano', 'a/b.mei'); R.rememberSaxoTranspose(0); } catch { threw = true; }
+    eq('6. storage that refuses: nothing is thrown, and the defaults are read',
+        [threw, R.rememberedPianoRange(), R.rememberedMode('piano'), R.rememberedHand(), R.rememberedSong('piano'), R.rememberedSaxoTranspose()],
+        [false, null, 'standard', 'both', null, 12]);
+}
 
 if (fails.length) {
     console.log(`✗ ${fails.length} of ${checks} checks failed:`);

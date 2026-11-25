@@ -23,7 +23,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Nothing is published while the lint, the build or a check fails (ci.yml).
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

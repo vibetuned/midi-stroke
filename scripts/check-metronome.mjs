@@ -15,6 +15,9 @@
  *   4. The app's own notes, sent back by a keyboard that echoes them (a ROLI
  *      Piano), are not key presses (src/utils/midiEcho.ts): not for the
  *      metronome's dots, not for the judging — and a key pressed by a hand is.
+ *   5. The click (src/hooks/useAudio.ts) is on every bar line and each beat
+ *      after it — where the arrow is at the bottom — on real scores: a tune
+ *      with a pickup clicks on its beats, a slow 6/8 in eighths.
  *
  *   node scripts/check-metronome.mjs        (npm run check:metronome)
  */
@@ -156,6 +159,41 @@ function load(mei, names = true) {
     E.handleMidiBytes(0x80, 72, 0);       // the echo's note-off goes through
     off();
     eq('4. through the input: the echo is dropped, the key pressed is heard, note-offs pass', heard, [74, -72]);
+}
+
+// ------------------------------------------------------------ 5. the click
+{
+    eq('5. a bar of 4/4: four clicks, from its bar line', E.clickTicks([0, 4 * Q], Q, 8 * Q), [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Q));
+    eq('5. a short bar clicks at its start, and the next bar line clicks itself', E.clickTicks([0, Q / 2, Q / 2 + 2 * Q], Q, Q / 2 + 4 * Q), [0, Q / 2, Q / 2 + Q, Q / 2 + 2 * Q, Q / 2 + 3 * Q]);
+    eq('5. no beat, no clicks', [E.clickTicks([0], 0, Q), E.clickTicks([0], NaN, Q)], [[], []]);
+    eq('5. no bar lines: from the start', E.clickTicks([], Q, 2 * Q), [0, Q]);
+
+    const files = [
+        ['public/piano/first_two_hand_exercises/001_Czerny_Carl_-_Op_824_-_Nr_1.mei', 'a 4/4 study'],
+        ...readdirSync(join(ROOT, 'public/saxo/english_folk')).filter(f => f.endsWith('.mei')).map(f => [`public/saxo/english_folk/${f}`, f.replace(/\.mei$/, '')]),
+    ];
+    let pickups = 0, offTheOldGrid = 0;
+    for (const [file, label] of files) {
+        const { tm } = load(readFileSync(join(ROOT, file), 'utf8'));
+        const bars = [...new Set(tm.measureTicks.values())].sort((a, b) => a - b);
+        const beatTicks = E.pulseTicksOf(tm.meter, tm.tempo?.initial?.bpm ?? 120);
+        const clicks = E.clickTicks(bars, beatTicks, tm.totalTicks);
+        const at = new Set(clicks);
+        ok(`5. ${label}: every click is where the arrow is at the bottom`, clicks.length > 0 && clicks.every(t => Math.abs(E.swingAt(E.beatsAt(bars, beatTicks, t)) - 1) < 1e-9));
+        ok(`5. ${label}: every bar line clicks`, bars.every(b => at.has(b)));
+        ok(`5. ${label}: in order, none twice, none past the end`, clicks.every((t, i) => (i === 0 || t > clicks[i - 1]) && t < tm.totalTicks));
+        // The old click was every quarter note from tick 0, whatever the meter and wherever the bar lines were.
+        const barTicks = (tm.meter?.count ?? 4) * 4 * Q / (tm.meter?.unit ?? 4);
+        if (bars.length > 2 && bars[2] - bars[1] < barTicks) pickups++;
+        if (bars.slice(1).some(b => b % Q !== 0)) offTheOldGrid++;
+    }
+    ok('5. the folk tunes include pickups (so the check means something)', pickups > 0, String(pickups));
+    ok('5. …and tunes whose bar lines a click every quarter from the start would have missed', offTheOldGrid > 0, String(offTheOldGrid));
+
+    const weasel = load(readFileSync(join(ROOT, 'public/saxo/english_folk', readdirSync(join(ROOT, 'public/saxo/english_folk')).find(f => f.includes('Pop Goes the Weasel'))), 'utf8')).tm;
+    const wBars = [...new Set(weasel.measureTicks.values())].sort((a, b) => a - b);
+    const perBar = bpm => E.clickTicks(wBars, E.pulseTicksOf(weasel.meter, bpm), weasel.totalTicks).filter(t => t >= wBars[2] && t < wBars[3]).length;
+    eq('5. Pop Goes the Weasel (6/8): six clicks a bar when slow, two as a jig', [perBar(60), perBar(120)], [6, 2]);
 }
 
 if (fails.length) {
