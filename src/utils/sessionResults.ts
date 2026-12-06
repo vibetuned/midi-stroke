@@ -1,11 +1,14 @@
 import { TONE_PPQ, type TimemapData } from './timemap';
-import type { SessionEvent } from './sessionLog';
+import type { SessionEvent, SessionRelease } from './sessionLog';
+import { PRESS, RELEASE, grade } from '../games/judge';
+import { judgeDynamics } from './dynamics';
 
 /**
  * A session's results, as the dialog at the end of a piece shows them
  * (components/SessionResults.tsx) and as each song keeps them, one record per
- * session, to compare the next one with (context/StatsContext.tsx). Pure, for
- * the checks (scripts/check-session.mjs).
+ * session, to compare the next one with (context/StatsContext.tsx). Made from
+ * the session's log alone (utils/sessionLog.ts). Pure, for the checks
+ * (scripts/check-session.mjs).
  */
 
 export type Hands = 'left' | 'right' | 'both';
@@ -33,6 +36,12 @@ export interface SessionRecord {
     hands?: Hands;
     /** Rhythm: the hits' timing against their notes, in ms — mean (+ late) and spread (standard deviation). */
     timing?: { meanMs: number; spreadMs: number };
+    /** Rhythm: how close each hit was, by the games' windows (games/judge.ts PRESS). */
+    grades?: { perfect: number; good: number; ok: number };
+    /** Rhythm, piano and saxophone: the notes let go — how many were held for their length, and the mean (+ late) in ms. */
+    release?: { held: number; of: number; meanMs: number };
+    /** Where the score engraves dynamics: the changes of level the playing followed, out of those it asks for. */
+    dynamics?: { followed: number; of: number };
 }
 
 /** How many records a song keeps per mode. */
@@ -43,15 +52,40 @@ export function countNotes(tm: TimemapData, staffInPlay: (staff: number) => bool
     return tm.onsets.filter(o => o.notes.some(n => staffInPlay(n.staff))).length;
 }
 
+export interface SessionCounts {
+    /** Keys that played a note (rhythm), notes answered (practice). */
+    correct: number;
+    /** Keys that played nothing the score asks for. */
+    wrongs: number;
+    /** Notes let go by. */
+    misses: number;
+    /** Notes right the first time. */
+    score: number;
+    /** The longest run of hits with no wrong key and no missed note between them. */
+    maxCombo: number;
+}
+
+/** What a session's events add up to. */
+export function countSession(events: readonly SessionEvent[]): SessionCounts {
+    const c: SessionCounts = { correct: 0, wrongs: 0, misses: 0, score: 0, maxCombo: 0 };
+    let combo = 0;
+    for (const e of events) {
+        if (e.kind === 'hit') {
+            c.correct++;
+            if (e.scored) c.score++;
+            combo++;
+            if (combo > c.maxCombo) c.maxCombo = combo;
+        } else {
+            if (e.kind === 'wrong') c.wrongs++; else c.misses++;
+            combo = 0;
+        }
+    }
+    return c;
+}
+
 export interface SessionTotals {
     at: number;
     notes: number;
-    /** Notes right the first time (the stats context's `score`). */
-    score: number;
-    correct: number;
-    /** Every wrong the stats context counted: wrong keys and, in rhythm, missed notes. */
-    wrongsCounted: number;
-    maxCombo: number;
     bpm: number;
     playedMs: number;
     hands?: Hands;
@@ -59,36 +93,87 @@ export interface SessionTotals {
     bpmAt?: (tick: number) => number;
 }
 
-/** A session's record, from the stats context's counts and the session's events. */
-export function summarizeSession(t: SessionTotals, events: readonly SessionEvent[]): SessionRecord {
-    const misses = events.filter(e => e.kind === 'miss').length;
-    const attempts = t.correct + t.wrongsCounted;
+/** A session's record, from its events and the notes let go. */
+export function summarizeSession(t: SessionTotals, events: readonly SessionEvent[], releases: readonly SessionRelease[] = []): SessionRecord {
+    const c = countSession(events);
+    const attempts = c.correct + c.wrongs + c.misses;
     const record: SessionRecord = {
         at: t.at,
-        precision: t.notes > 0 ? Math.min(1, t.score / t.notes) : 0,
-        accuracy: attempts > 0 ? t.correct / attempts : 0,
+        precision: t.notes > 0 ? Math.min(1, c.score / t.notes) : 0,
+        accuracy: attempts > 0 ? c.correct / attempts : 0,
         notes: t.notes,
-        correct: t.correct,
-        wrongs: Math.max(0, t.wrongsCounted - misses),
-        misses,
-        maxCombo: t.maxCombo,
+        correct: c.correct,
+        wrongs: c.wrongs,
+        misses: c.misses,
+        maxCombo: c.maxCombo,
         bpm: t.bpm,
         playedMs: Math.round(t.playedMs),
     };
     if (t.hands) record.hands = t.hands;
-    const timing = timingOf(events, t.bpmAt ?? t.bpm);
+    const bpm = t.bpmAt ?? t.bpm;
+    const timing = timingOf(events, bpm);
     if (timing) record.timing = timing;
+    const grades = gradesOf(events, bpm);
+    if (grades) record.grades = grades;
+    const release = releaseOf(releases, bpm);
+    if (release) record.release = release;
+    const dynamics = judgeDynamics(events);
+    if (dynamics) record.dynamics = dynamics;
     return record;
 }
 
+type Tempo = number | ((tick: number) => number);
+const msPerTickAt = (bpm: Tempo, tick: number) => 60000 / ((typeof bpm === 'number' ? bpm : bpm(tick)) * TONE_PPQ);
+
+/** A hit's distance from its note in ms (+ late), at the tempo of its tick: null for one that carries no timing. */
+export function hitMs(e: SessionEvent, bpm: Tempo): number | null {
+    return e.kind === 'hit' && e.offset !== undefined ? e.offset * msPerTickAt(bpm, e.tick) : null;
+}
+
 /** The hits' timing in ms, at a tempo or at the tempo of each hit's tick: null with fewer than three timed hits. */
-export function timingOf(events: readonly SessionEvent[], bpm: number | ((tick: number) => number)): { meanMs: number; spreadMs: number } | null {
-    const msPerTick = (tick: number) => 60000 / ((typeof bpm === 'number' ? bpm : bpm(tick)) * TONE_PPQ);
-    const ms = events.filter(e => e.kind === 'hit' && e.offset !== undefined).map(e => e.offset! * msPerTick(e.tick));
+export function timingOf(events: readonly SessionEvent[], bpm: Tempo): { meanMs: number; spreadMs: number } | null {
+    const ms = events.map(e => hitMs(e, bpm)).filter((x): x is number => x !== null);
     if (ms.length < 3) return null;
     const mean = ms.reduce((a, b) => a + b, 0) / ms.length;
     const spread = Math.sqrt(ms.reduce((a, b) => a + (b - mean) ** 2, 0) / ms.length);
     return { meanMs: Math.round(mean), spreadMs: Math.round(spread) };
+}
+
+/** How close each timed hit was — perfect, good or ok, by the games' windows: null with no timed hit. */
+export function gradesOf(events: readonly SessionEvent[], bpm: Tempo): { perfect: number; good: number; ok: number } | null {
+    const out = { perfect: 0, good: 0, ok: 0 };
+    let timed = 0;
+    for (const e of events) {
+        const ms = hitMs(e, bpm);
+        if (ms === null) continue;
+        timed++;
+        const g = grade(ms / 1000, PRESS);
+        // A hit is inside the window by the judge's own count; rounding at its edge is still a hit.
+        out[g === 'miss' ? 'ok' : g]++;
+    }
+    return timed > 0 ? out : null;
+}
+
+/**
+ * How early a note may be let go and still count as held: within the games'
+ * window for letting go (games/judge.ts RELEASE.ok), and never more than half
+ * the note — a short note has less of itself to give away.
+ */
+export function releaseToleranceMs(lengthMs: number): number {
+    return Math.min(RELEASE.ok * 1000, lengthMs / 2);
+}
+
+/** The notes let go: how many were held for their length, and the mean distance from their ends in ms (+ late). Null with fewer than three. */
+export function releaseOf(releases: readonly SessionRelease[], bpm: Tempo): { held: number; of: number; meanMs: number } | null {
+    if (releases.length < 3) return null;
+    let held = 0, sum = 0;
+    for (const r of releases) {
+        const per = msPerTickAt(bpm, r.tick);
+        const ms = r.offset * per;
+        sum += ms;
+        if (ms >= -releaseToleranceMs(r.length * per)) held++;
+    }
+    return { held, of: releases.length, meanMs: Math.round(sum / releases.length) };
 }
 
 /** A song's records with one more, the oldest dropped past HISTORY_MAX. */

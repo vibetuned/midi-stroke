@@ -3,14 +3,19 @@ import { createPortal } from 'react-dom';
 import { isTrackActiveForHand, useGame } from '../context/game';
 import { useStats } from '../context/stats';
 import type { TimemapData } from '../utils/timemap';
-import { sessionEvents, sessionPlayedMs, sessionPlaying, type SessionEvent } from '../utils/sessionLog';
+import { sessionPlaying, takeFinishedSession, type SessionEvent } from '../utils/sessionLog';
 import {
-    compareSessions, countNotes, formatPlayed, musicSpan, summarizeSession, type SessionRecord,
+    compareSessions, countNotes, formatPlayed, hitMs, musicSpan, summarizeSession, type SessionRecord,
 } from '../utils/sessionResults';
+import { PRESS, grade } from '../games/judge';
+import { askedContour, velocityTrend } from '../utils/dynamics';
 import { beatsAt, pulseTicksOf, swingAt } from '../utils/metronomeBeat';
 import { effectiveBpm } from '../utils/tempo';
 import { drumScoreLoops } from '../utils/drumGrid';
-import { usePlayToggle } from '../hooks/usePlayToggle';
+import { barBoundaries, barSpanLabel, type LoopRange } from '../utils/loopRange';
+import { mistakesRange } from '../utils/steps';
+import { songFileName } from '../utils/localScores';
+import { usePlayStart } from '../hooks/usePlayToggle';
 import { useSongNeighbours } from '../hooks/useSongNeighbours';
 import { useMobileLayout } from '../hooks/useMobileLayout';
 import { cardStyle, closeStyle } from './dialogStyles';
@@ -19,8 +24,10 @@ import { cardStyle, closeStyle } from './dialogStyles';
  * The end of a piece: its session recorded, and the results shown — the
  * stats, this session against the ones before it, where the mistakes were on
  * a strip of the whole piece, and the visual metronome's wave for the whole
- * piece with a dot for every key played — then ↺ Replay or Play next, and
- * after Practice, Rhythm: the same piece again, timed.
+ * piece with a dot for every key played, coloured by how close it was — and
+ * under it, on the same bars, how hard each key was struck, against the
+ * dynamics the score engraves where it has some — then ↺ Replay or Play
+ * next, and after Practice, Rhythm: the same piece again, timed.
  *
  * Mounted once in each app (piano, saxophone, drums). A drum pattern loops
  * on: each pass is recorded, but there is no end to show. Learn by ear has
@@ -37,57 +44,64 @@ interface Result {
     timemap: TimemapData;
     /** The beat the wave swings in (utils/metronomeBeat.ts pulseTicksOf). */
     beatTicks: number;
+    /** The tempo at a tick, as the session was played: turns a hit's distance from its note into time. */
+    bpmAt: (tick: number) => number;
 }
 
 const RED = '#f87171';
 const ORANGE = '#fb923c';
 const GREEN = '#4ade80';
+/** A key played in time, by how close: perfect, good, ok (games/judge.ts PRESS). */
+const GRADE_FILL = { perfect: '#ffffff', good: '#fde047', ok: '#f59e0b' } as const;
 
 export const SessionResults: React.FC = () => {
     const {
         songCompleted, setSongCompleted, selectedSong, setSelectedSong, gameMode, setGameMode, timemap,
-        instrument, handSelection, isPlaying, tempo, scoreTempo,
+        instrument, handSelection, isPlaying, tempo, scoreTempo, loopRange, setLoopRange, setStepping,
     } = useGame();
-    const { recordPlay, recordSessionEnd, resetSession, sessionStats, getSongStats } = useStats();
+    const { recordPlay, recordSessionEnd, getSongStats } = useStats();
     const { nextTarget } = useSongNeighbours();
     const [result, setResult] = useState<Result | null>(null);
-    const togglePlay = usePlayToggle();
+    // Everything the results start, they only start: a key on the instrument may start it too.
+    const togglePlay = usePlayStart();
     const latestToggle = useRef(togglePlay);
     useLayoutEffect(() => { latestToggle.current = togglePlay; });
 
     // Time is counted while playing (utils/sessionLog.ts).
     useEffect(() => { sessionPlaying(isPlaying); }, [isPlaying]);
 
-    // The piece has ended: record the session, show it, start a new one.
+    // The piece has ended, or a drum pattern has come round: the session was
+    // set aside at that moment (hooks/useFinishSession.ts) — its record is
+    // made from it, kept, and shown.
     useEffect(() => {
-        if (!songCompleted || !selectedSong) return;
+        if (!songCompleted) return;
+        const done = takeFinishedSession();
+        setSongCompleted(false);
+        if (!done || !selectedSong) return;
         const mode = gameMode === 'standard' ? 'rhythm' : 'practice';
-        const songName = selectedSong.split('/').pop() ?? selectedSong;
+        const songName = songFileName(selectedSong);
         const hands = instrument === 'piano' ? handSelection : 'both';
-        const events = [...sessionEvents()];
         const record = summarizeSession({
             at: Date.now(),
             notes: timemap ? countNotes(timemap, staff => isTrackActiveForHand(staff - 1, hands)) : 0,
-            score: sessionStats.score,
-            correct: mode === 'rhythm' ? sessionStats.hits : sessionStats.goods,
-            wrongsCounted: sessionStats.wrongs,
-            maxCombo: sessionStats.maxCombo,
             bpm: tempo,
             bpmAt: tick => effectiveBpm(scoreTempo, tick, tempo),
-            playedMs: sessionPlayedMs(),
+            playedMs: done.playedMs,
             hands: instrument === 'piano' ? handSelection : undefined,
-        }, events);
+        }, done.events, done.releases);
         const previous = getSongStats(selectedSong)?.[mode].sessions ?? [];
         recordPlay(selectedSong, songName, mode);
         recordSessionEnd(selectedSong, songName, mode, record);
         const loops = instrument === 'drums' && !!timemap && drumScoreLoops(timemap);
         if (timemap && !loops && gameMode !== 'ear') {
             // The transport's end reaches React as the songCompleted flag; this effect is its handler.
+            const map = scoreTempo, slider = tempo;
             // eslint-disable-next-line react-hooks/set-state-in-effect
-            setResult({ song: selectedSong, mode, record, previous, events, timemap, beatTicks: pulseTicksOf(timemap.meter, tempo) });
+            setResult({
+                song: selectedSong, mode, record, previous, events: done.events, timemap,
+                beatTicks: pulseTicksOf(timemap.meter, tempo), bpmAt: tick => effectiveBpm(map, tick, slider),
+            });
         }
-        resetSession();
-        setSongCompleted(false);
     }, [songCompleted]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Play next: the next piece starts — count-in and all — once it has loaded.
@@ -110,8 +124,26 @@ export const SessionResults: React.FC = () => {
         void latestToggle.current();
     }, [gameMode]);
 
+    // Loop the bars I missed: the bars are put on a loop, and it starts —
+    // count-in and all — once they are.
+    const loopPending = useRef<LoopRange | null>(null);
+    useEffect(() => {
+        const p = loopPending.current;
+        if (!p || loopRange?.start !== p.start || loopRange?.end !== p.end) return;
+        loopPending.current = null;
+        void latestToggle.current();
+    }, [loopRange]);
+
     if (!result) return null;
     const replay = () => { setResult(null); void togglePlay(); };
+    const loopBars = result.song === selectedSong
+        ? (range: LoopRange) => {
+            loopPending.current = range;
+            setResult(null);
+            setStepping(false);
+            setLoopRange(range);
+        }
+        : null;
     const rhythm = result.mode === 'practice'
         ? () => {
             rhythmPending.current = true;
@@ -127,7 +159,7 @@ export const SessionResults: React.FC = () => {
         }
         : null;
     return createPortal(
-        <ResultsDialog result={result} nextTarget={nextTarget} onClose={() => setResult(null)} onRhythm={rhythm} onReplay={replay} onNext={playNext} />,
+        <ResultsDialog result={result} nextTarget={nextTarget} onClose={() => setResult(null)} onRhythm={rhythm} onReplay={replay} onNext={playNext} onLoop={loopBars} />,
         document.body,
     );
 };
@@ -140,13 +172,18 @@ const ResultsDialog: React.FC<{
     onRhythm: (() => void) | null;
     onReplay: () => void;
     onNext: (() => void) | null;
-}> = ({ result, nextTarget, onClose, onRhythm, onReplay, onNext }) => {
+    /** Put a stretch of bars on a loop and play it. */
+    onLoop: ((range: LoopRange) => void) | null;
+}> = ({ result, nextTarget, onClose, onRhythm, onReplay, onNext, onLoop }) => {
     const { songName } = useSongNeighbours();
     const phone = useMobileLayout();
     const { record, previous, mode } = result;
     const rhythm = mode === 'rhythm';
     const versus = compareSessions(previous, record);
     const span = useMemo(() => musicSpan(result.timemap), [result.timemap]);
+    // Where the mistakes were thickest, as bars to go back to (utils/steps.ts).
+    const missed = useMemo(() => mistakesRange(result.timemap, result.events), [result.timemap, result.events]);
+    const missedBars = useMemo(() => (missed ? barSpanLabel(barBoundaries(result.timemap), missed.range) : ''), [missed, result.timemap]);
     const waveRef = useRef<HTMLDivElement>(null);
     // The part of the piece the wave shows, as fractions of it — the window on the strip.
     const [view, setView] = useState<[number, number]>([0, 1]);
@@ -170,6 +207,11 @@ const ResultsDialog: React.FC<{
 
     const pct = (x: number) => Math.round(x * 100);
     const timing = record.timing;
+    const { grades, release, dynamics } = record;
+    const timed = grades ? grades.perfect + grades.good + grades.ok : 0;
+    // How hard the keys were struck is worth drawing when the instrument says, and it varies.
+    const velocities = useMemo(() => result.events.filter(e => e.kind !== 'miss' && e.vel !== undefined).map(e => e.vel!), [result.events]);
+    const showVelocity = rhythm && velocities.length >= 3 && Math.max(...velocities) - Math.min(...velocities) >= 4;
     const tiles: Tile[] = [
         {
             value: `${pct(record.precision)}%`, name: 'Precision', highlight: true,
@@ -185,6 +227,18 @@ const ResultsDialog: React.FC<{
             value: Math.abs(timing.meanMs) < 10 ? 'On time' : `${Math.abs(timing.meanMs)} ms`,
             name: Math.abs(timing.meanMs) < 10 ? 'Timing' : timing.meanMs > 0 ? 'Late' : 'Early',
             title: `Your keys against their notes, on average ${Math.abs(timing.meanMs) < 10 ? 'on time' : `${Math.abs(timing.meanMs)} ms ${timing.meanMs > 0 ? 'late' : 'early'}`}, give or take ${timing.spreadMs} ms.`,
+        }] : []),
+        ...(rhythm && grades && timed > 0 ? [{
+            value: `${pct(grades.perfect / timed)}%`, name: 'Perfect',
+            title: `How close each key was to its note: ${grades.perfect} perfect (within ${PRESS.perfect * 1000} ms), ${grades.good} good (within ${PRESS.good * 1000} ms), ${grades.ok} ok (within ${PRESS.ok * 1000} ms).`,
+        }] : []),
+        ...(rhythm && release && release.of > 0 ? [{
+            value: `${pct(release.held / release.of)}%`, name: 'Held',
+            title: `Notes held for their length: ${release.held} of ${release.of}. On average you let go ${Math.abs(release.meanMs) < 15 ? 'on time' : `${Math.abs(release.meanMs)} ms ${release.meanMs < 0 ? 'early' : 'late'}`}. Notes written staccato are left out. This does not change the score.`,
+        }] : []),
+        ...(rhythm && dynamics ? [{
+            value: `${dynamics.followed}/${dynamics.of}`, name: 'Dynamics',
+            title: `Where the score goes from one level to another — p to f, an accent after a soft note — your playing went the same way ${dynamics.followed} time${dynamics.followed === 1 ? '' : 's'} out of ${dynamics.of}. Judged against your own playing, not against a number. This does not change the score.`,
         }] : []),
         { value: formatPlayed(record.playedMs), name: 'Played', title: 'Time spent playing, pauses left out.' },
     ];
@@ -230,7 +284,7 @@ const ResultsDialog: React.FC<{
                 </div>
 
                 <div style={phone ? { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem', alignItems: 'start' } : { display: 'contents' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${phone ? 78 : 84}px, 1fr))`, gap: '0.5rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${phone ? 88 : 84}px, 1fr))`, gap: '0.5rem' }}>
                         {tiles.map(t => <StatTile key={t.name} tile={t} />)}
                     </div>
                     <section style={sectionStyle}>
@@ -253,26 +307,52 @@ const ResultsDialog: React.FC<{
 
                 {rhythm && (
                     <section style={sectionStyle}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
                             <h3
                                 style={headingStyle}
-                                title="The visual metronome's wave for the whole piece: at the bottom on every beat, at the top between. Each key you played is a dot where the wave was — in a trough on the beat, on the slope before it early, after it late."
+                                title="The visual metronome's wave for the whole piece: at the bottom on every beat, at the top between. Each key you played is a dot where the wave was — in a trough on the beat, on the slope before it early, after it late — coloured by how close it was to its note."
                             >
                                 Timing
                             </h3>
-                            <Legend color="white" ring="var(--color-accent)" label="played" />
+                            <Legend color={GRADE_FILL.perfect} ring="var(--color-accent)" label="perfect" />
+                            <Legend color={GRADE_FILL.good} ring="var(--color-accent)" label="good" />
+                            <Legend color={GRADE_FILL.ok} ring="var(--color-accent)" label="ok" />
                             <Legend color={RED} label="wrong" />
                             <Legend color="transparent" ring={ORANGE} label="missed" />
                         </div>
                         <div ref={waveRef} onScroll={syncView} style={{ overflowX: 'auto', overflowY: 'hidden', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)' }}>
                             <WaveStrip result={result} span={span} height={phone ? 84 : 104} />
+                            {showVelocity && <VelocityStrip result={result} span={span} height={phone ? 58 : 72} />}
                         </div>
+                        {showVelocity && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
+                                <h3
+                                    style={headingStyle}
+                                    title="Under the wave, on the same bars: how hard each key was struck — higher is louder — and a line through them, smoothed: it rises through a crescendo and falls through a diminuendo. Where the score engraves dynamics, what it asks for is drawn behind, dashed — flat from marking to marking, sloping under a hairpin: compare the shape, not the height — every keyboard is loud in its own way."
+                                >
+                                    Dynamics
+                                </h3>
+                                <Legend color="white" ring="var(--color-accent)" label="how hard you played" />
+                                <LineLegend color="var(--color-accent)" label="its rise and fall" />
+                                {(result.events.some(e => e.want !== undefined) || (result.timemap.hairpins?.length ?? 0) > 0)
+                                    && <LineLegend color="#a78bfa" dashed label="what the score asks" />}
+                            </div>
+                        )}
                     </section>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', flexWrap: 'wrap' }}>
                     {onRhythm && (
                         <button onClick={onRhythm} title="Switch to Rhythm and play this piece again from the start: it plays on in time, and scores your timing" style={buttonStyle(false, true)}>Rhythm</button>
+                    )}
+                    {onLoop && missed && (
+                        <button
+                            onClick={() => onLoop(missed.range)}
+                            title={`Go back to where the mistakes were thickest — ${missed.mistakes} of them in ${missedBars} — on a loop, widened to where no phrase is broken. It starts after the count-in; ✕ on the loop brings the whole piece back.`}
+                            style={buttonStyle(false, true)}
+                        >
+                            ⟲ Loop {missedBars}
+                        </button>
                     )}
                     <button onClick={onReplay} title="Play this piece again from the start" style={buttonStyle(false, true)}>↺ Replay</button>
                     <button
@@ -308,6 +388,14 @@ const StatTile: React.FC<{ tile: Tile }> = ({ tile }) => (
 const Legend: React.FC<{ color: string; ring?: string; label: string }> = ({ color, ring, label }) => (
     <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.7rem', color: '#9a9aa8' }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, border: ring ? `1.5px solid ${ring}` : 'none', boxSizing: 'border-box' }} />
+        {label}
+    </span>
+);
+
+/** A line in a legend: solid for the playing's, dashed for the score's. */
+const LineLegend: React.FC<{ color: string; dashed?: boolean; label: string }> = ({ color, dashed, label }) => (
+    <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.7rem', color: '#9a9aa8' }}>
+        <svg width="18" height="8" aria-hidden="true"><line x1="1" x2="17" y1="4" y2="4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeDasharray={dashed ? '4 3' : undefined} /></svg>
         {label}
     </span>
 );
@@ -400,16 +488,25 @@ const MistakeStrip: React.FC<{
 
 /** Pixels a beat on the wave: wide enough to read each dot against its beat. */
 const PX_PER_BEAT = 44;
+/** Room either side of the strips. */
+const STRIP_PAD = 14;
+
+/** Where a tick falls across the strips — the wave and the dynamics under it share it. */
+function stripGeometry(span: { start: number; end: number }, beatTicks: number) {
+    const pxPerTick = PX_PER_BEAT / beatTicks;
+    return {
+        width: Math.ceil((span.end - span.start) * pxPerTick) + STRIP_PAD * 2,
+        xAt: (tick: number) => STRIP_PAD + (tick - span.start) * pxPerTick,
+        inPiece: (t: number) => t >= span.start - beatTicks / 2 && t <= span.end + beatTicks / 2,
+    };
+}
 
 /** The visual metronome's wave, for the whole piece, with every key played on it. Drawn once: scrolling it changes nothing here. */
 const WaveStrip = memo(function WaveStrip({ result, span, height }: { result: Result; span: { bars: number[]; start: number; end: number }; height: number }) {
-    const { beatTicks, events } = result;
-    const pad = 14;
-    const pxPerTick = PX_PER_BEAT / beatTicks;
-    const width = Math.ceil((span.end - span.start) * pxPerTick) + pad * 2;
+    const { beatTicks, events, bpmAt } = result;
+    const { width, xAt, inPiece } = stripGeometry(span, beatTicks);
     const top = 22, bottom = height - 10;
     const mid = (top + bottom) / 2, amp = (bottom - top) / 2;
-    const xAt = (tick: number) => pad + (tick - span.start) * pxPerTick;
     // At the bottom on the beat, at the top between — as on the cursor.
     const yAt = (tick: number) => mid + amp * swingAt(beatsAt(span.bars, beatTicks, tick));
     const path = useMemo(() => {
@@ -418,11 +515,17 @@ const WaveStrip = memo(function WaveStrip({ result, span, height }: { result: Re
         for (let t = span.start; t <= span.end + 1e-6; t += step) d += `${d ? 'L' : 'M'}${xAt(t).toFixed(1)},${yAt(t).toFixed(1)}`;
         return d;
     }, [span, beatTicks, height]); // eslint-disable-line react-hooks/exhaustive-deps
-    const inPiece = (t: number) => t >= span.start - beatTicks / 2 && t <= span.end + beatTicks / 2;
     const bars = span.bars.filter(b => b >= span.start && b < span.end);
+    // A key in time is coloured by how close it was (the games' windows).
+    const fillOf = (e: SessionEvent) => {
+        if (e.kind === 'wrong') return RED;
+        const ms = hitMs(e, bpmAt);
+        const g = ms === null ? 'perfect' : grade(ms / 1000, PRESS);
+        return GRADE_FILL[g === 'miss' ? 'ok' : g];
+    };
     return (
         <svg width={width} height={height} style={{ display: 'block' }} role="img" aria-label="Timing over the whole piece">
-            <line x1={pad} x2={width - pad} y1={bottom} y2={bottom} stroke="var(--color-accent)" strokeOpacity={0.2} />
+            <line x1={STRIP_PAD} x2={width - STRIP_PAD} y1={bottom} y2={bottom} stroke="var(--color-accent)" strokeOpacity={0.2} />
             {bars.map((b, i) => (
                 <g key={b}>
                     <line x1={xAt(b)} x2={xAt(b)} y1={14} y2={bottom} stroke="rgba(255,255,255,0.12)" />
@@ -434,7 +537,58 @@ const WaveStrip = memo(function WaveStrip({ result, span, height }: { result: Re
                 e.kind === 'miss'
                     ? <circle key={i} cx={xAt(e.tick)} cy={yAt(e.tick)} r={4} fill="none" stroke={ORANGE} strokeWidth={1.8} />
                     : <circle key={i} cx={xAt(e.tick)} cy={yAt(e.tick)} r={3.6}
-                        fill={e.kind === 'wrong' ? RED : 'white'} stroke={e.kind === 'wrong' ? RED : 'var(--color-accent)'} strokeWidth={1.5} />
+                        fill={fillOf(e)} stroke={e.kind === 'wrong' ? RED : 'var(--color-accent)'} strokeWidth={1.5} />
+            ))}
+        </svg>
+    );
+});
+
+/**
+ * How hard each key was struck, over the whole piece, on the bars of the wave
+ * above it: a dot per key, higher for louder, and a line through them —
+ * smoothed over a beat either side — that rises through a crescendo and falls
+ * through a diminuendo. Where the score asks for a level — a marking under
+ * the staff, a hairpin, a velocity on each note of a groove — that is drawn
+ * behind: a dashed line flat from marking to marking and sloping under a
+ * hairpin, a ring for a note's own level.
+ */
+const VelocityStrip = memo(function VelocityStrip({ result, span, height }: { result: Result; span: { bars: number[]; start: number; end: number }; height: number }) {
+    const { beatTicks, events, timemap } = result;
+    const { width, xAt, inPiece } = stripGeometry(span, beatTicks);
+    const top = 8, bottom = height - 8;
+    const yAt = (vel: number) => bottom - (Math.max(0, Math.min(127, vel)) / 127) * (bottom - top);
+    const bars = span.bars.filter(b => b >= span.start && b < span.end);
+    const marks = timemap.dynamics ?? [];
+    // What the score asks (one line: where staves differ, the first's).
+    const asked = askedContour(marks, timemap.hairpins ?? [], span);
+    // A level on the note itself, and no markings: the groove's own dynamics.
+    const perNote = marks.length === 0
+        ? events.filter(e => e.kind === 'hit' && e.want !== undefined && e.offset !== undefined && inPiece(e.tick))
+        : [];
+    const played = events.filter(e => e.kind !== 'miss' && e.vel !== undefined && inPiece(e.tick));
+    // The playing's own line: a beat either side, broken where two bars pass with nothing played.
+    const barTicks = span.bars.length > 2 ? span.bars[2] - span.bars[1] : 4 * beatTicks;
+    // (Drawn once: the strip is memoised, and scrolling it changes nothing here.)
+    const trend = velocityTrend(events.filter(e => inPiece(e.tick)), beatTicks, 2 * barTicks);
+    return (
+        <svg width={width} height={height} style={{ display: 'block', borderTop: '1px solid rgba(255,255,255,0.08)' }} role="img" aria-label="How hard each key was struck, over the whole piece">
+            {bars.map(b => <line key={b} x1={xAt(b)} x2={xAt(b)} y1={0} y2={height} stroke="rgba(255,255,255,0.08)" />)}
+            {asked.map((sg, i) => (
+                <g key={i}>
+                    <line x1={xAt(sg.start)} x2={xAt(sg.end)} y1={yAt(sg.from)} y2={yAt(sg.to)} stroke="#a78bfa" strokeOpacity={0.7} strokeWidth={2} strokeDasharray="5 4" />
+                    {sg.label && <text x={xAt(sg.start) + 3} y={Math.max(11, yAt(sg.from) - 4)} fill="#a78bfa" fontSize="11" fontStyle="italic" fontWeight="700">{sg.label}</text>}
+                </g>
+            ))}
+            {perNote.map((e, i) => (
+                <circle key={`w${i}`} cx={xAt(e.tick - e.offset!)} cy={yAt(e.want!)} r={4} fill="none" stroke="#a78bfa" strokeOpacity={0.8} strokeWidth={1.4} />
+            ))}
+            {trend.map((line, i) => (
+                <polyline key={`t${i}`} points={line.map(p => `${xAt(p.tick).toFixed(1)},${yAt(p.vel).toFixed(1)}`).join(' ')}
+                    fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeOpacity={0.9} />
+            ))}
+            {played.map((e, i) => (
+                <circle key={i} cx={xAt(e.tick)} cy={yAt(e.vel!)} r={2.4}
+                    fill={e.kind === 'wrong' ? RED : 'white'} stroke={e.kind === 'wrong' ? RED : 'var(--color-accent)'} strokeWidth={1} fillOpacity={0.85} />
             ))}
         </svg>
     );

@@ -4,6 +4,7 @@ import { lickMeiForUrl } from './jazzLicks';
 import { grooveMeiForUrl } from './grooveMidi';
 import { drumDataUrl, parseDrumUrl } from './drumPatternGen';
 import { OPFS_PREFIX, readOpfsSong } from './opfs';
+import { LOCAL_PREFIX, localScoreText } from './localScores';
 
 /**
  * URL of the song catalog: the score server's manifest when connected,
@@ -64,6 +65,7 @@ export function resolveSongUrl(selectedSong: string): string {
     if (
         selectedSong.startsWith('/') ||
         selectedSong.startsWith('blob:') ||
+        selectedSong.startsWith(LOCAL_PREFIX) ||
         selectedSong.startsWith(OPFS_PREFIX) ||
         /^https?:\/\//i.test(selectedSong)
     ) {
@@ -82,6 +84,12 @@ export function resolveSongUrl(selectedSong: string): string {
 export async function loadSongText(selectedSong: string): Promise<string> {
     if (selectedSong.startsWith(OPFS_PREFIX)) {
         return readOpfsSong(selectedSong);
+    }
+    // A file opened for the session: held in memory under its name (utils/localScores.ts).
+    if (selectedSong.startsWith(LOCAL_PREFIX)) {
+        const text = localScoreText(selectedSong);
+        if (text === null) throw new Error(`${selectedSong.slice(LOCAL_PREFIX.length)} is no longer open: choose the file again`);
+        return text;
     }
     // A saxophone lick: written out from the Jazzomat licks, fetched as needed (utils/jazzLicks.ts).
     if (selectedSong.startsWith('lick:')) {

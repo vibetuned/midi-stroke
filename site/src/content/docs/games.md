@@ -131,3 +131,8 @@ heard by InSight.
 Every device takes a moment to play a sound and to notice a key. Choose **⏱ Calibrate timing**
 once and tap along to eight clicks. The games then take that moment off, so a hit on the beat
 counts as on the beat.
+
+The piano, the saxophone and the drums take the same moment off, and measure it from their own
+⚙ settings ([Timing](../getting-started/#settings)). A MIDI key reaches the app a little sooner
+than a touch or the space bar, so a measure taken on MIDI keys is kept for what you play on MIDI,
+and one taken by tapping for what you tap; until you have both, each stands in for the other.

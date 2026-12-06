@@ -5,10 +5,10 @@ import { loadSongText } from '../../utils/songUrl';
 import { extractTimemap, type TimemapData } from '../../utils/timemap';
 import { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentNames } from '../../utils/mei';
 import * as PIXI from 'pixi.js';
-import { globalXToTick, placeMeasures, tickToGlobalX, type PlacedMeasure } from '../../utils/placeMeasures';
+import { globalXToTick, placeScore, tickToGlobalX, type Placed, type PlacedMeasure, type ScrollAnchor } from '../../utils/placeMeasures';
 import { expandRepeats } from '../../utils/expandRepeats';
 import { cursorTicks, VisualMetronome } from '../../utils/visualMetronome';
-import { measureNoteheadWidth, measureStaffLines } from '../../utils/scoreRaster';
+import { measureNoteheadLefts, measureNoteheadWidth, measureStaffLines } from '../../utils/scoreRaster';
 import { useMidiNotes } from '../../hooks/useMidi';
 import { useScrollPause } from '../../hooks/useScrollPause';
 
@@ -58,14 +58,25 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
     // staff's span on screen, which its wave fills.
     const metronomeRef = useRef<VisualMetronome | null>(null);
     const metronomeSpanRef = useRef<{ top: number; bottom: number } | null>(null);
-    useMidiNotes({ onNoteOn: () => metronomeRef.current?.hit() });
+    useMidiNotes({ onNoteOn: note => metronomeRef.current?.hit(note.timestamp) });
     // Dragging the score stops it; with "Pause while scrolling" off, it plays on when let go.
     const scrollPause = useScrollPause();
     const scrollPauseRef = useRef(scrollPause);
     // Shown or not (the ∿ button by the transport); read by the ticker, which is registered once.
-    const { visualMetronome } = useGame();
+    const { visualMetronome, scrollAnchor } = useGame();
     const metronomeOnRef = useRef(visualMetronome);
     useEffect(() => { metronomeOnRef.current = visualMetronome; }, [visualMetronome]);
+    // The page placed both ways (utils/placeMeasures.ts), and the one the ⚙ settings choose: changed
+    // there, the measures the ticker and the drag read are the other set, with nothing drawn again.
+    const placedRef = useRef<Record<ScrollAnchor, Placed> | null>(null);
+    const scrollAnchorRef = useRef(scrollAnchor);
+    useEffect(() => {
+        scrollAnchorRef.current = scrollAnchor;
+        const placed = placedRef.current?.[scrollAnchor];
+        if (!placed) return;
+        measureDataRef.current = placed.played;
+        writtenDataRef.current = placed.written;
+    }, [scrollAnchor]);
     const scaleRef = useRef<number>(1);
     /** Too wide for the screen: the page scrolls under a fixed cursor. */
     const scrollingRef = useRef<boolean>(false);
@@ -319,10 +330,14 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
         const staves = measureStaffLines(hiddenDiv, svgOuterBBox.top);
         const noteheadSvgW = measureNoteheadWidth(hiddenDiv, staves);
         const measureBBoxes = measures.map(m => m.getBoundingClientRect());
+        // Each notehead's left edge, for placing the page by the notes.
+        const headLeft = measureNoteheadLefts(hiddenDiv, svgOuterBBox.left);
 
         // The measures on the page, placed in time (utils/placeMeasures.ts): as
         // played, a repeat's second time on the bars it repeats, for following
         // the playhead; as written, for finding the time at a place on the page.
+        // Placed both ways — by the bar lines and by the notes — for the ⚙
+        // setting to choose between.
         // Measure ticks come from the Verovio timemap: exact values that handle
         // the n="0" count-in measure, pickups, meter changes and irregular bars.
         // The SVG measure ids match the timemap ids because both come from the
@@ -342,7 +357,9 @@ export const DrumsScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
                 : bbox.width;
             return { id: m.id, x, width };
         });
-        const { played: mData, written } = placeMeasures(drawn, timemapData);
+        const placed = placeScore(drawn, timemapData, headLeft);
+        placedRef.current = placed;
+        const { played: mData, written } = placed[scrollAnchorRef.current];
 
         measureDataRef.current = mData;
         writtenDataRef.current = written;

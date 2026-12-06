@@ -34,7 +34,10 @@ single timemap the app derives:
   erased so a held note is one event,
 - **practice pause points**, scheduled directly on the Tone transport at
   exact ticks (no polling — 32nd notes can't be skipped),
-- **scoring windows** for rhythm mode, and song length.
+- **the judge's notes** for rhythm mode — which keys play which moment, and
+  until when — and song length,
+- the score's **dynamics** and **slurs**, for the results and for cutting a
+  piece into steps.
 
 Scores don't need a count-in measure: at load time the app injects a
 one-beat rest measure (`n="0"`, one rest per staff) into any MEI whose first
@@ -57,16 +60,37 @@ step into the files and checks each result against Verovio playing the
 original, the same notes at the same times. `npm run check:loop` fails while
 any score in `public/` still has a repeat sign.
 
+## Timing
+
+The transport schedules a tenth of a second ahead of the sound, so nothing is
+timed on it. The cursor follows the music as it is **heard**; a key is judged
+on the clock it was **played** on — what was heard as it went down, less the
+setup's delay, measured by playing along to clicks. Rhythm mode's judge is a
+pure module with one window (170 ms either side of a note, at any tempo), and
+a session's record is made from its log of keys alone. The games share the
+windows and the measured delay. In the repository: `docs/judging.md`.
+
+## Checks
+
+Every pure module has a check that runs in Node with the app's own code,
+Verovio's WASM and real scores: `npm run check:<name>`, and `npm run check`
+for all of them. A workflow runs the lint, the build and every check — and the
+build on Windows — on pull requests; publishing the site and building a
+release both wait for it.
+
 ## Local development
 
 ```sh
 npm install
 npm run dev          # https on LAN if certs/ exist (Web MIDI needs a secure context)
 npm run build        # web app
+npm run lint         # eslint
+npm run check        # every check:* script, as CI runs them
 npm run tauri dev    # desktop shell
 cd site && npm install && npm run dev   # this docs site
 ```
 
 Deployment: pushing `main` publishes this site to the root of
 ms.vibetuned.com with the app under `/app/`; pushing a `v*` tag builds the
-desktop bundles into a draft GitHub release.
+desktop bundles into a draft GitHub release. Both run the checks first, and
+stop if one fails.

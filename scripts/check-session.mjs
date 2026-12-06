@@ -5,9 +5,12 @@
  *
  *   1. The log: events kept in order, time counted only while playing, both
  *      cleared together — and still counting after a clear mid-play.
- *   2. The record: missed notes told apart from wrong keys, precision out of
- *      the notes to play, accuracy as the header shows it, the hits' timing in
- *      ms — at one tempo and across a tempo change.
+ *   2. The record, made from the log alone: missed notes told apart from
+ *      wrong keys, precision out of the notes to play, accuracy as the header
+ *      shows it, the hits' timing in ms — at one tempo and across a tempo
+ *      change — how close each was, the notes let go; and the end of a
+ *      session: the judge asked first, the session set aside, the next one
+ *      starting from nothing.
  *   3. The notes to play on a real score: a chord is one, and one hand plays
  *      only its own staff's.
  *   4. The history: the newest kept past fifty; this session against the
@@ -41,6 +44,7 @@ export { extractTimemap, TONE_PPQ } from ${JSON.stringify(join(ROOT, 'src/utils/
 export { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentNames } from ${JSON.stringify(join(ROOT, 'src/utils/mei.ts'))};
 export { expandRepeats } from ${JSON.stringify(join(ROOT, 'src/utils/expandRepeats.ts'))};
 export * as R from ${JSON.stringify(join(ROOT, 'src/utils/remembered.ts'))};
+export * as LS from ${JSON.stringify(join(ROOT, 'src/utils/localScores.ts'))};
 `);
 // countdown.ts (musicStartOf) imports Tone, which the checks never run: a stand-in.
 writeFileSync(join(outDir, 'tone.mjs'), 'export const now = () => 0; export const immediate = () => 0; export class MembraneSynth {}');
@@ -81,16 +85,16 @@ const Q = E.TONE_PPQ;
 {
     const msPerTick120 = 60000 / (120 * Q);
     const events = [
-        { tick: 192, kind: 'hit', offset: 0 },
-        { tick: 384, kind: 'hit', offset: Math.round(20 / msPerTick120) },     // ~20 ms late
-        { tick: 576, kind: 'hit', offset: -Math.round(20 / msPerTick120) },    // ~20 ms early
+        { tick: 192, kind: 'hit', offset: 0, scored: true },
+        { tick: 384, kind: 'hit', offset: Math.round(20 / msPerTick120), scored: true },     // ~20 ms late
+        { tick: 576, kind: 'hit', offset: -Math.round(20 / msPerTick120), scored: true },    // ~20 ms early
         { tick: 600, kind: 'wrong' },
         { tick: 768, kind: 'miss' },
         { tick: 960, kind: 'miss' },
     ];
-    const t = { at: 1, notes: 6, score: 3, correct: 3, wrongsCounted: 3, maxCombo: 3, bpm: 120, playedMs: 4321.4 };
+    const t = { at: 1, notes: 6, bpm: 120, playedMs: 4321.4 };
     const r = E.summarizeSession(t, events);
-    eq('2. missed notes are counted apart from wrong keys', [r.misses, r.wrongs], [2, 1]);
+    eq('2. the record is counted from the events alone', [r.correct, r.wrongs, r.misses, r.maxCombo], [3, 1, 2, 3]);
     eq('2. precision: right first time out of the notes to play', r.precision, 0.5);
     eq('2. accuracy: right out of right, wrong and missed, as the header shows', r.accuracy, 0.5);
     eq('2. the time played, in whole ms', r.playedMs, 4321);
@@ -102,8 +106,54 @@ const Q = E.TONE_PPQ;
     eq('2. at the tempo of each note: 50 ms at ♩ = 120, 100 ms at ♩ = 60', changing.meanMs, Math.round((50 + 100 + 100) / 3));
     eq('2. no timing with fewer than three timed hits', E.timingOf(events.slice(0, 2), 120), null);
     eq('2. practice hits carry no offset, so no timing', E.summarizeSession(t, [{ tick: 1, kind: 'hit' }, { tick: 2, kind: 'hit' }, { tick: 3, kind: 'hit' }]).timing, undefined);
-    eq('2. precision never above 100%', E.summarizeSession({ ...t, score: 9 }, []).precision, 1);
-    eq('2. nothing to play: 0, not NaN', [E.summarizeSession({ ...t, notes: 0, correct: 0, wrongsCounted: 0 }, []).precision, E.summarizeSession({ ...t, notes: 0, correct: 0, wrongsCounted: 0 }, []).accuracy], [0, 0]);
+    const many = Array.from({ length: 9 }, (_, i) => ({ tick: i, kind: 'hit', scored: true }));
+    eq('2. precision never above 100%', E.summarizeSession(t, many).precision, 1);
+    eq('2. nothing to play: 0, not NaN', [E.summarizeSession({ ...t, notes: 0 }, []).precision, E.summarizeSession({ ...t, notes: 0 }, []).accuracy], [0, 0]);
+
+    // A chord: each key is a hit, the one that completes it scores; a wrong key or a missed note ends a run.
+    const c = E.countSession([
+        { tick: 1, kind: 'hit' }, { tick: 1, kind: 'hit' }, { tick: 1, kind: 'hit', scored: true },
+        { tick: 2, kind: 'hit', scored: true }, { tick: 3, kind: 'wrong' },
+        { tick: 4, kind: 'hit', scored: true }, { tick: 5, kind: 'miss' }, { tick: 6, kind: 'hit' },
+    ]);
+    eq('2. a chord of three is three hits and one note right; a run ends at a wrong key or a missed note',
+        [c.correct, c.score, c.wrongs, c.misses, c.maxCombo], [6, 3, 1, 1, 4]);
+
+    // How close: the games' windows (50, 100, 170 ms).
+    const at = ms => ({ tick: 0, kind: 'hit', offset: ms / msPerTick120 });
+    eq('2. grades by the games\' windows: perfect to 50 ms, good to 100, ok beyond',
+        E.gradesOf([at(0), at(-49), at(51), at(99), at(-101), at(169)], 120), { perfect: 2, good: 2, ok: 2 });
+    eq('2. no grades with nothing timed (practice)', E.gradesOf([{ tick: 1, kind: 'hit' }], 120), null);
+
+    // Letting go: a quarter at ♩ = 120 lasts 500 ms.
+    const let_ = (ms, length = Q) => ({ tick: 2 * Q, offset: ms / msPerTick120, length });
+    eq('2. how early a note may be let go: the games\' window, never more than half the note', [E.releaseToleranceMs(500), E.releaseToleranceMs(125), E.releaseToleranceMs(2000)], [210, 62.5, 210]);
+    eq('2. notes let go: held when to within the window of their end — late is held',
+        E.releaseOf([let_(0), let_(-200), let_(-260), let_(300)], 120), { held: 3, of: 4, meanMs: -40 });
+    eq('2. a sixteenth let go 80 ms early was not held', E.releaseOf([let_(-80, Q / 4), let_(-50, Q / 4), let_(0, Q / 4)], 120).held, 2);
+    eq('2. too few notes let go to say', E.releaseOf([let_(0), let_(0)], 120), null);
+    eq('2. the record carries grades and releases when there are some',
+        [!!E.summarizeSession(t, events, [let_(0), let_(0), let_(0)]).release, !!r.grades, r.release], [true, true, undefined]);
+
+    // The session set aside at its end, and the next one starting from nothing.
+    E.clearSessionLog(0);
+    E.sessionPlaying(true, 0);
+    E.logSessionEvent({ tick: 1, kind: 'hit', scored: true });
+    E.logSessionRelease({ tick: 2, offset: 0, length: 1 });
+    let asked = 0;
+    const stop = E.onSessionEnding(() => { asked++; E.logSessionEvent({ tick: 9, kind: 'miss' }); });
+    E.settleSession();
+    const done = E.finishSession(4000);
+    E.logSessionEvent({ tick: 5, kind: 'wrong' });
+    eq('2. the end of a piece: the judge is asked first, and what it says is in the session',
+        [asked, done.events.map(e => e.kind), done.releases.length, done.playedMs], [1, ['hit', 'miss'], 1, 4000]);
+    eq('2. …what comes after belongs to the next session, its time counted from there', [E.sessionEvents().map(e => e.kind), E.sessionPlayedMs(5000)], [['wrong'], 1000]);
+    eq('2. …and the finished one is taken once', [E.takeFinishedSession() === done, E.takeFinishedSession()], [true, null]);
+    stop();
+    E.settleSession();
+    eq('2. no longer asked once it has stopped listening', asked, 1);
+    E.sessionPlaying(false, 6000);
+    E.clearSessionLog(6000);
 }
 
 // ------------------------------------------------------------ 3. the notes to play
@@ -150,14 +200,24 @@ const czerny = load('public/piano/first_two_hand_exercises/001_Czerny_Carl_-_Op_
     eq('5. …and ends with the piece', span.end, czerny.totalTicks);
     const beatTicks = E.pulseTicksOf(czerny.meter, 120);
     // A session played exactly on the notes, as useGameLogic logs it.
-    const events = czerny.onsets.map(o => ({ tick: o.tick, kind: 'hit', offset: 0 }));
+    const events = czerny.onsets.map(o => ({ tick: o.tick, kind: 'hit', offset: 0, scored: true }));
     const onBeat = events.filter(e => Math.abs(E.beatsAt(span.bars, beatTicks, e.tick) % 1) < 1e-9);
     const inTrough = onBeat.filter(e => Math.abs(E.swingAt(E.beatsAt(span.bars, beatTicks, e.tick)) - 1) < 1e-9);
     ok('5. most of the study\'s notes are on a beat (so the check means something)', onBeat.length > events.length / 2, `${onBeat.length} of ${events.length}`);
     eq('5. every note on a beat, played on it, is in a trough', inTrough.length, onBeat.length);
     ok('5. none of them before the music starts', events.every(e => e.tick >= span.start), '');
-    const r = E.summarizeSession({ at: 0, notes: E.countNotes(czerny), score: E.countNotes(czerny), correct: events.length, wrongsCounted: 0, maxCombo: events.length, bpm: 120, playedMs: 0 }, events);
+    const r = E.summarizeSession({ at: 0, notes: E.countNotes(czerny), bpm: 120, playedMs: 0 }, events);
     eq('5. played exactly: 100%, on time', [r.precision, r.accuracy, r.timing.meanMs, r.timing.spreadMs], [1, 1, 0, 0]);
+}
+
+// ------------------------------------------------------------ a file opened for the session
+{
+    const LS = E.LS;
+    const key = LS.keepLocalScore('My Tune.mei', '<mei/>');
+    eq('a file opened for the session is kept under its own name', [key, LS.localScoreText(key), LS.localScoreText('local:Other.mei')], ['local:My Tune.mei', '<mei/>', null]);
+    eq('…opened again under the same name, it is the new one', [LS.keepLocalScore('My Tune.mei', '<mei n="2"/>'), LS.localScoreText(key)], [key, '<mei n="2"/>']);
+    eq('a song\'s name: the file\'s, whatever it is opened by', ['local:My Tune.mei', 'piano/set/001_Czerny.mei', 'opfs:piano/mine/Tune.mei', 'scale:C-major'].map(LS.songFileName), ['My Tune.mei', '001_Czerny.mei', 'Tune.mei', 'scale:C-major']);
+    eq('for the session only: a local file, and the old blob address — not a library piece', ['local:a.mei', 'blob:http://x/1', 'piano/set/a.mei', 'opfs:piano/mine/a.mei'].map(LS.isSessionSong), [true, true, false, false]);
 }
 
 // ------------------------------------------------------------ the words
@@ -201,7 +261,7 @@ eq('describeTiming', [E.describeTiming(4), E.describeTiming(-9), E.describeTimin
         'piano/first_two_hand_exercises/001_Czerny_Carl_-_Op_824_-_Nr_1.mei': true,
         'opfs:piano/My_pieces/tune.mei': true,
         'scale:C:major:parallel': true, 'sax:Bb:bebop': true, 'drums:e=euclid': true, 'lick:10:c': true, 'groove:drummer1/session1/1': true,
-        'blob:http://localhost/1b2c': false, 'data:application/xml;base64,AAAA': false, 'https://192.168.1.2:3001/api/piano/files/a/b.mei': false, 'http://localhost:3001/api/piano/files/a/b.mei': false, '': false,
+        'blob:http://localhost/1b2c': false, 'local:Tune.mei': false, 'data:application/xml;base64,AAAA': false, 'https://192.168.1.2:3001/api/piano/files/a/b.mei': false, 'http://localhost:3001/api/piano/files/a/b.mei': false, '': false,
     };
     eq('6. a piece is remembered when its key opens it again another day: not a local file, nor a score server\'s',
         Object.keys(songs).map(R.canRememberSong), Object.values(songs));

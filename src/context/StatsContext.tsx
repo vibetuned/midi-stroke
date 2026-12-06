@@ -3,10 +3,9 @@ import { StatsContext, type ModeStats, type SessionStats, type SongRecord } from
 import { clearSessionLog } from '../utils/sessionLog';
 import { appendHistory, type SessionRecord } from '../utils/sessionResults';
 import { renamePaths } from '../utils/renamedCollections';
+import { mergeStats, sanitizeStats, type StatsStore } from '../utils/progressFile';
 
 const emptyMode = (): ModeStats => ({ plays: 0, hits: 0, wrongs: 0, goods: 0, maxCombo: 0, scoreAccum: 0 });
-
-type StatsStore = Record<string, SongRecord>; // key = songPath
 
 // ── localStorage helpers ──────────────────────────────────────────────────────
 
@@ -15,7 +14,9 @@ const STORAGE_KEY = 'midi-stroke-stats';
 function loadStore(): StatsStore {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const store = raw ? (JSON.parse(raw) as StatsStore) : {};
+        // Whatever is in storage, only what is well formed gets in (utils/progressFile.ts):
+        // a record that is not one used to take the song picker down.
+        const store = raw ? sanitizeStats(JSON.parse(raw)) : {};
         // Songs whose collection was renamed keep their statistics (utils/renamedCollections.ts).
         const renamed = renamePaths(store);
         if (renamed) saveStore(renamed);
@@ -53,13 +54,18 @@ export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     // closed (each app has its own provider, which reads the store as it opens).
     const latestRef = useRef(store);
     const savedRef = useRef(store);
-    const urgentRef = useRef(false);
+    // The stores that must be written at once. Urgency belongs to the store
+    // an update makes, not to the moment it was asked for: an update asked
+    // for from an effect is applied a render later, and a flag raised then
+    // would be spent on the render in between, on a store without it.
+    const urgentRef = useRef(new WeakSet<StatsStore>());
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const flush = useCallback(() => {
         if (timerRef.current !== null) {
             clearTimeout(timerRef.current);
             timerRef.current = null;
         }
+        urgentRef.current.delete(latestRef.current);
         if (savedRef.current === latestRef.current) return;
         savedRef.current = latestRef.current;
         saveStore(latestRef.current);
@@ -67,12 +73,8 @@ export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     useEffect(() => {
         latestRef.current = store;
         if (store === savedRef.current) return;
-        if (urgentRef.current) {
-            urgentRef.current = false;
-            flush();
-        } else if (timerRef.current === null) {
-            timerRef.current = setTimeout(flush, SAVE_DELAY_MS);
-        }
+        if (urgentRef.current.has(store)) flush();
+        else if (timerRef.current === null) timerRef.current = setTimeout(flush, SAVE_DELAY_MS);
     }, [store, flush]);
     useEffect(() => {
         const onHidden = () => { if (document.visibilityState === 'hidden') flush(); };
@@ -87,8 +89,12 @@ export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     /** Change the store; it is written to localStorage a moment later, or at once when `now`. */
     const updateStore = useCallback((updater: (s: StatsStore) => StatsStore, now = false) => {
-        if (now) urgentRef.current = true;
-        setStore(updater);
+        setStore(s => {
+            const next = updater(s);
+            // At once — and so is whatever is built on a store still waiting to be.
+            if (now || urgentRef.current.has(s)) urgentRef.current.add(next);
+            return next;
+        });
     }, []);
 
     /** Ensure a record exists for this song before mutating it. */
@@ -201,6 +207,11 @@ export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         }, true);
     }, [updateStore]);
 
+    /** Statistics from a progress file, added to the device's own (utils/progressFile.ts mergeStats). */
+    const importStats = useCallback((incoming: Record<string, SongRecord>) => {
+        updateStore(s => mergeStats(s, sanitizeStats(incoming)), true);
+    }, [updateStore]);
+
     const resetSession = useCallback(() => {
         setSessionStats(emptySession());
         // Where and when, with the counts (utils/sessionLog.ts).
@@ -210,7 +221,7 @@ export const StatsProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return (
         <StatsContext.Provider value={{
             recordHit, recordWrong, recordGood, recordPlay, recordSessionEnd,
-            getSongStats, getAllStats, clearStats,
+            getSongStats, getAllStats, clearStats, importStats,
             sessionStats, resetSession,
         }}>
             {children}

@@ -1,6 +1,6 @@
 ---
 title: Songs & importing
-description: The bundled collections, offline caching, loading your own MEI files, importing ZIP bundles as permanent collections, and the score server.
+description: The bundled collections, offline caching, opening your own MEI and MusicXML scores, importing ZIP bundles as permanent collections, and the score server.
 ---
 
 Every instrument ships with bundled collections (Czerny, Beyer, Hanon,
@@ -13,15 +13,16 @@ Collections sit in the left rail; pieces on the right. Each piece row shows
 your best recorded precision, and a 📥 chip to save it for **offline use**
 (💾 = cached; click again to evict).
 
-## Load a single MEI file
+## Open a single score
 
-**📁 Local MEI File** in the picker's footer opens one score straight from
+**📁 Open a file** in the picker's footer opens one score straight from
 disk. It plays like any bundled piece for the session, but isn't stored —
-use a ZIP import for that.
+use a ZIP import for that. Its statistics are kept under the file's name, so
+opening the same file another day adds to its history.
 
 ## Import a ZIP of scores
 
-**📦 Import ZIP** takes a ZIP containing MEI files and installs it as a new
+**📦 Import ZIP** takes a ZIP of scores and installs it as a new
 collection named after the ZIP file — `My Songs.zip` becomes the collection
 **My_Songs** under the current instrument. What you should know:
 
@@ -30,12 +31,31 @@ collection named after the ZIP file — `My Songs.zip` becomes the collection
   offline. It belongs to that app on that device — the desktop app and your
   browser each keep their own, and neither is synced anywhere.
 - **Anything reasonable works**: nested folders inside the ZIP are
-  flattened, non-MEI files and macOS metadata are ignored.
+  flattened, files that are not scores and macOS metadata are ignored. A
+  score that cannot be read is left out, and the picker says which and why.
 - Imported collections show a 📦 marker in the rail and a 🗑 chip to delete
   them from the device.
 - Importing a same-named ZIP again merges into the existing collection
   (same-named files are replaced) — handy for updating a set.
 - Stats accumulate per piece exactly like bundled songs.
+
+## MEI and MusicXML
+
+The app plays **MEI**. On the piano and the saxophone it also takes
+**MusicXML** — `.musicxml`, `.xml`, and compressed `.mxl`, as MuseScore,
+Sibelius, Finale and Dorico export it — both for a single file and inside a
+ZIP. It is converted as it comes in, by the same engraver that draws it, and
+**what is kept is the MEI**: the MusicXML itself is not stored.
+
+- **A score of several parts** gives one of them: the piano gets the part
+  with two staves (else the first), the saxophone the first saxophone part
+  (else the first). The picker says which part it kept.
+- **A saxophone part is read as it is written.** MusicXML says how far a
+  transposing instrument sounds from what is on the page; the saxophone app
+  matches the written note, as its own scores are.
+- **The drums take MEI only.** The drums app reads its own convention for
+  which drum is which notehead on which line, and a MusicXML drum part does
+  not follow it.
 
 ## Your MEI files need no special preparation
 
@@ -61,8 +81,7 @@ where the coda begins. A score that states its own playing order (as Verovio
 writes one when it reads MusicXML) is played in that order. A score with more
 than one D.C. or D.S., or a double segno or coda, keeps its marks as written.
 
-Beyond that, any MEI that Verovio can render works — including scores
-exported from MusicXML converters. Ties, pickup measures, meter changes and
+Beyond that, any MEI that Verovio can render works. Ties, pickup measures, meter changes and
 irregular bars are all handled by the synchronization engine.
 
 ## The score server (LAN)
@@ -74,10 +93,17 @@ come from the server, and the footer gains an upload form to push MEI files
 into server-side categories. Imported (📦) collections stay available while
 connected; they're always local.
 
+The field to connect is out of the way: it shows on a device that has
+connected before, or when the app is opened with `?server` at the end of its
+address (`…/app/?server`).
+
 ## Offline
 
 The [desktop app](../desktop/) carries the app shell and the engraving engine
 with it, so it starts with no network at all; only lesson videos and the piano
 samples need to be fetched. In the browser the same holds through the PWA: the
-shell, the engraving engine and any pieces you've cached (📥) or imported (📦)
-keep working offline.
+shell, the engraving engine, the saxophone's licks and the games' sounds are
+kept from the first visit, and so is every piece you have opened once — on the
+piano, the saxophone and the drums, and the theory course's worksheets — or
+cached (📥) or imported (📦). A piece you have never opened still needs the
+network the first time.

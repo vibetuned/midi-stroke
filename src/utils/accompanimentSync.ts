@@ -120,11 +120,11 @@ export function peakRange(peaks: Peaks, from: number, to: number): [number, numb
 /**
  * Whether a song's accompaniment is kept on this device. Songs that stay in
  * the library — bundled, on the score server, in an uploaded ZIP collection,
- * generated exercises — keep theirs. A local MEI file opened on its own is a
- * blob: URL that lasts one session, so its accompaniment goes with it.
+ * generated exercises — keep theirs. A file opened on its own lasts one
+ * session (local:, utils/localScores.ts), so its accompaniment goes with it.
  */
 export function isKeptSong(songKey: string): boolean {
-    return !songKey.startsWith('blob:');
+    return !songKey.startsWith('blob:') && !songKey.startsWith('local:');
 }
 
 /** The file types offered in the picker: everything a browser might decode. */

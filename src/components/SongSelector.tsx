@@ -7,6 +7,8 @@ import { removeAccompaniment, removeAccompanimentsUnder } from '../utils/accompa
 import { useAccompaniments } from '../hooks/useAccompaniment';
 import { describeSong } from '../hooks/useSongNeighbours';
 import { rememberedSong } from '../utils/remembered';
+import { acceptedScores, importScore } from '../utils/scoreImport';
+import { keepLocalScore } from '../utils/localScores';
 import { ScaleBuilder } from './ScaleBuilder';
 import { JazzScaleBuilder } from './saxo/JazzScaleBuilder';
 import { JazzLickBuilder } from './saxo/JazzLickBuilder';
@@ -246,8 +248,12 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
         setIsImportingZip(true);
         setZipStatus(null);
         try {
-            const { collection, count } = await importZipToOpfs(instrument, file);
-            setZipStatus(`Imported ${count} piece${count === 1 ? '' : 's'} into "${collection}" ✓`);
+            const { collection, count, skipped, notes } = await importZipToOpfs(instrument, file);
+            setZipStatus([
+                `Imported ${count} piece${count === 1 ? '' : 's'} into "${collection}" ✓`,
+                ...notes,
+                ...(skipped.length ? [`${skipped.length} left out — ${skipped[0]}`] : []),
+            ].join(' · '));
             setOpfsRefresh(n => n + 1);
             setSelectedPath(`${OPFS_PREFIX}${instrument}/${collection}`);
         } catch (err) {
@@ -379,10 +385,21 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
         void removeAccompaniment(key);
     };
 
-    const handleLocalFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // A file opened for the session. MusicXML becomes MEI on the way in
+    // (utils/scoreImport.ts): what the app holds, and plays, is the MEI.
+    const handleLocalFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            setSelectedSong(URL.createObjectURL(file));
+        e.target.value = ''; // the same file can be chosen again
+        if (!file) return;
+        setZipStatus(null);
+        try {
+            const score = await importScore({ name: file.name, data: new Uint8Array(await file.arrayBuffer()) }, instrument);
+            if (score.note) setZipStatus(`${score.note} ✓`);
+            // Under its own name: what the header shows, and what its statistics are kept under.
+            setSelectedSong(keepLocalScore(score.name, score.text));
+        } catch (err) {
+            console.error('Could not open the file:', err);
+            setZipStatus(err instanceof Error ? err.message : 'This file could not be opened');
         }
     };
 
@@ -580,18 +597,26 @@ export const SongSelector: React.FC<SongSelectorProps> = ({ onDismiss }) => {
                 {/* Footer: local file + score-server connection / upload */}
                 <div style={footerStyle}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <input ref={fileInputRef} type="file" accept=".mei" style={{ display: 'none' }} onChange={handleLocalFile} />
-                        <button onClick={() => fileInputRef.current?.click()} style={secondaryButtonStyle}>
-                            📁 Local MEI File
+                        <input ref={fileInputRef} type="file" accept={acceptedScores(instrument)} style={{ display: 'none' }} onChange={e => void handleLocalFile(e)} />
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            title={instrument === 'drums'
+                                ? 'Open an MEI score from this device, for this session'
+                                : 'Open a score from this device, for this session: MEI, or MusicXML (.musicxml, .xml, .mxl), which is converted as it opens'}
+                            style={secondaryButtonStyle}
+                        >
+                            📁 Open a file
                         </button>
-                        {/* ZIP of MEI scores → permanent on-device collection (OPFS) */}
+                        {/* ZIP of scores → permanent on-device collection (OPFS), kept as MEI */}
                         {isOpfsSupported() && (
                             <>
                                 <input ref={zipInputRef} type="file" accept=".zip" style={{ display: 'none' }} onChange={handleZipImport} />
                                 <button
                                     onClick={() => zipInputRef.current?.click()}
                                     disabled={isImportingZip}
-                                    title="Import a ZIP of MEI scores as a new collection stored on this device"
+                                    title={instrument === 'drums'
+                                        ? 'Import a ZIP of MEI scores as a new collection stored on this device'
+                                        : 'Import a ZIP of scores — MEI or MusicXML — as a new collection stored on this device. MusicXML is converted: what is kept is the MEI.'}
                                     style={{ ...secondaryButtonStyle, cursor: isImportingZip ? 'wait' : 'pointer' }}
                                 >
                                     {isImportingZip ? 'Importing…' : '📦 Import ZIP'}

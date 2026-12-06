@@ -3,6 +3,7 @@ import type { TimemapData } from '../utils/timemap';
 import type { TempoMap } from '../utils/tempo';
 import type { PlaybackTarget } from '../utils/playback';
 import type { LoopRange } from '../utils/loopRange';
+import type { ScrollAnchor } from '../utils/placeMeasures';
 
 /**
  * The game state every app shares — transport, tempo, mode, the loaded
@@ -108,6 +109,45 @@ export interface GameState {
      *  and practice, the melody to learn by ear. Cleared by a new score. */
     loopRange: LoopRange | null;
     setLoopRange: (range: LoopRange | null) => void;
+    /** What the transport plays round, if anything: the bars chosen, or a drum pattern's own
+     *  bars (utils/drumGrid.ts drumLoopRange). */
+    playLoop: LoopRange | null;
+    /** A drum pattern coming round with no bars chosen: each time through is a session of its own. */
+    loopsAsPasses: boolean;
+    /** The piece cut into steps to learn one at a time, none through a phrase (utils/steps.ts):
+     *  piano and saxophone. Empty for a piece too short to cut. */
+    steps: LoopRange[];
+    /** Learning by steps: the loop is one of `steps`, and playing it cleanly moves on to the next. */
+    stepping: boolean;
+    setStepping: (on: boolean) => void;
+    /** Learning by steps, a mistake — a wrong key, a note let go by — takes the step back to its
+     *  start, counted in again, rather than letting it play on to its end. A ⚙ setting, remembered. */
+    stepsRestart: boolean;
+    setStepsRestart: (on: boolean) => void;
+    /** What the scrolling page is placed by under the cursor (utils/placeMeasures.ts): the bar
+     *  lines, or the notes — each bar started halfway to its first note, which halves how far the
+     *  cursor is from it. A ⚙ setting, remembered; the bar lines until it is changed. */
+    scrollAnchor: ScrollAnchor;
+    setScrollAnchor: (anchor: ScrollAnchor) => void;
+    /** Rhythm, while something loops: a clean time through raises the tempo a little, towards
+     *  `rampGoal`; a rough one lowers it. Remembered on the device. */
+    tempoRamp: boolean;
+    setTempoRamp: (on: boolean) => void;
+    /** Where the tempo ramp climbs to: the fastest this piece has been set to — the tempo it opened
+     *  at (its own, or the player's usual), until the player sets a faster one. */
+    rampGoal: number;
+    /** What the judge said of the last time through a loop (hooks/useGameLogic.ts): `clean` when every
+     *  note was played and no key was wrong. `id` counts them, so the same verdict twice is two. */
+    loopPass: LoopPass | null;
+    reportLoopPass: (pass: Omit<LoopPass, 'id'>) => void;
+}
+
+export interface LoopPass {
+    id: number;
+    clean: boolean;
+    /** The notes of the loop that were played or missed, and the mistakes among everything played. */
+    notes: number;
+    mistakes: number;
 }
 
 export const GameContext = createContext<GameState | undefined>(undefined);

@@ -81,12 +81,12 @@ export function rememberHand(hand: HandSelection): void {
 
 /**
  * Can this piece be opened again another day by its key? A library piece, an
- * imported one (opfs:), a generated exercise, a lick, a groove: yes. A local
- * file (blob:) dies with the page, and a score server's (http:) may not be
- * there, so those are not remembered.
+ * imported one (opfs:), a generated exercise, a lick, a groove: yes. A file
+ * opened for the session (local:, blob:) dies with the page, and a score
+ * server's (http:) may not be there, so those are not remembered.
  */
 export function canRememberSong(song: string): boolean {
-    return song.length > 0 && !/^(blob:|data:|https?:)/i.test(song);
+    return song.length > 0 && !/^(blob:|local:|data:|https?:)/i.test(song);
 }
 
 export function rememberedSong(instrument: string): string | null {

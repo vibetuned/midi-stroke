@@ -11,6 +11,10 @@ export interface LoopMarksLayout {
      *  the last measure stops. */
     measures: Array<{ startTick: number; x: number }>;
     end: { tick: number; x: number };
+    /** Where on the page the playhead is at a tick, as the viewer scrolls it
+     *  (utils/placeMeasures.ts tickToGlobalX): at a bar's first tick that is
+     *  its bar line, or a little past it when the cursor follows the notes. */
+    placeAt: (tick: number) => number;
     /** Each staff's top and bottom line (utils/scoreRaster.ts measureStaffLines). */
     staves: Array<{ top: number; bottom: number }>;
     /** Where the start sign goes: the stage, above the sticky clef strip. */
@@ -23,7 +27,8 @@ export interface LoopMarks {
     /** Once the page, its clef strip and overlays are all in place. */
     attach(layout: LoopMarksLayout): void;
     /** Every frame, from the viewer's ticker: where the page is scrolled to,
-     *  and the cursor's x — the start sign never goes left of it. */
+     *  and the cursor's x — the start sign never goes left of where it is
+     *  when the loop begins. */
     follow(scrollX: number, cursorX: number): void;
 }
 
@@ -36,17 +41,21 @@ export interface LoopMarks {
  * room before their bar line so they never sit on a note.
  *
  * The end sign scrolls with the music. The start sign is pinned: once the
- * music has scrolled past it, it waits at the cursor, over the clef strip —
- * otherwise it would spend the whole loop hidden under that strip, since the
- * playhead is at (or after) the loop's start.
+ * music has scrolled past it, it waits where it stood as the loop began, over
+ * the clef strip — otherwise it would spend the whole loop hidden under that
+ * strip, since the playhead is at (or after) the loop's start. That place is
+ * the cursor when the page goes by the bar lines; by the notes a bar begins
+ * a little past its line (the ⚙ setting "Cursor follows"), and the sign waits
+ * that much before the cursor, on its own bar line, not on the bar's first
+ * note.
  */
 export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null>, color: number): LoopMarks {
     const { loopRange } = useGame();
     const layoutRef = useRef<LoopMarksLayout | null>(null);
     const endRef = useRef<PIXI.Graphics | null>(null);
     const startRef = useRef<PIXI.Graphics | null>(null);
-    /** The start bar line on the page, or null when there is no range. */
-    const startXRef = useRef<number | null>(null);
+    /** The start bar line on the page and its tick, or null when there is no range. */
+    const startAtRef = useRef<{ x: number; tick: number } | null>(null);
     const [layoutId, setLayoutId] = useState(0);
 
     const [api] = useState<LoopMarks>(() => ({
@@ -57,7 +66,7 @@ export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null
                 if (g && !g.destroyed) g.destroy();
             }
             layoutRef.current = null;
-            startXRef.current = null;
+            startAtRef.current = null;
         },
         attach(layout) {
             layoutRef.current = layout;
@@ -73,9 +82,11 @@ export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null
         follow(scrollX, cursorX) {
             const start = startRef.current;
             const layout = layoutRef.current;
-            const x = startXRef.current;
-            if (!start || !layout || x === null) return;
-            start.x = Math.max(scrollX + x * layout.scale, cursorX);
+            const at = startAtRef.current;
+            if (!start || !layout || !at) return;
+            // How far past its bar line the bar begins under the cursor.
+            const lead = Math.max(0, layout.placeAt(at.tick) - at.x);
+            start.x = Math.max(scrollX + at.x * layout.scale, cursorX - lead * layout.scale);
         },
     }));
 
@@ -86,7 +97,7 @@ export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null
         if (!end || !start || !layout) return;
         end.clear();
         start.clear();
-        startXRef.current = null;
+        startAtRef.current = null;
         if (!loopRange || layout.staves.length === 0) return;
 
         const xAt = (tick: number) => tick >= layout.end.tick
@@ -122,7 +133,7 @@ export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null
             start.rect(thinX - gap - thick, systemTop, thick, height).fill(color);
             start.rect(thinX, systemTop, thin, height).fill(color);
             dots(start, dotX);
-            startXRef.current = startX;
+            startAtRef.current = { x: startX, tick: loopRange.start };
         }
         // End :‖ — dots, thin, and the thick line over the bar line itself.
         const endX = xAt(loopRange.end);

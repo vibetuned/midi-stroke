@@ -9,6 +9,7 @@ import { describeLickUrl } from '../../utils/jazzLicks';
 import { describeDrumUrl } from '../../utils/drumPatternGen';
 import { describeGrooveUrl } from '../../utils/grooveMidi';
 import './MobileShell.css';
+import { songFileName } from '../../utils/localScores';
 
 /**
  * The instrument apps on a phone, held sideways: one thing on the screen at a
@@ -113,7 +114,7 @@ function songTitle(song: string | null): string {
     if (!song) return 'Choose a song';
     const generated = describeScaleUrl(song) ?? describeJazzUrl(song) ?? describeLickUrl(song) ?? describeDrumUrl(song) ?? describeGrooveUrl(song);
     if (generated) return generated;
-    let name = song.split('/').pop() ?? song;
+    let name = songFileName(song);
     try { name = decodeURIComponent(name); } catch { /* keep it */ }
     return name.replace(/\.mei$/i, '').replace(/_/g, ' ');
 }

@@ -68,7 +68,11 @@ A level is a line of notes, each a start and a length in beats. Rests are the ga
 - **The picture** follows the sound as heard. **The judging** also takes off the device's
   calibrated delay, which covers input latency and the player's reaction.
 - **Calibration** is tapping along to eight clicks. The median gap is the delay, and uneven taps
-  are refused.
+  are refused. The instruments take the same delay off before they judge
+  ([judging.md](judging.md) §1), and measure it from their ⚙ settings. Two numbers are kept
+  (`latency.ts`): a measure taken on MIDI keys alone is the MIDI delay, which the instruments
+  read; any other is the general one, which the games read; each stands in for the other until it
+  exists. Measured here by tapping MIDI keys only, both are written.
 - **Windows:** a press is Perfect within ±50 ms, Good within ±100 ms and OK within ±170 ms. A
   release gets wider windows (70, 130 and 210 ms), because letting go is harder to feel than a
   strike.

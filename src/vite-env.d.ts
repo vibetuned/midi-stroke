@@ -29,7 +29,10 @@ declare module 'verovio/esm' {
     export class VerovioToolkit {
         constructor(module: import('verovio/wasm').VerovioModule);
         setOptions(options: VerovioOptions): void;
-        loadData(data: string): void;
+        /** False when the data could not be read as a score. Takes MEI, and MusicXML, which it converts. */
+        loadData(data: string): boolean;
+        /** The loaded score as MEI — what a MusicXML file becomes (utils/scoreImport.ts). */
+        getMEI(options?: Record<string, string | number | boolean>): string;
         renderToSVG(page: number, options?: VerovioOptions): string;
         renderToTimemap(options?: { includeMeasures?: boolean; includeRests?: boolean }): TimemapEvent[];
         getMIDIValuesForElement(xmlId: string): { time: number; pitch: number; duration: number };

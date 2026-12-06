@@ -17,8 +17,11 @@ for the **Yamaha FGDP-50** finger-drum pad (any GM-style pad controller works).
   hits are matched back to the notated instrument through the pad map (below),
   and alternate pads for the same instrument (rimshot → snare, open → closed
   hi-hat) count as hits, in rhythm and practice mode alike.
-- **Patterns loop**: at the end of a pattern of up to four bars, playback wraps
-  around with a short lead-in — keep grooving. Anything longer, a groove or a
+- **Patterns loop**: at the end of a pattern of up to four bars, playback comes
+  round to its first bar on the beat — keep grooving. Each time round is kept
+  as a session of its own, and with the **↗** tempo ramp on, a pattern you have
+  slowed down comes back up: a time round played cleanly brings the next one 5
+  faster, as far as where the tempo was. Anything longer, a groove or a
   whole chart, plays through once and stops, and its score scrolls under the
   cursor as the saxophone's does.
 

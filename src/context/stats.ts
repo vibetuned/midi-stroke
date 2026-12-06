@@ -50,6 +50,8 @@ export interface StatsContextType {
     getSongStats: (songPath: string) => SongRecord | null;
     getAllStats: () => Array<{ songPath: string; record: SongRecord }>;
     clearStats: (songPath?: string) => void;
+    /** Add the statistics of a progress file to the device's own: nothing is lost on either side. */
+    importStats: (incoming: Record<string, SongRecord>) => void;
     // Session (transient, not persisted)
     sessionStats: SessionStats;
     resetSession: () => void;

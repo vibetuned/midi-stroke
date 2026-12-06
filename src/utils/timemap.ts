@@ -1,5 +1,6 @@
 import type { VerovioToolkit } from 'verovio/esm';
 import { readTempoMap, type TempoMap } from './tempo';
+import { readDynamics, readHairpins, type DynamicMark, type Hairpin } from './dynamics';
 
 // Tone.js transport PPQ — all app tick math lives in this domain.
 export const TONE_PPQ = 192;
@@ -14,8 +15,10 @@ export interface TimemapOnset {
      *  share staff positions (snare and rim shot are both c5), so the notehead
      *  is the only thing that tells them apart; `fill` (@head.fill) tells a
      *  tambourine from a cowbell. `vel` is the note's @vel, when the score
-     *  gives its dynamics note by note (the grooves do: utils/grooveMidi.ts). */
-    notes: Array<{ midi: number; staff: number; endTick: number; head?: string; fill?: string; vel?: number; id?: string }>;
+     *  gives its dynamics note by note (the grooves do: utils/grooveMidi.ts).
+     *  `stacc` marks a note written staccato: played short, so letting it go
+     *  early is no fault. */
+    notes: Array<{ midi: number; staff: number; endTick: number; head?: string; fill?: string; vel?: number; stacc?: boolean; id?: string }>;
 }
 
 export interface TimemapData {
@@ -32,9 +35,17 @@ export interface TimemapData {
     tempo?: TempoMap;
     /** The score's first meter, when the source MEI is supplied and states one. */
     meter?: { count: number; unit: number };
+    /** The dynamics the score engraves (p, mf, f…), in order, when the source MEI is supplied (utils/dynamics.ts). */
+    dynamics?: DynamicMark[];
+    /** Its crescendo and diminuendo wedges, from where each opens to where it closes. */
+    hairpins?: Hairpin[];
+    /** The score's slurs and phrase marks, when the source MEI is supplied: from the tick the first
+     *  note under one starts to the tick its last note starts. Where to cut a piece into steps
+     *  without breaking a phrase (utils/steps.ts). */
+    slurs?: Array<{ start: number; end: number }>;
 }
 
-interface RawNote { id: string; midi: number; staff: number; head?: string; fill?: string; vel?: number }
+interface RawNote { id: string; midi: number; staff: number; head?: string; fill?: string; vel?: number; stacc?: boolean }
 
 /**
  * Extract the synchronization timeline from the currently loaded Verovio
@@ -52,6 +63,7 @@ export function extractTimemap(toolkit: VerovioToolkit, meiDoc: Document | null)
     const headOfNote = new Map<string, string>();
     const fillOfNote = new Map<string, string>();
     const velOfNote = new Map<string, number>();
+    const staccNotes = new Set<string>();
     let meter: { count: number; unit: number } | undefined;
     if (meiDoc) {
         const sig = meiDoc.getElementsByTagName('meterSig').item(0);
@@ -77,6 +89,7 @@ export function extractTimemap(toolkit: VerovioToolkit, meiDoc: Document | null)
                 if (fill) fillOfNote.set(id, fill);
                 const vel = Number(noteEl.getAttribute('vel') || NaN);
                 if (vel > 0) velOfNote.set(id, vel);
+                if (isStaccato(noteEl)) staccNotes.add(id);
             }
         }
     }
@@ -118,6 +131,7 @@ export function extractTimemap(toolkit: VerovioToolkit, meiDoc: Document | null)
                     notes.push({
                         id, midi: v.pitch, staff: staffOfNote.get(id) ?? 1,
                         head: headOfNote.get(id), fill: fillOfNote.get(id), vel: velOfNote.get(id),
+                        ...(staccNotes.has(id) ? { stacc: true } : {}),
                     });
                 }
             }
@@ -304,6 +318,7 @@ export function extractTimemap(toolkit: VerovioToolkit, meiDoc: Document | null)
                 head: n.head,
                 ...(n.fill ? { fill: n.fill } : {}),
                 ...(n.vel ? { vel: n.vel } : {}),
+                ...(n.stacc ? { stacc: true } : {}),
                 // Verovio's id for the note — the same id its SVG element
                 // carries, so a note can be found on the rendered page.
                 id: n.id,
@@ -316,11 +331,78 @@ export function extractTimemap(toolkit: VerovioToolkit, meiDoc: Document | null)
     // Where the score's tempo marks fall: Verovio has resolved every measure
     // start and note onset for this exact document, so use its positions.
     let tempo: TempoMap | undefined;
+    let dynamics: DynamicMark[] | undefined;
+    let hairpins: Hairpin[] | undefined;
+    let slurs: Array<{ start: number; end: number }> | undefined;
     if (meiDoc) {
         const noteTicks = new Map<string, number>();
         for (const raw of rawOnsets) for (const n of raw.notes) noteTicks.set(n.id, raw.tick);
         tempo = readTempoMap(meiDoc, measureTicks, noteTicks);
+
+        // Where a control event points: a note by its id, a chord by its first
+        // note — or, failing that, a beat of its measure.
+        const firstOfChord = new Map<string, string>();
+        const chords = meiDoc.getElementsByTagName('chord');
+        for (let i = 0; i < chords.length; i++) {
+            const c = chords.item(i)!;
+            const cid = c.getAttribute('xml:id');
+            const first = c.getElementsByTagName('note').item(0)?.getAttribute('xml:id');
+            if (cid && first) firstOfChord.set(cid, first);
+        }
+        const tickOfRef = (ref: string | null): number | null => {
+            const id = (ref || '').replace(/^#/, '');
+            if (!id) return null;
+            return onTickOf.get(id) ?? onTickOf.get(firstOfChord.get(id) ?? '') ?? null;
+        };
+        const startOf = (el: Element): number | null => {
+            const byId = tickOfRef(el.getAttribute('startid'));
+            if (byId !== null) return byId;
+            const tstamp = el.getAttribute('tstamp') || '';
+            return tstamp ? tickOfTstamp(el, tstamp, false) : null;
+        };
+        const endOf = (el: Element): number | null => {
+            const byId = tickOfRef(el.getAttribute('endid'));
+            if (byId !== null) return byId;
+            const tstamp2 = el.getAttribute('tstamp2') || '';
+            return tstamp2 ? tickOfTstamp(el, tstamp2, true) : null;
+        };
+
+        const marks = readDynamics(meiDoc, startOf);
+        if (marks.length) dynamics = marks;
+        const wedges = readHairpins(meiDoc, startOf, endOf);
+        if (wedges.length) hairpins = wedges;
+
+        const spans: Array<{ start: number; end: number }> = [];
+        for (const name of ['slur', 'phrase']) {
+            const els = meiDoc.getElementsByTagName(name);
+            for (let i = 0; i < els.length; i++) {
+                const start = startOf(els.item(i)!), end = endOf(els.item(i)!);
+                if (start !== null && end !== null && end > start) spans.push({ start, end });
+            }
+        }
+        if (spans.length) slurs = spans.sort((a, b) => a.start - b.start || a.end - b.end);
     }
 
-    return { totalTicks, measureTicks, onsets, tempo, ...(meter ? { meter } : {}) };
+    return {
+        totalTicks, measureTicks, onsets, tempo,
+        ...(meter ? { meter } : {}),
+        ...(dynamics ? { dynamics } : {}),
+        ...(hairpins ? { hairpins } : {}),
+        ...(slurs ? { slurs } : {}),
+    };
+}
+
+/** Is a note written staccato — on itself, on its chord, or as an articulation inside either? */
+function isStaccato(noteEl: Element): boolean {
+    const short = (v: string | null) => !!v && /\b(stacc|stacciss|spicc)\b/.test(v);
+    const marked = (el: Element): boolean => {
+        if (short(el.getAttribute('artic'))) return true;
+        for (let c = el.firstChild; c; c = c.nextSibling) {
+            if (c.nodeName === 'artic' && short((c as Element).getAttribute('artic'))) return true;
+        }
+        return false;
+    };
+    if (marked(noteEl)) return true;
+    const parent = noteEl.parentNode as Element | null;
+    return !!parent && parent.nodeName === 'chord' && marked(parent);
 }

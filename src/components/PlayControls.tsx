@@ -4,6 +4,7 @@ import { useGame } from '../context/game';
 import { useStats } from '../context/stats';
 import * as Tone from 'tone';
 import { LoopChip } from './LoopRangeSelector';
+import { usePracticeFlow } from '../hooks/usePracticeFlow';
 import { SettingsButton } from './SettingsDialog';
 import { usePlayToggle } from '../hooks/usePlayToggle';
 
@@ -14,6 +15,8 @@ export const PlayControls: React.FC = () => {
     const togglePlay = usePlayToggle();
     const togglePlayRef = useRef(togglePlay);
     useEffect(() => { togglePlayRef.current = togglePlay; }, [togglePlay]);
+    // What a loop played cleanly, or roughly, leads to: the next step, another tempo (hooks/usePracticeFlow.ts).
+    usePracticeFlow();
 
     // Fix 10: stable refs so the keydown closure never captures stale values
     const tempoRef = useRef(tempo);

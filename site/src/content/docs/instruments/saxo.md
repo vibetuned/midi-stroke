@@ -30,10 +30,12 @@ without an accidental note sounding.
 
 ## Pitch and transposition
 
-The scores are in **written pitch** for E♭ alto and the app expects your
-controller in its default octave: the TravelSax sends the written pitch
-class one octave below the staff, and the app compensates automatically. If
-notes register an octave off, adjust the controller's octave setting.
+The scores are in **written pitch** for E♭ alto. A TravelSax in its default
+octave sends the written pitch class one octave below the staff, and that is
+what the app expects until you say otherwise. If notes register an octave
+off — another controller, a keyboard, a TravelSax set an octave up — choose
+what yours sends in ⚙ → *Controller plays*: **8vb** (the default), **as
+written**, or **8va**. It is remembered on the device.
 
 :::tip[Wind controllers work best on the desktop app]
 The [desktop app](../../desktop/) reads your controller through the operating

@@ -2,8 +2,11 @@ import * as PIXI from 'pixi.js';
 import * as Tone from 'tone';
 import type { TimemapData } from './timemap';
 import { beatTicksOf, beatsAt, pulseTicksOf, swingAt } from './metronomeBeat';
+import { heardTicks, heardTicksPerSecond, playedTicks } from './playClock';
 
 export { beatTicksOf };
+// The clocks themselves are utils/playClock.ts; kept here for what imports them from the metronome.
+export { heardTicks, heardTicksPerSecond };
 
 /**
  * The visual metronome on the score's cursor.
@@ -20,10 +23,12 @@ export { beatTicksOf };
  *   ╭─╮     ╭╯  ╰╮   ╭╯  ╰╮   ╭╯  │   the cursor
  *  ╯   ╰─•─╯     ╰─•─╯     ╰─•─╯  │   (• a key pressed on the beat)
  *
- * It keeps the time that is heard: the transport at the audio clock's
- * present, not the lookahead the scheduler works at — so the arrow is at the
- * bottom as the metronome clicks, and a key pressed with the click lands in a
- * trough. The beat is the meter's as it is counted at the tempo — a quarter
+ * It keeps the time that is heard (utils/playClock.ts): the transport at the
+ * audio clock's present, not the lookahead the scheduler works at — so the
+ * arrow is at the bottom as the metronome clicks. A key's dot goes where the
+ * player was when they pressed it — the time heard, less the device's
+ * measured delay, the same time the judge uses — so a key the judge finds on
+ * the beat lands in a trough. The beat is the meter's as it is counted at the tempo — a quarter
  * in 4/4, a dotted quarter in a 6/8 jig, an eighth in a slow 6/8 or in 5/8,
  * as the count-in counts it (utils/metronomeBeat.ts pulseTicksOf) — counted
  * from each bar line.
@@ -46,22 +51,6 @@ const ARROW_W = 9;
 const ARROW_H = 12;
 /** Pressed keys kept: enough for a fast passage across the trace. */
 const MAX_HITS = 96;
-
-/** The transport's position as it is heard: at the audio clock's present, not ahead of it. */
-export function heardTicks(): number {
-    const transport = Tone.getTransport();
-    try {
-        return transport.getTicksAtTime(Tone.immediate());
-    } catch {
-        return transport.ticks;
-    }
-}
-
-/** How fast the transport is moving now, in ticks a second: turns a stretch of time into ticks. */
-export function heardTicksPerSecond(): number {
-    const transport = Tone.getTransport();
-    return (transport.bpm.value * transport.PPQ) / 60;
-}
 
 /**
  * The tick a score's cursor shows: while the music plays, the position heard;
@@ -107,9 +96,9 @@ export class VisualMetronome {
         this.area = area;
     }
 
-    /** A key pressed now. */
-    hit() {
-        this.hits.push(heardTicks());
+    /** A key pressed — at `perfMs` (performance.now()), or now. */
+    hit(perfMs?: number) {
+        this.hits.push(playedTicks(perfMs));
         if (this.hits.length > MAX_HITS) this.hits.splice(0, this.hits.length - MAX_HITS);
     }
 

@@ -1,9 +1,21 @@
 import { useCallback, useEffect, useRef } from 'react';
 import * as Tone from 'tone';
 import { padForScoreNote } from '../utils/drumKit';
-import { DRUM_LOOP_RESTART_TICK, drumScoreLoops } from '../utils/drumGrid';
 import type { TimemapData } from '../utils/timemap';
 import { isTrackActiveForHand, useGame } from '../context/game';
+import { playedTicks } from '../utils/playClock';
+import { useFinishSession } from './useFinishSession';
+
+/**
+ * Has the piece reached its end? Asked of the time the player is at
+ * (utils/playClock.ts), not of the transport, which runs a look-ahead in front
+ * of the sound: the piece is over when its last note has been heard to its
+ * end, and a key for it is still in time until then. Never while something
+ * loops — the transport brings that round itself.
+ */
+function pieceEnded(playSizeTicks: number, looping: boolean): boolean {
+    return !looping && playedTicks() >= playSizeTicks;
+}
 
 /**
  * Practice pause points are scheduled directly on the Tone transport at the
@@ -56,7 +68,8 @@ function usePracticePauseSchedule(
 
 // Hook to manage MIDI File Duration and Limits
 export const useMidiFile = () => {
-    const { playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, setWaitingForNotes, setSongCompleted, handSelection } = useGame();
+    const { playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, setWaitingForNotes, handSelection, playLoop } = useGame();
+    const finish = useFinishSession();
 
     const { waitingForNotesRef } = useGame();
 
@@ -71,23 +84,23 @@ export const useMidiFile = () => {
         ),
     );
 
+    const looping = !!playLoop;
     useEffect(() => {
         if (!playSizeTicks || !isPlaying) return;
 
         const interval = setInterval(() => {
-            const now = Tone.Transport.ticks;
-            setPlayPosition(now);
-
             // END OF SONG CHECK
-            if (now >= playSizeTicks) {
+            if (pieceEnded(playSizeTicks, looping)) {
+                // The session first, while the judge can still say what was missed.
+                finish(true);
                 Tone.getTransport().pause();
                 setIsPlaying(false);
                 Tone.getTransport().ticks = 0;
                 setPlayPosition(0);
                 setWaitingForNotes([]);
-                setSongCompleted(true);
                 return;
             }
+            setPlayPosition(Math.min(Tone.getTransport().ticks, playSizeTicks));
 
             // While waiting for notes in practice mode, keep the transport
             // paused even if the user hits play.
@@ -100,16 +113,16 @@ export const useMidiFile = () => {
         }, 50); // 50ms interval
 
         return () => clearInterval(interval);
-    }, [playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, setWaitingForNotes, setSongCompleted, waitingForNotesRef]);
+    }, [playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, setWaitingForNotes, finish, waitingForNotesRef, looping]);
 };
 
 // Hook to manage Drum Loop Duration and Limits. A pattern — up to
-// LOOP_MAX_BARS bars (utils/drumGrid.ts) — loops; anything longer, a groove, a
-// whole chart, plays through once and stops at the end, as a piece does on the
-// piano.
+// LOOP_MAX_BARS bars (utils/drumGrid.ts) — loops, on the transport's own loop
+// (context/GameContext.tsx); anything longer, a groove, a whole chart, plays
+// through once and stops at the end, as a piece does on the piano.
 export const useDrumsMidiFile = () => {
-    const { playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, seek, setSongCompleted, setWaitingForNotes, timemap } = useGame();
-    const loops = timemap ? drumScoreLoops(timemap) : true;
+    const { playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, setWaitingForNotes, playLoop, loopsAsPasses } = useGame();
+    const finish = useFinishSession();
 
     const { waitingForNotesRef } = useGame();
 
@@ -126,27 +139,34 @@ export const useDrumsMidiFile = () => {
         ),
     );
 
+    // A pattern coming round is a session of its own. In rhythm the judge
+    // says when — on the time the player is at, with the pass's last notes
+    // settled (hooks/useGameLogic.ts); in practice nothing is timed, and the
+    // transport's own wrap is the moment.
+    useEffect(() => {
+        if (!loopsAsPasses || !isPlaying || gameMode !== 'practice') return;
+        const transport = Tone.getTransport();
+        const onLoop = () => finish(false);
+        transport.on('loop', onLoop);
+        return () => { transport.off('loop', onLoop); };
+    }, [loopsAsPasses, isPlaying, gameMode, finish]);
+
+    const looping = !!playLoop;
     useEffect(() => {
         if (!playSizeTicks || !isPlaying) return;
 
         const interval = setInterval(() => {
-            const now = Tone.Transport.ticks;
-            setPlayPosition(now);
-
             // END OF SONG CHECK
-            if (now >= playSizeTicks) {
-                setSongCompleted(true);
-                if (loops) {
-                    seek(DRUM_LOOP_RESTART_TICK);
-                } else {
-                    Tone.getTransport().pause();
-                    setIsPlaying(false);
-                    Tone.getTransport().ticks = 0;
-                    setPlayPosition(0);
-                    setWaitingForNotes([]);
-                }
+            if (pieceEnded(playSizeTicks, looping)) {
+                finish(true);
+                Tone.getTransport().pause();
+                setIsPlaying(false);
+                Tone.getTransport().ticks = 0;
+                setPlayPosition(0);
+                setWaitingForNotes([]);
                 return;
             }
+            setPlayPosition(Math.min(Tone.getTransport().ticks, playSizeTicks));
 
             // While waiting for notes in practice mode, keep the transport
             // paused even if the user hits play.
@@ -159,5 +179,5 @@ export const useDrumsMidiFile = () => {
         }, 50); // 50ms interval
 
         return () => clearInterval(interval);
-    }, [playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, seek, setSongCompleted, setWaitingForNotes, waitingForNotesRef, loops]);
+    }, [playSizeTicks, isPlaying, setIsPlaying, setPlayPosition, gameMode, setWaitingForNotes, finish, waitingForNotesRef, looping]);
 };

@@ -1,5 +1,6 @@
 import { PRESS } from '../games/judge';
 import { TONE_PPQ, type TimemapData } from './timemap';
+import { dynamicsLookup } from './dynamics';
 
 /**
  * Rhythm mode's judge: is a key the player strikes a note of the score, played
@@ -24,8 +25,10 @@ import { TONE_PPQ, type TimemapData } from './timemap';
  *   a loop      A key struck just before the loop comes round plays the
  *               loop's first note, for the next time through.
  *
- * Ticks are transport ticks throughout; the window comes in as ticks, at the
- * tempo of the moment (hitWindowTicks).
+ * Ticks are transport ticks throughout — the ticks the player was at
+ * (utils/playClock.ts playedTicks), so the device's measured delay is already
+ * off; the window comes in as ticks, at the tempo of the moment
+ * (hitWindowTicks).
  */
 
 /**
@@ -45,6 +48,10 @@ export interface JudgeKey {
     key: number;
     /** The tick its note ends. */
     end: number;
+    /** The level the score asks for here, as a velocity, where it engraves dynamics (utils/dynamics.ts). */
+    want?: number;
+    /** Written staccato: let go early by design. */
+    stacc?: boolean;
 }
 
 /** A moment of the score: the keys to strike together. */
@@ -60,8 +67,14 @@ export interface JudgeLoop {
 }
 
 export type StrikeResult =
-    /** A note of the score, in time: its tick, how far from it the key was (+ late), and whether it completes its chord. */
-    | { kind: 'hit'; tick: number; offset: number; completes: boolean }
+    /**
+     * A note of the score, in time: its tick, how far from it the key was
+     * (+ late), and whether it completes its chord. `end`: where the note
+     * ends; `want` and `stacc` as its key carries them. `ahead`: struck
+     * before a loop came round, for the note it starts again with — the
+     * note's tick is in the next pass.
+     */
+    | { kind: 'hit'; tick: number; offset: number; completes: boolean; end: number; want?: number; stacc?: boolean; ahead?: boolean }
     /** A note still sounding, its window closed: wrong, and not to be counted as missed too. */
     | { kind: 'late'; tick: number }
     /** Nothing the score asks for now. */
@@ -81,16 +94,27 @@ export function judgeOnsets(tm: TimemapData, opts: {
 } = {}): JudgeOnset[] {
     const staffInPlay = opts.staffInPlay ?? (() => true);
     const keyOf = opts.keyOf ?? (n => n.midi);
+    const levelAt = dynamicsLookup(tm.dynamics ?? []);
     const out: JudgeOnset[] = [];
     for (const onset of tm.onsets) {
-        const ends = new Map<number, number>();
+        const keys = new Map<number, JudgeKey>();
         for (const n of onset.notes) {
             if (!staffInPlay(n.staff)) continue;
             const key = keyOf(n);
             if (key === undefined) continue;
-            ends.set(key, Math.max(ends.get(key) ?? -Infinity, n.endTick));
+            // A level on the note itself (the grooves) before one engraved under the staff.
+            const want = n.vel ?? levelAt(onset.tick, n.staff);
+            const had = keys.get(key);
+            if (!had) {
+                keys.set(key, { key, end: n.endTick, ...(want !== undefined ? { want } : {}), ...(n.stacc ? { stacc: true } : {}) });
+            } else {
+                // Two notes of one pitch are one key: the longer, the louder; short only if both are.
+                had.end = Math.max(had.end, n.endTick);
+                if (want !== undefined) had.want = Math.max(had.want ?? 0, want);
+                if (!n.stacc) delete had.stacc;
+            }
         }
-        if (ends.size > 0) out.push({ tick: onset.tick, keys: [...ends].map(([key, end]) => ({ key, end })) });
+        if (keys.size > 0) out.push({ tick: onset.tick, keys: [...keys.values()] });
     }
     return out.sort((a, b) => a.tick - b.tick);
 }
@@ -164,19 +188,21 @@ export class RhythmJudge {
         if (best) {
             const { ref, offset, ahead } = best as { ref: Ref; offset: number; ahead: boolean };
             const onset = this.onsets[ref.onset];
+            const k = onset.keys[ref.slot];
+            const note = { end: k.end, ...(k.want !== undefined ? { want: k.want } : {}), ...(k.stacc ? { stacc: true } : {}) };
             if (ahead) {
                 const struck = this.ahead.get(ref.onset) ?? new Set<number>();
                 if (struck.has(ref.slot)) return WRONG;
                 struck.add(ref.slot);
                 this.ahead.set(ref.onset, struck);
-                return { kind: 'hit', tick: onset.tick, offset, completes: struck.size === onset.keys.length };
+                return { kind: 'hit', tick: onset.tick, offset, completes: struck.size === onset.keys.length, ahead: true, ...note };
             }
             const marks = this.marks[ref.onset];
             // The nearest note of this key has had its key already: an extra one.
             if (marks[ref.slot] !== NONE || this.closed[ref.onset]) return WRONG;
             marks[ref.slot] = HIT;
             if (marks.every(m => m !== NONE)) this.closed[ref.onset] = 1;
-            return { kind: 'hit', tick: onset.tick, offset, completes: marks.every(m => m === HIT) };
+            return { kind: 'hit', tick: onset.tick, offset, completes: marks.every(m => m === HIT), ...note };
         }
 
         // Past its window, but its note is still sounding.

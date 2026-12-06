@@ -7,6 +7,7 @@ import { describeJazzUrl } from '../utils/jazzScaleGen';
 import { describeLickUrl } from '../utils/jazzLicks';
 import { describeDrumUrl } from '../utils/drumPatternGen';
 import { describeGrooveUrl } from '../utils/grooveMidi';
+import { isSessionSong, songFileName } from '../utils/localScores';
 
 interface SongFile {
     path: string;
@@ -16,7 +17,7 @@ interface SongFile {
 /** A song by name: a generated exercise as its builder describes it, a file by its file name. */
 export function describeSong(song: string): string {
     const name = describeScaleUrl(song) ?? describeJazzUrl(song) ?? describeLickUrl(song)
-        ?? describeDrumUrl(song) ?? describeGrooveUrl(song) ?? song.split('/').pop() ?? song;
+        ?? describeDrumUrl(song) ?? describeGrooveUrl(song) ?? songFileName(song);
     // Server URLs carry percent-encoded names; show them decoded.
     try { return decodeURIComponent(name); } catch { return name; }
 }
@@ -52,7 +53,7 @@ export function useSongNeighbours(): { songName: string; prevTarget: string | nu
     if (!selectedSong) return { songName: '', prevTarget: null, nextTarget: null };
     const files = [...catalogFiles, ...opfsFiles];
 
-    const isLocal = selectedSong.startsWith('blob:');
+    const isLocal = isSessionSong(selectedSong);
     const songName = describeSong(selectedSong);
 
     // Compute prev/next within the current song's collection (path). Local-file

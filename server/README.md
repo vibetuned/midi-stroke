@@ -28,6 +28,18 @@ Environment variables:
 | `SSL_CERT` | `../certs/localhost+2.pem`    | TLS certificate (HTTPS if found) |
 | `SSL_KEY`  | `../certs/localhost+2-key.pem`| TLS private key                  |
 
+## Connecting the app
+
+The field to connect is in the song picker's footer. It is out of ordinary players' way, and shows:
+
+- in a development build (`npm run dev`);
+- on a device that has connected to a score server before (its address is remembered);
+- when the web app is opened with `?server` at the end of its address — `https://…/app/?server` —
+  which is how to reach it the first time from a built copy.
+
+The desktop and phone apps have no address to add that to: they show the field only once a server's
+address has been remembered on the device.
+
 ## Access from other devices (tablet, phone)
 
 The server binds to `0.0.0.0` and serves **HTTPS** whenever the repo's mkcert

@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'Midi Stroke',
         short_name: 'MidiStroke',
-        description: 'Piano & Drum MIDI trainer',
+        description: 'MIDI training for piano, finger drums and saxophone, with music theory and rhythm games',
         theme_color: '#1a1a2e',
         background_color: '#1a1a2e',
         display: 'standalone',

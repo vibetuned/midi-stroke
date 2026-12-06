@@ -12,7 +12,7 @@ a minimap, and a full virtual keyboard.
 ## 1. Component tree
 
 ```
-PianoApp                       src/components/PianoApp.tsx
+PianoApp                       src/components/piano/PianoApp.tsx
 ├── StartOverlay               full-screen "start" gate; boots the AudioContext
 ├── PianoSetup                 key-range calibration overlay (piano-only)
 ├── SongSelector               pick a song from public/piano_files.json
@@ -25,7 +25,7 @@ PianoApp                       src/components/PianoApp.tsx
 └── PlayControls               mode toggle, hand selection, transport, shortcuts
 ```
 
-Hooks wired in [PianoApp.tsx](../src/components/PianoApp.tsx): `useAudio()`, `useMidiFile()`.
+Hooks wired in [PianoApp.tsx](../src/components/piano/PianoApp.tsx): `useAudio()`, `useMidiFile()`.
 (`useGameLogic()` is pulled in transitively through `VirtualPiano`/`LiveStats`.)
 
 ---
@@ -59,6 +59,17 @@ The user presses their lowest and highest physical key; the app stores `{min, ma
 `SongSelector` refuses to show until `pianoRange` is set
 (`if (instrument === 'piano' && !pianoRange) return null;`).
 
+The range is **asked once and remembered on the device** ([remembered.ts](../src/utils/remembered.ts),
+`midi-stroke-piano-range`); a stored value that is not two MIDI notes, the lower first, is ignored
+and the setup asks again. ⚙ → *Keyboard* shows it — "A0 – C8 · 88 keys" — with **Recalibrate**,
+which stops the music, forgets the range and opens the setup: for another keyboard, or a wrong
+first answer. The setup is a dialog (`role="dialog"`), so a key pressed in it never starts the
+song behind it. The theory app sets a range per exercise for its own keyboard; that one is never
+stored.
+
+Also remembered: Rhythm or Practice, and the hands chosen (By ear picks a staff of its own, which
+is not remembered) — and the piece last played, which the song picker offers again as **Continue**.
+
 ### Hand selection — `handSelection`
 The two staves map to MIDI tracks: **track 0 = right hand / treble**, **track 1 = left hand /
 bass**. `handSelection` is `'right' | 'left' | 'both'` and filters notes everywhere via
@@ -74,14 +85,15 @@ The L / R / L+R toggle lives in [PlayControls.tsx](../src/components/PlayControl
 
 ## 4. ScoreView specifics
 
-[ScoreView.tsx](../src/components/ScoreView.tsx) is the full-featured score canvas. On top of the
+[PianoScoreView.tsx](../src/components/piano/PianoScoreView.tsx) is the full-featured score canvas. On top of the
 shared pipeline (architecture.md §6) it adds:
 
 - **Sticky clef strip** — the first measure (`measureData[0]`, zero ticks) is drawn into a separate
   Pixi container pinned at `x = innerWidth * 0.05`, with a gradient fade, so the clef/key signature
   stays visible while the body scrolls under the cursor.
 - **Fixed cursor** — a 4px `#646cff` bar at `innerWidth*0.05 + stickyWidth*scale`; the score scrolls
-  to it rather than the cursor moving.
+  to it rather than the cursor moving. ⚙ → *Cursor follows* says what the page is placed by under
+  it: the bar lines, or the notes (architecture.md §6).
 - **Minimap** — a 14px strip across the top: white ticks at measure boundaries, a `#646cff`
   playhead, and red (`#f87171`) **wrong-note markers** captured from `sessionStats.wrongs`. Click /
   drag to seek.

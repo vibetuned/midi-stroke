@@ -50,7 +50,7 @@ Root div uses `className="app-container theme-drums"` (red accent). Hooks:
 | Hand selection | Yes | **None** (`activeHand` forced to `'both'`) |
 | Key-range setup | `PianoSetup` required | **None** — no `PianoSetup`, `SongSelector` not gated on `pianoRange` |
 | Note identity | MIDI pitch == score pitch | MEI pitch **remapped** to drum-pad MIDI |
-| Song end | Pause + reset to 0 | **Loop** (`seek(144)`) for a pattern of up to 4 bars; longer, pause + reset to 0 |
+| Song end | Pause + reset to 0 | A pattern of up to 4 bars **loops**, on the transport's own loop from its first bar to its end (`drumLoopRange`), so it comes round on the beat; each time through is a session of its own. Longer, pause + reset to 0 |
 | Score view | Scrolls under a fixed cursor; sticky clef; minimap; hand overlays | Centred, only the cursor sweeping; scrolls under a fixed cursor when wider than the screen |
 | Theme | purple `#646cff` | red `#f5576c` (`.theme-drums`) |
 

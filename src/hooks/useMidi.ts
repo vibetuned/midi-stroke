@@ -26,7 +26,7 @@ export function useMidi(): MidiState {
  */
 export function useMidiNotes(handlers: {
     onNoteOn?: (note: MidiNote) => void;
-    onNoteOff?: (note: number) => void;
+    onNoteOff?: (note: number, at: number) => void;
 }): void {
     // One subscription for the component's life, calling the handlers of its
     // latest render. Not useEffectEvent: React 19.2 never refreshes one inside
@@ -36,6 +36,6 @@ export function useMidiNotes(handlers: {
     useLayoutEffect(() => { latest.current = handlers; });
     useEffect(() => subscribeMidiNotes({
         onNoteOn: note => latest.current.onNoteOn?.(note),
-        onNoteOff: note => latest.current.onNoteOff?.(note),
+        onNoteOff: (note, at) => latest.current.onNoteOff?.(note, at),
     }), []);
 }

@@ -76,9 +76,9 @@ const Q = E.TONE_PPQ;
     const s = E.countdownPlan({ count: 6, unit: 8 }, 120, 0, Q);
     ok('2. 6/8: the rest is shorter than the beat, so the transport starts into "Start"', near(s.transportAt, 0.75 + 0.25), String(s.transportAt));
     ok('2. …and the music still comes in a beat after "Start"', near(s.transportAt + 0.5, s.labels.length * s.beatSec));
-    // A drum loop wraps to tick 144: a quarter of the rest is left.
+    // Paused three quarters of the way through the count-in's rest: a quarter of it is left.
     const d = E.countdownPlan({ count: 4, unit: 4 }, 120, 144, Q);
-    ok('2. from where a drum loop wraps to: the rest that is left, then the music on time', near(d.transportAt + (Q - 144) / (2 * Q), 2), String(d.transportAt));
+    ok('2. from inside the rest: what is left of it, then the music on time', near(d.transportAt + (Q - 144) / (2 * Q), 2), String(d.transportAt));
 }
 
 // ------------------------------------------------------------ 3. from anywhere else

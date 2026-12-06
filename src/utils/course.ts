@@ -5,6 +5,8 @@
  * so no YAML parsing happens at runtime.
  */
 
+import { sanitizeTheory } from './progressFile';
+
 export interface CourseVideo {
     file: string;   // relative to the module dir, e.g. "videos/TheCircleOfFifths.mp4"
     title: string;
@@ -72,10 +74,8 @@ export function videoProgressKey(course: Course, module: CourseModule, video: Co
 export function loadProgress(): TheoryProgress {
     try {
         const raw = localStorage.getItem(PROGRESS_KEY);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            return { exercises: parsed.exercises ?? {}, videos: parsed.videos ?? {} };
-        }
+        // Only what is well formed gets in (utils/progressFile.ts).
+        if (raw) return sanitizeTheory(JSON.parse(raw));
     } catch { /* fall through to empty */ }
     return { exercises: {}, videos: {} };
 }

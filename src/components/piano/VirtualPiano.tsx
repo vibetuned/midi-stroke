@@ -35,7 +35,7 @@ interface VirtualPianoProps {
 export const VirtualPiano: React.FC<VirtualPianoProps> = memo(({ onNoteClick, highlightNotes }) => {
     const { pianoRange, selectedSong } = useGame();
     const { activeNotes } = useMidi();
-    const { expectedNotes } = useGameLogic();
+    const { expectedNotes, verdicts } = useGameLogic();
     // Learn by ear: no hints of any kind, and a pressed key says right or wrong.
     const ear = useEarTraining();
     const earOn = !!ear?.active;
@@ -80,10 +80,14 @@ export const VirtualPiano: React.FC<VirtualPianoProps> = memo(({ onNoteClick, hi
     // play (nothing loaded / between note windows) doesn't flash red.
     const hasExpectation = expectedNotes.length > 0;
 
-    /** A pressed key's colour: by ear, the judgement of that key; otherwise
-     *  red for a key nothing expected, accent for the rest. */
+    /** A pressed key's colour: by ear, the judgement of that key; in rhythm,
+     *  what the judge said of this very press (hooks/useGameLogic.ts) — the
+     *  key and the score always agree; otherwise red for a key nothing
+     *  expected, accent for the rest. */
     const pressColor = (note: number, expected: boolean): string => {
         if (judged && judged.midi === note) return judged.ok ? EAR_RIGHT : WRONG_RED;
+        const verdict = earOn ? undefined : verdicts.get(note);
+        if (verdict !== undefined) return verdict ? 'var(--color-accent)' : WRONG_RED;
         if (!earOn && hasExpectation && !expected) return WRONG_RED;
         return 'var(--color-accent)';
     };
@@ -196,6 +200,7 @@ export const VirtualPiano: React.FC<VirtualPianoProps> = memo(({ onNoteClick, hi
 
                         const blackInScale = keys.find(k => k.note === nextNote)?.inScale ?? true;
 
+                        const whiteBorder = key.isExpected ? `2px solid ${key.glowColor}` : '1px solid #bbb';
                         const whiteKeyStyle: React.CSSProperties = {
                             width: '24px',
                             height: '100%',
@@ -213,7 +218,11 @@ export const VirtualPiano: React.FC<VirtualPianoProps> = memo(({ onNoteClick, hi
                                     : 'inset 0 -4px 6px rgba(0,0,0,0.15), inset -4px 0 6px -2px rgba(0,0,0,0.35)',
                             transform: key.isActive ? 'translateY(2px)' : 'translateY(0)',
                             transition: 'transform 0.05s ease, box-shadow 0.05s ease',
-                            border: key.isExpected ? `2px solid ${key.glowColor}` : '1px solid #bbb',
+                            // The three sides by name, not the shorthand with the top taken back:
+                            // React cannot change a shorthand and one of its sides in the same update.
+                            borderLeft: whiteBorder,
+                            borderRight: whiteBorder,
+                            borderBottom: whiteBorder,
                             borderTop: 'none',
                             position: 'relative',
                             cursor: onNoteClick ? 'pointer' : 'default',

@@ -3,7 +3,7 @@ title: Privacy
 description: Midi Stroke collects no personal data — in the browser, on the desktop, on Android and iOS.
 ---
 
-*Last updated: 20 October 2026.*
+*Last updated: 25 November 2026.*
 
 Midi Stroke — in the browser, the desktop app and the Android and iOS apps —
 **does not collect, store or share any personal data**. It has no accounts, no
@@ -14,8 +14,14 @@ arts education, makes it.
 
 What you do in the app stays on your device and is never sent anywhere: your
 statistics and results, your settings, the scores you import, your keyboard's
-range and your drum kit's pad map. It is deleted when you clear the app's data,
-or uninstall the app.
+range, your drum kit's pad map, your setup's measured delay, and the piece and
+the mode you last played on each instrument. It is deleted when you clear the
+app's data, or uninstall the app.
+
+You can take your progress out yourself: *Export / Import* in the statistics
+panel writes your statistics, the games' best results and the theory course's
+progress to a file, or to text you copy. That file goes where you put it; the
+app sends it nowhere.
 
 ## What the app connects to
 

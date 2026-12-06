@@ -3,27 +3,68 @@
  * and the moment the player's tap for it registers there is the audio
  * output's latency, the input's (keyboard, touch, MIDI), and a little of the
  * player. Tapping along to a few clicks measures all of it at once; the games
- * subtract it before judging, so timing is fair on any setup.
+ * and the instruments subtract it before judging, so timing is fair on any
+ * setup.
+ *
+ * Two numbers are kept. A MIDI key reaches the app sooner than a touch or the
+ * space bar does, so a measure taken by tapping a MIDI key is kept apart, for
+ * what is played on MIDI — the instruments (utils/playClock.ts); until there
+ * is one, the other stands in for it.
  */
 
 const KEY = 'midi-stroke-games-latency';
+const MIDI_KEY = 'midi-stroke-latency-midi';
 
-/** Seconds; 0 until measured. */
-export function getLatency(): number {
+export type LatencyInput = 'midi' | 'any';
+
+/** What was read last, so a key press does not go to localStorage: null until read. */
+const cache: Record<LatencyInput, number | null | undefined> = { midi: undefined, any: undefined };
+
+function stored(input: LatencyInput): number | null {
+    const hit = cache[input];
+    if (hit !== undefined) return hit;
+    let value: number | null = null;
     try {
-        const v = Number(globalThis.localStorage?.getItem(KEY));
-        return Number.isFinite(v) ? v : 0;
-    } catch {
-        return 0;
+        const raw = globalThis.localStorage?.getItem(input === 'midi' ? MIDI_KEY : KEY) ?? null;
+        const v = raw === null || raw.trim() === '' ? NaN : Number(raw);
+        // A delay is a fraction of a second; anything else was not written here.
+        if (Number.isFinite(v) && Math.abs(v) <= 1) value = v;
+    } catch { /* private mode */ }
+    cache[input] = value;
+    return value;
+}
+
+/** Seconds; 0 until measured. For `midi`: the delay of a MIDI key, or the general one until that is measured. */
+export function getLatency(input: LatencyInput = 'any'): number {
+    return (input === 'midi' ? stored('midi') : null) ?? stored('any') ?? 0;
+}
+
+export function isCalibrated(input: LatencyInput = 'any'): boolean {
+    return (input === 'midi' && stored('midi') !== null) || stored('any') !== null;
+}
+
+/**
+ * Keep a measure. One taken on MIDI keys is the MIDI delay — and the general
+ * one too while nothing else has been measured; one taken any other way is
+ * the general one.
+ */
+export function setLatency(seconds: number, input: LatencyInput = 'any'): void {
+    const write = (which: LatencyInput) => {
+        cache[which] = seconds;
+        try { globalThis.localStorage?.setItem(which === 'midi' ? MIDI_KEY : KEY, String(seconds)); } catch { /* private mode */ }
+    };
+    if (input === 'midi') {
+        write('midi');
+        if (stored('any') === null) write('any');
+    } else {
+        write('any');
     }
 }
 
-export function isCalibrated(): boolean {
-    try { return globalThis.localStorage?.getItem(KEY) !== null; } catch { return false; }
-}
-
-export function setLatency(seconds: number): void {
-    try { globalThis.localStorage?.setItem(KEY, String(seconds)); } catch { /* private mode */ }
+/** Forget what was read (the checks, and after the store is changed from outside). */
+export function forgetLatencyCache(): void {
+    cache.midi = undefined;
+    cache.any = undefined;
 }
 
 /**

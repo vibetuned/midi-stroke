@@ -13,7 +13,9 @@ generator.
 
 On first launch the app asks for your lowest and highest physical key. The
 virtual keyboard then matches your actual instrument — a 49-key controller
-shows 49 keys, not a phantom 88.
+shows 49 keys, not a phantom 88. It is asked once and remembered on the
+device. For another keyboard, ⚙ → *Keyboard* shows the range it has and
+**Recalibrate** asks again.
 
 ## Hand selection
 
@@ -80,6 +82,14 @@ blue mark the loop on the score. The start sign waits at the cursor while the lo
 can always see where it began. The transport shows what is looping, *⟲ bars 5–8*. Its ✕ (or a
 double-click on a handle) goes back to the whole piece. By ear, the same handles and the same ✕
 choose the passage to learn.
+
+Three things build on a loop — [Practice that reacts](../../getting-started/#practice-that-reacts):
+
+- **▤ Steps** chooses the bars for you: the piece in steps of a few bars, cut where no slur and no
+  held note is broken, each looping until you play it cleanly.
+- **↗**, beside what is looping, is the tempo ramp: slow the passage down, and a clean time
+  through brings the loop round 5 faster, back up to where the tempo was; a rough one, 5 slower.
+- At the end of a piece, the results offer the bars where your mistakes were thickest as a loop.
 
 ## Learn by ear
 

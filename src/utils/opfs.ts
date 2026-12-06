@@ -1,9 +1,11 @@
 import { unzipSync, strFromU8 } from 'fflate';
+import { importScore, scoreKind } from './scoreImport';
 
 /**
  * Client-side song storage in the Origin Private File System (OPFS).
  *
- * Uploaded ZIPs of MEI scores are unpacked into
+ * Uploaded ZIPs of scores — MEI, or MusicXML, which is converted on the way
+ * in so that only MEI is kept (utils/scoreImport.ts) — are unpacked into
  *   uploads/<instrument>/<collection>/<file>.mei
  * and surfaced in the catalog as collections with path
  *   "opfs:<instrument>/<collection>"
@@ -68,18 +70,54 @@ export function meiEntriesFromZip(zipData: Uint8Array): Array<{ name: string; te
     return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Every score of a ZIP — MEI and MusicXML — flattened to its basename, as bytes.
+ *  Skips directories, macOS resource-fork noise, dotfiles and a compressed
+ *  score's own container. */
+export function scoreEntriesFromZip(zipData: Uint8Array): Array<{ name: string; data: Uint8Array }> {
+    const entries = unzipSync(zipData);
+    const out: Array<{ name: string; data: Uint8Array }> = [];
+    const seen = new Set<string>();
+    for (const [entryPath, data] of Object.entries(entries)) {
+        if (entryPath.endsWith('/')) continue;
+        if (entryPath.includes('__MACOSX') || entryPath.includes('META-INF/')) continue;
+        const name = entryPath.split('/').pop() ?? '';
+        if (!name || name.startsWith('.') || !scoreKind(name)) continue;
+        if (seen.has(name)) continue; // same basename in two zip folders: first wins
+        seen.add(name);
+        out.push({ name, data });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /**
  * Unpack a ZIP file into uploads/<instrument>/<collection>/ (created or
- * merged into if it already exists). Returns the collection name and how
- * many MEI files were stored.
+ * merged into if it already exists), every score in it as MEI. Returns the
+ * collection name, how many scores were stored, the files that could not be
+ * read (each with why) and anything worth telling about those that were.
  */
 export async function importZipToOpfs(
     instrument: string,
     zipFile: File,
-): Promise<{ collection: string; count: number }> {
+): Promise<{ collection: string; count: number; skipped: string[]; notes: string[] }> {
     const collection = collectionNameFromZip(zipFile.name);
-    const entries = meiEntriesFromZip(new Uint8Array(await zipFile.arrayBuffer()));
-    if (entries.length === 0) throw new Error('No .mei files found in the ZIP');
+    const entries = scoreEntriesFromZip(new Uint8Array(await zipFile.arrayBuffer()));
+    if (entries.length === 0) throw new Error('No scores found in the ZIP (MEI or MusicXML)');
+
+    const scores: Array<{ name: string; text: string }> = [];
+    const skipped: string[] = [];
+    const notes: string[] = [];
+    for (const entry of entries) {
+        try {
+            const score = await importScore(entry, instrument);
+            // Two files that become one name (tune.mei and tune.musicxml): the first wins.
+            if (scores.some(s => s.name === score.name)) continue;
+            scores.push({ name: score.name, text: score.text });
+            if (score.note) notes.push(score.note);
+        } catch (err) {
+            skipped.push(err instanceof Error ? err.message : `${entry.name}: could not be read`);
+        }
+    }
+    if (scores.length === 0) throw new Error(skipped[0] ?? 'No score in the ZIP could be read');
 
     // Ask the browser not to evict the uploaded scores under storage pressure.
     navigator.storage.persist?.().catch(() => { /* best effort */ });
@@ -87,13 +125,13 @@ export async function importZipToOpfs(
     const dir = await dirHandle([instrument, collection], true);
     if (!dir) throw new Error('Origin Private File System is not available');
 
-    for (const entry of entries) {
-        const fh = await dir.getFileHandle(entry.name, { create: true });
+    for (const score of scores) {
+        const fh = await dir.getFileHandle(score.name, { create: true });
         const writable = await fh.createWritable();
-        await writable.write(entry.text);
+        await writable.write(score.text);
         await writable.close();
     }
-    return { collection, count: entries.length };
+    return { collection, count: scores.length, skipped, notes };
 }
 
 /** All uploaded songs of an instrument, in catalog {path, name} shape. */

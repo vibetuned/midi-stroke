@@ -116,7 +116,11 @@ for (const [i, t] of index.takes.entries()) {
     const lostShare = lostTotal / notesTotal;
     const meanShift = shiftSum / notesTotal;
     console.log(`   ${takes} takes, ${notesTotal} notes → ${hitsTotal} hits; ${(lostShare * 100).toFixed(2)}% lost to the grid (${(lostLoud / notesTotal * 100).toFixed(2)}% loud), hits moved ${meanShift.toFixed(1)} ms on average; ${((Date.now() - t0) / 1000).toFixed(0)} s; slowest ${slowest.id} (${slowest.bars} bars) ${slowest.ms} ms`);
-    ok('3. under 1.5% of the strokes are lost to the grid', lostShare < 0.015, (lostShare * 100).toFixed(2) + '%');
+    // The bound is the whole dataset's. One take in ten is a sample of it: what it loses varies around
+    // the whole's share with the takes that happen to be in it, so it gets room to — it is there to
+    // catch a quantizer that has gone wrong, not to measure one that has not.
+    const lostBound = QUICK ? 0.02 : 0.015;
+    ok(`3. under ${lostBound * 100}% of the strokes are lost to the grid${QUICK ? ' (the sample; 1.5% over all the takes)' : ''}`, lostShare < lostBound, (lostShare * 100).toFixed(2) + '%');
     ok('3. …and hardly a loud one: under 0.2%', lostLoud / notesTotal < 0.002, (lostLoud / notesTotal * 100).toFixed(2) + '%');
     ok('3. hits move under 16 ms on average', meanShift < 16, meanShift.toFixed(1) + ' ms');
 }

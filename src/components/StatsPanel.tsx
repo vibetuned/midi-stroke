@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useStats, type ModeStats } from '../context/stats';
+import { ProgressTransfer } from './ProgressTransfer';
 
 interface StatsPanelProps {
     onClose: () => void;
@@ -64,6 +65,8 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({ onClose }) => {
     const { getAllStats, clearStats } = useStats();
     const allStats = getAllStats();
     const [tab, setTab] = useState<Tab>('rhythm');
+    // Progress out of this device, or into it (components/ProgressTransfer.tsx).
+    const [transfer, setTransfer] = useState(false);
 
     useEffect(() => {
         const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -108,6 +111,21 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({ onClose }) => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                     <h2 style={{ margin: 0, fontSize: '1.2rem' }}>Song Statistics</h2>
                     <div style={{ display: 'flex', gap: '0.75rem' }}>
+                        <button
+                            onClick={() => setTransfer(true)}
+                            title="Back up your progress, or move it to another device: export it as a file, import one"
+                            style={{
+                                padding: '0.35rem 0.8rem',
+                                background: 'transparent',
+                                border: '1px solid #555',
+                                color: 'var(--color-accent)',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                fontSize: '0.8rem',
+                            }}
+                        >
+                            Export / Import
+                        </button>
                         {allStats.length > 0 && (
                             <button
                                 onClick={() => clearStats()}
@@ -231,6 +249,7 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({ onClose }) => {
                     </table>
                 )}
             </div>
+            {transfer && <ProgressTransfer onClose={() => setTransfer(false)} />}
         </div>
     );
 };

@@ -8,6 +8,231 @@ the way. Install channels and downloads:
 
 ## Unreleased
 
+Rhythm mode now measures timing. A key counts when it is struck within 170 ms of its note, early or
+late, at any tempo — on the time the player hears, less their setup's measured delay; every note of
+a chord has to be played, and a key struck twice for one note is one too many. **Scores will be
+lower than before, and the bests already stored were set under the old rules.** The results say how
+close each hit was, how many notes were held, and whether the score's dynamics were followed.
+Practice reacts to how a passage was played: a piece learned in steps that break no phrase, the bars
+missed on a loop, a tempo that follows the playing. The piano and the saxophone take MusicXML,
+progress can be taken to another device, the app remembers where it was left, and nothing is
+published or released any more without the lint, the build and every check passing.
+
+### Judging
+
+- **Rhythm mode's judge is rewritten** as a module of its own
+  ([src/utils/rhythmJudge.ts](src/utils/rhythmJudge.ts)), with one window: **170 ms either side of
+  a note's start**, the same at every tempo and the same early as late — the games' own
+  (`PRESS.ok`). It used to open 10 ticks before a note (26 ms at ♩ = 120, less the faster the
+  piece) and stay open until the note ended, on a position the app took every 50 ms, a tenth of a
+  second ahead of the sound: a quarter note could be struck almost half a second late, a sixteenth
+  hardly at all, and rushing was rewarded.
+  - **A chord counts when all its notes are played.** One key used to play the whole chord.
+  - **A key struck again for the same note is wrong** — a note held and hit again, a pad that
+    bounced. Each used to be another hit, and another step of the combo.
+  - **A key for a note still sounding, after its window, is wrong once**; the note is not counted
+    as missed too.
+  - A key goes to the note of its pitch nearest in time, so fast repeated notes keep their order.
+  - A key struck just before a loop comes round plays the loop's first note.
+- **Keys are timed on the clock the player plays on** ([src/utils/playClock.ts](src/utils/playClock.ts)):
+  what was heard as the key went down — the audio clock, less the output's delay where the browser
+  reports it — less **the setup's measured delay**. ⚙ → *Timing* measures it by playing a key of
+  the instrument on eight clicks; a wireless speaker's fifth of a second no longer reads as playing
+  late. The games' calibration is the same measure
+  ([src/games/latency.ts](src/games/latency.ts)): a delay measured on MIDI keys alone is kept apart
+  from one measured by tapping, the instruments read the MIDI one, and each stands in for the other
+  until it exists.
+- **How close, how long, how loud** — three things the results now say, shown and kept with each
+  session without changing precision or accuracy
+  ([src/utils/sessionResults.ts](src/utils/sessionResults.ts)):
+  - **Perfect / good / ok** for every hit, by the games' windows (50, 100, 170 ms); each dot on the
+    results' wave is coloured by it.
+  - **Held** (piano and saxophone): each note let go is timed against its written end. A note is
+    held when let go no earlier than the games' window for a release and never more than half the
+    note; notes written staccato are left out.
+  - **Dynamics**, where the score engraves them ([src/utils/dynamics.ts](src/utils/dynamics.ts)):
+    at each change of level the score asks for — *p* to *f*, an accent after a ghost note in a
+    groove — did the playing go the same way? Judged against the player's own playing, never
+    against a number. Under the wave, on the same bars, the results draw how hard each key was
+    struck, with a line through the playing that rises through a crescendo and falls through a
+    diminuendo, and what the score asks behind it, dashed: flat from marking to marking, sloping
+    under a hairpin. (Hairpins are drawn, not yet counted: the judging goes by the markings.)
+- **A pressed key is coloured by what the judge said of that press.** The keyboard used to colour
+  it from the landing glow's own window, which could call a key right that the judge had found
+  late.
+- **The record of a session is made from its log of keys alone**
+  ([src/utils/sessionLog.ts](src/utils/sessionLog.ts)), and a session ends at an exact place in
+  the order things happen ([src/hooks/useFinishSession.ts](src/hooks/useFinishSession.ts)): the
+  judge settles the notes nobody played, the log is set aside, the counters start again.
+- **Fixed:** the last note of a piece, played by nobody, was not counted as missed — the piece
+  ended before the judge was asked. A piece now ends when it has been heard to its end, not a
+  look-ahead before.
+- [docs/judging.md](docs/judging.md).
+
+### Practice that reacts
+
+- **▤ Steps** (piano and saxophone): the piece cut into steps of about four bars, each looping
+  until it is played cleanly — every note, no wrong key — then the music stops, the next step is
+  put in its place and counted in; after the last, the whole piece. **A cut never falls inside a
+  phrase**: not through a slur or a phrase mark, not through a note held over the bar line; a line
+  where a long slur has just ended, or the music has breathed, is preferred
+  ([src/utils/steps.ts](src/utils/steps.ts)). A score with no slurs is cut by its held notes
+  alone. The timemap carries the score's slurs for it.
+- ⚙ → **Start a step again at a mistake**: on, a wrong key or a note let go by takes the step
+  straight back to its first bar, counted in again, rather than letting it play on to its end.
+- **⟲ Loop the bars I missed**, in the results: where the wrong keys and missed notes were
+  thickest, as one stretch of at most eight bars widened to where no phrase is broken, on a loop,
+  counted in.
+- **↗ Tempo ramp**, while something loops in Rhythm, for a passage slowed down to be learned: a
+  time through played cleanly and the tempo goes up 5, as far as the fastest the piece has been
+  set to — the tempo it opened at, until a faster one is set; a rough one — mistakes worth more
+  than a quarter of its notes — and it comes down 5. A drum pattern loops by itself, so the ramp is there as soon as one
+  is open. Not while a recording accompanies the piece.
+- A key on the instrument **starts** the music and never stops a count
+  ([src/hooks/usePlayToggle.ts](src/hooks/usePlayToggle.ts) `usePlayStart`): struck in the moment
+  one step gives way to the next, it used to be able to cancel the count that had just begun.
+- [docs/practice.md](docs/practice.md).
+
+### Scores
+
+- **MusicXML** on the piano and the saxophone — `.musicxml`, `.xml`, compressed `.mxl` — for a
+  file opened for the session and inside a ZIP imported as a collection
+  ([src/utils/scoreImport.ts](src/utils/scoreImport.ts)). It is converted by a Verovio toolkit of
+  its own as it comes in, and **only the MEI is kept**. Of a score of several parts the piano gets
+  the part with two staves and the saxophone the first saxophone part, and the picker says which
+  it kept. A saxophone part is read as written: Verovio carries a transposing part's interval into
+  the MEI (`@trans.semi`) and reads the written pitch all the same (6.2, held to it by the check);
+  the mark is taken out. The drums take MEI only. A ZIP's scores that cannot be read are left out,
+  and the picker says which and why.
+- 📁 *Local MEI File* is **📁 Open a file**, and a file opened for the session is known by its own
+  name ([src/utils/localScores.ts](src/utils/localScores.ts)): in the header, and in the
+  statistics, where it adds to its own history. It was a random address each time — the header
+  showed the id, and every opening started a new line of statistics under it.
+
+### Progress
+
+- **Export / Import**, in the statistics panel
+  ([src/components/ProgressTransfer.tsx](src/components/ProgressTransfer.tsx),
+  [src/utils/progressFile.ts](src/utils/progressFile.ts)): the statistics and sessions, the games'
+  bests and the theory course's progress as one versioned file — saved, shared on a phone, or
+  copied as text, since not every web view saves a file. Android's refuses the page its clipboard
+  too: there the text is copied the older way, or left selected to copy by hand. Importing shows what the file holds first
+  and **adds** it: every session of either device once, the larger of each count, the better
+  result of each level. The same file twice changes nothing.
+- **Nothing read from storage is trusted to be what was written**: statistics, the games' bests and
+  the theory course's progress each pass through a check as they load. **Fixed:** a statistics
+  record that was not one took the song picker down.
+
+### Remembered between visits
+
+- **The keyboard's range** is asked once ([src/utils/remembered.ts](src/utils/remembered.ts)); ⚙ →
+  *Keyboard* shows it, with **Recalibrate**. A key pressed during the setup no longer starts the
+  song behind it.
+- **Rhythm or Practice** per instrument, and the piano's **hands**. By ear, and the staff it
+  picks, are not: an instrument opens where it was left, not in a session.
+- **The piece last played** on each instrument: **▶ Continue** in the song picker, which opens on
+  its collection with the piece marked. Not a file opened for the session or a score server's.
+- **The octave a saxophone controller sends** — ⚙ → *Controller plays*: 8vb (a TravelSax, the
+  default), as written, 8va. It was fixed at an octave below.
+
+### Sound and time
+
+- **The metronome's click follows the meter**, from each bar line, as the count-in and the visual
+  metronome do ([src/utils/metronomeBeat.ts](src/utils/metronomeBeat.ts) `clickTicks`): a dotted
+  quarter in a 6/8 jig, and on the beat after a pickup — it used to click every quarter from the
+  start of the transport, which put it between the beats of a tune with an eighth-note pickup.
+- **Fixed:** a looping drum pattern came round late — 634 to 682 ms from its last beat to its
+  first where the beat was 500. It restarted from the app's 50 ms timer, a sixteenth before its
+  first bar; it now loops on the transport's own loop, from its first bar, on the audio clock
+  ([src/utils/drumGrid.ts](src/utils/drumGrid.ts) `drumLoopRange`), and comes round on the beat.
+  Each time round is still a session of its own; a pad struck just ahead of the first beat counts
+  for the time round it starts.
+- The audio engine is built once per instrument, no longer on every change of mode — the piano's
+  samples with it.
+
+### The cursor and the notes
+
+- ⚙ → **Cursor follows**: *bar lines*, as it was and as it comes, or *notes*. The page crosses
+  each bar at one speed either way. By the bar lines a bar runs from its line to the next, which
+  leaves the cursor a bar line's clearance — about four fifths of a notehead: 10.8 px of the
+  piano's page, 25.2 of the saxophone's, 15.3 of the drums' — short of every bar's first note. By the notes each bar starts **halfway between its bar line and its
+  first notehead**, so the clearance is shared out: half short of a bar's first note, half past its
+  last ([src/utils/placeMeasures.ts](src/utils/placeMeasures.ts) `noteStarts`). Piano, saxophone
+  and drums; remembered on the device; changed with a piece open, the page moves by those few
+  pixels and nothing is loaded again.
+  - Measured on the bundled scores — 468, two of them drum patterns with no note in them — laid
+    out in a browser at each instrument's own size, and counted in notehead widths. On a bar's
+    first beat the distance is halved in every collection: from about 0.8 of a notehead to 0.4 in
+    most; from 1.63 to 0.81 in the piano's jazz licks and from 1.21 to 0.60 in the saxophone's two
+    handwritten pieces, whose first notes stand further from their lines. Over whole pieces the
+    mean distance from cursor to notehead goes from 0.50 to 0.23 on the piano exercises (Kunz
+    0.58 → 0.22, Hanon 0.40 → 0.23, the saxophone's public-domain tunes 0.53 → 0.23), from 0.51
+    to 0.32 on the English folk tunes, and over every note of every score from 0.67 to 0.40.
+  - Where a bar mixes long and short notes its noteheads are not evenly spaced, and one speed per
+    bar is far off whichever is chosen: the jazz licks (piano 1.16 → 0.70 of a notehead on
+    average, saxophone 0.82 → 0.59) and the drum patterns (0.50–0.68 → 0.34–0.47). There *notes*
+    brings less, and in 36 of the 468 scores it is worse than the bar lines on one count or the
+    other — the mean in 24, by up to 0.6 of a notehead; the furthest note in 31, by up to 1.2.
+    They are 27 drum patterns, 6 jazz licks and 3 English folk tunes.
+  - The bar lines themselves are where they were: the clef strip and the loop's signs go by them.
+    A loop's start sign, which waits by the cursor while the loop plays, waits on its own bar
+    line: by the notes that is half the clearance before the cursor, not on the bar's first note
+    ([src/hooks/useLoopMarks.ts](src/hooks/useLoopMarks.ts)).
+
+### Offline, and when something breaks
+
+- **In the browser, offline**: the saxophone's scores and the theory course's worksheets are
+  cached once opened, as the piano's and the drums' were; the licks' data, the games' sounds and
+  the licence texts are kept from the first visit ([vite.config.ts](vite.config.ts)). A score
+  never opened still needs the network.
+- **An error screen** in place of a blank page
+  ([src/components/ErrorBoundary.tsx](src/components/ErrorBoundary.tsx)): what went wrong, with
+  Reload and Report it; the music stops.
+- **The score server's field** in the song picker shows in a development build, on a device that
+  has connected before, or with `?server` in the address ([server/README.md](server/README.md)) —
+  it was in every player's picker.
+- The statistics are written a moment after they change, at most every two seconds while keys are
+  coming, and at once when a session ends or the page is left — not on every note.
+- **Fixed:** React's warning about a border shorthand and one of its sides changed together, on
+  every piano key that lit up.
+
+### A curriculum, as data
+
+- **[extras/curriculum.json](extras/curriculum.json)**, a draft, built by
+  `npm run build:curriculum`: every piece of the piano library measured from its score — how often
+  the hands strike together, how far each reaches, how many notes one strikes at once, how fast
+  they come — and put on one of six levels by rule; with each level, the scale exercises, Hanon
+  studies, canons, theory modules and rhythm lessons the app has for it, a tempo and a mark to
+  pass. Six more levels are the standard repertoire beyond the library — the 60 pieces of the
+  earlier draft ([extras/cursus.json](extras/cursus.json)), looked up: 51 placed by the gradings
+  found for them (the RCM's 2022 syllabus and Henle's levels of difficulty from their own pages;
+  ABRSM grades partly from a third-party listing), each with the pages it was read on; nine left
+  out, with why; the Minuet in G given back to Petzold. Nothing in the app reads it yet. [docs/curriculum.md](docs/curriculum.md) says what is
+  measured, what is proposed, what is sourced, and that no teacher has reviewed it.
+
+### Checks
+
+- **Nothing ships unchecked.** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs the lint,
+  the build and every `check:*` script — and the build on Windows, where 1.1.0 lost its installer
+  unseen — on pull requests; publishing the site and building a release both wait for it.
+- **`npm run check`** runs every check, one after the other, and `npm run check -- judge tempo`
+  only those named ([scripts/check-all.mjs](scripts/check-all.mjs)).
+- New: `check:judge` (the judge's rules, on real scores), `check:engine` (the delay, dynamics,
+  staccato and slurs in the timemap), `check:progress` (export, import, merging), `check:import`
+  (MusicXML, `.mxl`, parts, a transposing part, ZIPs), `check:steps` (the cuts, the bars to go back
+  to, the tempo ramp), `check:curriculum`, `check:scroll` (where the page stands under the cursor,
+  by the bar lines and by the notes). `check:session` covers the record made from the log and
+  what is remembered; `check:metronome`, where the click falls.
+- `esbuild` and `@xmldom/xmldom`, which the checks import, are declared; xmldom is 0.8.15, the
+  0.8 line's current release — 0.8.11 to 0.8.14 are marked as having critical issues.
+- `check:groove --quick` checks its one take in ten against a bound of its own (2% of strokes lost
+  to the grid; 1.5% over all the takes): the sample sat at 1.54%.
+
+### Docs
+
+- [docs/architecture.md](docs/architecture.md) describes the engine as it is: five apps, the
+  timemap, the clocks, what the device remembers, the checks.
+
 ### Building
 
 - **Gradle 9.8 and the Android Gradle plugin 9.4** for the Android app

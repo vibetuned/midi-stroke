@@ -38,7 +38,7 @@ export * from ${JSON.stringify(join(ROOT, 'src/utils/rhythmJudge.ts'))};
 export { PRESS } from ${JSON.stringify(join(ROOT, 'src/games/judge.ts'))};
 export { countNotes } from ${JSON.stringify(join(ROOT, 'src/utils/sessionResults.ts'))};
 export { drumScorePosition, inputScorePitch, GM_DRUM_MAP } from ${JSON.stringify(join(ROOT, 'src/utils/drumMap.ts'))};
-export { DRUM_LOOP_RESTART_TICK, drumScoreLoops } from ${JSON.stringify(join(ROOT, 'src/utils/drumGrid.ts'))};
+export { drumLoopRange, drumScoreLoops } from ${JSON.stringify(join(ROOT, 'src/utils/drumGrid.ts'))};
 export { extractTimemap, TONE_PPQ } from ${JSON.stringify(join(ROOT, 'src/utils/timemap.ts'))};
 export { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentNames } from ${JSON.stringify(join(ROOT, 'src/utils/mei.ts'))};
 export { expandRepeats } from ${JSON.stringify(join(ROOT, 'src/utils/expandRepeats.ts'))};
@@ -69,7 +69,7 @@ const kinds = results => results.map(r => r.kind);
     ok('1. the same stretch of time at every tempo', [40, 60, 120, 200].every(bpm => Math.abs(E.hitWindowTicks(bpm) / (bpm * Q / 60) - E.HIT_WINDOW_SEC) < 1e-12));
 
     const strikeAt = (offsetMs, bpm = 120, length = Q) => new E.RhythmJudge(line([Q], length)).strike(60, Q + ms(offsetMs, bpm), win(bpm));
-    eq('1. on the note: a hit, nothing off, and it completes', strikeAt(0), { kind: 'hit', tick: Q, offset: 0, completes: true });
+    eq('1. on the note: a hit, nothing off, it completes — and where its note ends', strikeAt(0), { kind: 'hit', tick: Q, offset: 0, completes: true, end: 2 * Q });
     eq('1. 160 ms early: a hit', strikeAt(-160).kind, 'hit');
     eq('1. 160 ms late: a hit', strikeAt(160).kind, 'hit');
     eq('1. 180 ms early: wrong', strikeAt(-180).kind, 'wrong');
@@ -220,15 +220,16 @@ const kinds = results => results.map(r => r.kind);
     eq('7. a pass with nothing played: every note of the loop missed, none outside it',
         [...j.advance(loop.end - 1, W, loop), ...j.advance(loop.end, W, loop)], [3 * Q, 4 * Q, 5 * Q, 6 * Q]);
 
-    // A drum pattern restarts a sixteenth before its first bar.
+    // A drum pattern comes round to its first bar, after the one-beat count-in.
     const total = Q + 4 * Q;
-    const pattern = { start: E.DRUM_LOOP_RESTART_TICK, end: total };
+    const pattern = { start: Q, end: total };
     j = new E.RhythmJudge(line([Q, 2 * Q, 3 * Q, 4 * Q], Q, 36));
     j.jump(0, W);
     const ahead = j.strike(36, total - 10, win(), pattern);
-    eq('7. a drum pattern: a kick just ahead of its restart is the first beat\'s', [ahead.kind, ahead.tick], ['hit', Q]);
-    j.jump(E.DRUM_LOOP_RESTART_TICK, W);
-    eq('7. …and after the restart, a kick just ahead of the beat is too (another pattern)', new E.RhythmJudge(line([Q], Q, 36)).strike(36, Q - 20, win(), pattern).kind, 'hit');
+    eq('7. a drum pattern: a kick just ahead of its coming round is the first beat\'s, marked as struck ahead', [ahead.kind, ahead.tick, ahead.ahead], ['hit', Q, true]);
+    j.jump(Q, W);
+    eq('7. …and it is kept: the first beat is not missed in the pass that follows', j.advance(2 * Q - 1, W, pattern), []);
+    eq('7. …a kick just ahead of the first beat, from the count-in, plays it too (another pattern)', new E.RhythmJudge(line([Q], Q, 36)).strike(36, Q - 20, win(), pattern).kind, 'hit');
 }
 
 // ------------------------------------------------------------ 8. real scores
@@ -296,12 +297,13 @@ function perform(onsets, keys, { bpm = 120, total, loop = null } = {}) {
     const keyOf = n => E.drumScorePosition(n.midi, n.head);
     const onsets = E.judgeOnsets(tm, { keyOf });
     eq(`8. drums (${first.name}): every moment of the chart can be played`, onsets.length, tm.onsets.length);
-    ok('8. …and it loops, restarting before its first bar', E.drumScoreLoops(tm) && onsets[0].tick > E.DRUM_LOOP_RESTART_TICK, String(onsets[0]?.tick));
+    const round = E.drumLoopRange(tm);
+    ok('8. …and it loops, from its first bar to its end', E.drumScoreLoops(tm) && !!round && onsets[0].tick >= round.start && round.end === tm.totalTicks, JSON.stringify(round));
     // The pad for each key: the General MIDI note the pad map notates there.
     const padFor = key => Number(Object.keys(E.GM_DRUM_MAP).find(note => E.inputScorePitch(E.GM_DRUM_MAP, Number(note)) === key));
     const keys = onsets.flatMap(o => o.keys.map(k => ({ tick: o.tick, key: E.inputScorePitch(E.GM_DRUM_MAP, padFor(k.key)) })));
     ok('8. …every key has a General MIDI pad', keys.every(k => Number.isFinite(k.key)));
-    const played = perform(onsets, keys, { total: tm.totalTicks, loop: { start: E.DRUM_LOOP_RESTART_TICK, end: tm.totalTicks } });
+    const played = perform(onsets, keys, { total: tm.totalTicks, loop: round });
     eq('8. …played on the pads as written: all complete', [played.completes, played.wrongs, played.misses], [onsets.length, 0, 0]);
 }
 

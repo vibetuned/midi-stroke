@@ -1,14 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { useGame } from '../context/game';
 import { useMidi, useMidiNotes } from '../hooks/useMidi';
-import { usePlayToggle } from '../hooks/usePlayToggle';
+import { usePlayStart } from '../hooks/usePlayToggle';
 import { musicStartOf } from '../utils/countdown';
 import './CountdownOverlay.css';
 
 /**
  * Starting from the instrument: while a song waits at its start — the
  * count-in, or a loop's first bar — any key, pad or note played starts it,
- * count-in and all, as the play button does (hooks/usePlayToggle.ts); a
+ * count-in and all, as the play button does (hooks/usePlayToggle.ts usePlayStart); a
  * small "Press any key to start" says so, where the count will appear.
  *
  * Only at a start: a key pressed while paused mid-piece — trying a note —
@@ -24,7 +24,8 @@ import './CountdownOverlay.css';
 export const MidiStartHint: React.FC<{ action: string }> = ({ action }) => {
     const { selectedSong, timemap, isPlaying, countdown, gameMode, playPosition, loopRange, isAudioStarted, midiStartAnywhere } = useGame();
     const { isMidiActive, deviceNames } = useMidi();
-    const togglePlay = usePlayToggle();
+    // Starts, and only starts: a key never stops a count that something else has just begun.
+    const startPlay = usePlayStart();
 
     const atStart = !!timemap && (playPosition <= musicStartOf(timemap) || (!!loopRange && Math.abs(playPosition - loopRange.start) < 1));
     const armed = !!selectedSong && isAudioStarted && !isPlaying && !countdown && gameMode !== 'ear' && (atStart || midiStartAnywhere);
@@ -37,7 +38,7 @@ export const MidiStartHint: React.FC<{ action: string }> = ({ action }) => {
             if (!armed || fired.current) return;
             if (document.querySelector('[role="dialog"]')) return;
             fired.current = true;
-            void togglePlay();
+            void startPlay();
         },
     });
 

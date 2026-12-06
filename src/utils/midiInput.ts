@@ -48,7 +48,8 @@ export interface MidiState {
 
 export interface MidiNoteListener {
     onNoteOn?(note: MidiNote): void;
-    onNoteOff?(note: number): void;
+    /** `at`: performance.now() when the message arrived, as a note-on's timestamp is. */
+    onNoteOff?(note: number, at: number): void;
 }
 
 let state: MidiState = {
@@ -87,7 +88,8 @@ export function handleMidiBytes(status: number, data1: number, data2: number): v
             activeNotes.delete(data1);
             update({ activeNotes });
         }
-        noteListeners.forEach(l => l.onNoteOff?.(data1));
+        const at = performance.now();
+        noteListeners.forEach(l => l.onNoteOff?.(data1, at));
     } else if (command === 0xb0 && (data1 === 2 || data1 === 7 || data1 === 11)) {
         // Control Change — breath. `data1` is the controller number.
         if (state.breath !== data2) update({ breath: data2 });

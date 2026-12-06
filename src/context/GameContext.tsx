@@ -1,11 +1,14 @@
-import React, { useState, useEffect, useRef, type ReactNode, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, type ReactNode, useCallback } from 'react';
 import * as Tone from 'tone';
 
 import type { TimemapData } from '../utils/timemap';
 import { effectiveBpm, type TempoMap } from '../utils/tempo';
 import type { PlaybackTarget } from '../utils/playback';
 import type { LoopRange } from '../utils/loopRange';
-import { GameContext, TEMPO_MAX, TEMPO_MIN, type GameMode, type HandSelection } from './game';
+import { drumLoopRange } from '../utils/drumGrid';
+import { scoreSteps } from '../utils/steps';
+import { SCROLL_ANCHORS, type ScrollAnchor } from '../utils/placeMeasures';
+import { GameContext, TEMPO_MAX, TEMPO_MIN, type GameMode, type HandSelection, type LoopPass } from './game';
 import { useAccompanimentFor } from '../hooks/useAccompaniment';
 import {
     rememberHand, rememberMode, rememberPianoRange, rememberSaxoTranspose, rememberSong,
@@ -31,6 +34,21 @@ function useStoredFlag(key: string, fallback: boolean): [boolean, (on: boolean) 
     return [value, set];
 }
 
+/** A setting kept on the device: one of a few, with its default until it is changed or when what is kept is none of them. */
+function useStoredChoice<T extends string>(key: string, choices: readonly T[], fallback: T): [T, (choice: T) => void] {
+    const [value, setValue] = useState<T>(() => {
+        try {
+            const kept = localStorage.getItem(key) as T | null;
+            return kept !== null && choices.includes(kept) ? kept : fallback;
+        } catch { return fallback; }
+    });
+    const set = useCallback((choice: T) => {
+        setValue(choice);
+        try { localStorage.setItem(key, choice); } catch { /* private mode */ }
+    }, [key]);
+    return [value, set];
+}
+
 export const GameProvider: React.FC<{
     children: ReactNode;
     instrument?: 'piano' | 'drums' | 'saxo' | 'theory';
@@ -44,9 +62,14 @@ export const GameProvider: React.FC<{
     // their marking, unmarked ones at your last choice.
     const manualTempoRef = useRef(120);
     const scoreTempoRef = useRef<TempoMap | null>(null);
+    // The tempo ramp's goal: the fastest this piece has been set to — the tempo
+    // it opened at, until the player sets a faster one. Slowing a piece down
+    // leaves it where it was, so the ramp has somewhere to climb back to.
+    const [rampGoal, setRampGoal] = useState(120);
     const setTempo = useCallback((bpm: number) => {
         const clamped = Math.max(TEMPO_MIN, Math.min(TEMPO_MAX, Math.round(bpm)));
         setTempoState(clamped);
+        setRampGoal(goal => Math.max(goal, clamped));
         if (!scoreTempoRef.current?.initial) manualTempoRef.current = clamped;
     }, []);
     const [currentMeasure, setCurrentMeasure] = useState(1);
@@ -56,6 +79,7 @@ export const GameProvider: React.FC<{
     const [countIn, setCountIn] = useStoredFlag('midi-stroke-count-in', true);
     const [midiStartAnywhere, setMidiStartAnywhere] = useStoredFlag('midi-stroke-midi-start-anywhere', false);
     const [pauseOnScroll, setPauseOnScroll] = useStoredFlag('midi-stroke-pause-on-scroll', true);
+    const [scrollAnchor, setScrollAnchor] = useStoredChoice<ScrollAnchor>('midi-stroke-scroll-anchor', SCROLL_ANCHORS, 'bars');
     // Remembered across sessions: picking your synth again every time is a chore.
     const [playbackTarget, setPlaybackTargetState] = useState<PlaybackTarget>(
         () => localStorage.getItem(PLAYBACK_TARGET_KEY) ?? 'off',
@@ -115,6 +139,14 @@ export const GameProvider: React.FC<{
         if (selectedSong && instrument !== 'theory') rememberSong(instrument, selectedSong);
     }, [selectedSong, instrument]);
     const [loopRange, setLoopRangeState] = useState<LoopRange | null>(null);
+    // Practice that reacts: the piece in steps, the tempo following the playing.
+    const [stepping, setStepping] = useState(false);
+    const [tempoRamp, setTempoRamp] = useStoredFlag('midi-stroke-tempo-ramp', false);
+    const [stepsRestart, setStepsRestart] = useStoredFlag('midi-stroke-steps-restart', false);
+    const [loopPass, setLoopPass] = useState<LoopPass | null>(null);
+    const reportLoopPass = useCallback((pass: Omit<LoopPass, 'id'>) => {
+        setLoopPass(prev => ({ ...pass, id: (prev?.id ?? 0) + 1 }));
+    }, []);
 
     const setWaitingForNotes = useCallback((notes: number[]) => {
         waitingForNotesRef.current = notes;
@@ -164,15 +196,18 @@ export const GameProvider: React.FC<{
         console.log(`Timemap loaded. Onsets: ${data.onsets.length}, totalTicks: ${data.totalTicks}`);
         setTimemap(data);
         setLoopRangeState(null);
+        setStepping(false);
         // Song length: end of the last measure.
         setPlaySizeTicks(data.totalTicks);
         // A score that states its tempo opens at it; one that does not opens
         // at whatever the user last chose for such pieces.
         const map = data.tempo?.initial ? data.tempo : null;
         scoreTempoRef.current = map;
-        setTempoState(map
+        const opening = map
             ? Math.max(TEMPO_MIN, Math.min(TEMPO_MAX, Math.round(map.initial!.bpm)))
-            : manualTempoRef.current);
+            : manualTempoRef.current;
+        setTempoState(opening);
+        setRampGoal(opening);
     }, []);
 
     // The transport's BPM is owned here, because it depends on the slider, the
@@ -202,16 +237,31 @@ export const GameProvider: React.FC<{
     // again on each pass — so the practice pauses and score playback, both
     // scheduled on the transport, simply happen again. By ear the transport
     // is not used; the range picks the melody instead (EarTrainingProvider).
+    //
+    // A drum pattern of a few bars loops the same way, from its first bar to
+    // its end, when no bars are chosen: on the audio clock it comes round on
+    // the beat, which a restart from the app's own timer never quite did.
+    const patternLoop = useMemo(
+        () => (instrument === 'drums' && timemap ? drumLoopRange(timemap) : null),
+        [instrument, timemap],
+    );
+    // The piece in steps, for the instruments whose scores have phrases to keep whole.
+    const steps = useMemo(
+        () => (timemap && (instrument === 'piano' || instrument === 'saxo') ? scoreSteps(timemap) : []),
+        [timemap, instrument],
+    );
+    const playLoop = gameMode === 'ear' ? null : loopRange ?? patternLoop;
+    const loopsAsPasses = !!playLoop && !loopRange;
     useEffect(() => {
         const transport = Tone.getTransport();
-        if (!loopRange || gameMode === 'ear') {
+        if (!playLoop) {
             transport.loop = false;
             return;
         }
-        transport.setLoopPoints(`${loopRange.start}i`, `${loopRange.end}i`);
+        transport.setLoopPoints(`${playLoop.start}i`, `${playLoop.end}i`);
         transport.loop = true;
         return () => { transport.loop = false; };
-    }, [loopRange, gameMode]);
+    }, [playLoop]);
 
     return (
         <GameContext.Provider value={{
@@ -268,6 +318,20 @@ export const GameProvider: React.FC<{
             setSaxoInputTranspose,
             loopRange,
             setLoopRange,
+            playLoop,
+            loopsAsPasses,
+            steps,
+            stepping,
+            setStepping,
+            stepsRestart,
+            setStepsRestart,
+            scrollAnchor,
+            setScrollAnchor,
+            tempoRamp,
+            setTempoRamp,
+            rampGoal,
+            loopPass,
+            reportLoopPass,
         }}>
             {children}
         </GameContext.Provider>

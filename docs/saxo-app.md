@@ -122,22 +122,31 @@ matters for hit-detection is whether it emits the **written** note or the **soun
 - If it is left in **true-alto** mode, fingering written A4 emits sounding C4 (MIDI 60), a major
   sixth below the written A4 (MIDI 69) the score expects.
 
-To stay robust against either configuration, the saxo path applies **one configurable offset** to
-incoming notes before comparison:
+To stay robust against either configuration, the saxo path applies **one offset** to incoming
+notes before comparison — the octave the controller sends, chosen in the ⚙ settings and remembered
+on the device ([remembered.ts](../src/utils/remembered.ts)):
 
 ```ts
-// useGameLogic.ts — applied to incoming notes in the saxo path
-export const SAXO_INPUT_TRANSPOSE_SEMITONES = 12;
-const incoming = rawMidiNote + SAXO_INPUT_TRANSPOSE_SEMITONES;
+// utils/remembered.ts
+export const SAXO_INPUT_TRANSPOSE_SEMITONES = 12;          // the default: a TravelSax
+export const SAXO_INPUT_TRANSPOSES = [12, 0, -12] as const; // 8vb · as written · 8va
+
+// hooks/useGameLogic.ts — applied to incoming notes in the saxo path
+const incoming = rawMidiNote + saxoInputTranspose;          // from the game context
 ```
 
-**Measured value: `+12`.** The `VirtualSaxo` panel has a built-in calibration readout: with a song
-loaded (paused), it shows the expected written note + its fingering, plus `played: <note>` and
-`⇒ offset <N>` for whatever the controller last sent. Fingering the displayed note on the TravelSax
-produced the **written pitch class one octave below the staff** (e.g. written C#5/73 → device C#4/61),
-i.e. the device is non-transposing but an octave low → offset `+12`. The readout turns green when the
-last note matches the configured offset. (Alternatively, raise the TravelSax octave by one and set
-the constant to `0`.) It's a single shared constant, imported by both `useGameLogic` and `VirtualSaxo`.
+**Measured value for a TravelSax: `+12`.** The `VirtualSaxo` panel has a built-in calibration
+readout: with a song loaded (paused), it shows the expected written note + its fingering, plus
+`played: <note>` and `⇒ offset <N>` for whatever the controller last sent. Fingering the displayed
+note on the TravelSax produced the **written pitch class one octave below the staff** (e.g. written
+C#5/73 → device C#4/61), i.e. the device is non-transposing but an octave low → offset `+12`. The
+readout turns green when the last note matches the configured offset.
+
+⚙ → *Controller plays* offers the three octaves: **8vb** (the controller sends the octave below
+the staff — the default), **as written**, and **8va**. Another controller, a keyboard, or a
+TravelSax raised an octave uses one of the other two. The default is not written to storage, so a
+later change of it reaches everyone who never chose. The value is `saxoInputTranspose` in the game
+context, read by `useGameLogic`, By ear and `VirtualSaxo`.
 
 ### Range
 Alto written range ≈ **B♭3–F6**. The curated first set (§2) is deliberately A4–E5, well inside both
@@ -233,7 +242,7 @@ Walking the table from [architecture.md](architecture.md) §9:
 
 4. **[useGameLogic.ts](../src/hooks/useGameLogic.ts)**
    - `activeHand`: already `'both'` for non-piano — no change needed.
-   - Note remap: drums remap via `MIDI_PAD_MAP`; saxo instead adds the **`SAXO_INPUT_TRANSPOSE_SEMITONES`
+   - Note remap: drums remap via `MIDI_PAD_MAP`; saxo instead adds the **`saxoInputTranspose`** setting (default `SAXO_INPUT_TRANSPOSE_SEMITONES`, [remembered.ts](../src/utils/remembered.ts)); historically the **`SAXO_INPUT_TRANSPOSE_SEMITONES`
      offset** (§3) to the incoming note before matching, gated on `instrument === 'saxo'`. Default `0`.
 
 5. **[PlayControls.tsx](../src/components/PlayControls.tsx)**

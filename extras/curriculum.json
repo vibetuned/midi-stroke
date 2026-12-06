@@ -1,0 +1,4733 @@
+{
+  "title": "Piano curriculum",
+  "status": "Draft. Made from the scores and from published gradings, without a teacher: nobody qualified has reviewed it.",
+  "version": 1,
+  "builtBy": "scripts/build-curriculum.mjs — do not edit by hand; the rules are in scripts/curriculum-lib.mjs",
+  "how": [
+    "Levels 1 to 6 are the app's own library. Each piece is measured from its score — how often the hands strike together, how far each hand reaches, how many notes a hand strikes at once, how fast the notes come — and its level follows from those measures by a rule. A piece is on the highest level whose rule it meets.",
+    "What goes with a level under \"proposed\" — the technique, the theory, the games, the tempo, the mark to pass — is a suggestion. Every item is something the app has, by the name it is opened with.",
+    "The whole library is in C major and almost all of it in the five-finger position. So these six levels are one stage of learning the piano, the first, cut fine — not six grades of an examination board.",
+    "After the library comes \"beyond\": the standard repertoire for the stages the app has no scores for yet, placed by gradings their publishers and examination boards have printed, each with its source. None of it is in the library."
+  ],
+  "measures": {
+    "bars": "Bars, repeats written out, the count-in left off.",
+    "meter": "The time signature it opens in.",
+    "notes": "Notes to strike, both hands.",
+    "together": "The share of the piece's moments where both hands strike at once, 0 to 1.",
+    "spanRight": "The right hand's reach, lowest note to highest, in semitones. 7 is a fifth: five fingers on five keys.",
+    "spanLeft": "The left hand's.",
+    "atOnce": "The most notes one hand strikes at once.",
+    "eighths": "The share of steps from one moment to the next that are an eighth note or shorter, 0 to 1.",
+    "sixteenths": "The same for a sixteenth note or shorter.",
+    "density": "Moments to play per quarter note, over the whole piece.",
+    "slurs": "Slurs and phrase marks engraved.",
+    "dynamics": "Dynamic markings engraved."
+  },
+  "library": {
+    "collection": "piano/first_two_hand_exercises",
+    "pieces": 168,
+    "levels": [
+      {
+        "level": 1,
+        "title": "Hand to hand",
+        "newHere": "One note at a time, in quarter notes and longer, the tune passing from one hand to the other: the hands seldom strike together.",
+        "why": "The first coordination a keyboard asks for is taking turns. Nothing here needs two things done at once.",
+        "pieces": [
+          {
+            "song": "piano/first_two_hand_exercises/116_Gurlitt_Cornelius_-_Op_288_-_Nr_37.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 No. 37",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 29,
+            "together": 0.32,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.92,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/117_Gurlitt_Cornelius_-_Op_288_-_Nr_38.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 No. 38",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 29,
+            "together": 0.32,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.92,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/112_Schüngeler_Heinz_-_Elementarschule_-_Nr_11.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 11",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 30,
+            "together": 0.25,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/113_Schüngeler_Heinz_-_Elementarschule_-_Nr_12.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 12",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 30,
+            "together": 0.25,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/122_Schüngeler_Heinz_-_Elementarschule_-_Nr_13.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 13",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 30,
+            "together": 0.25,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/123_Schüngeler_Heinz_-_Elementarschule_-_Nr_14.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 14",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 30,
+            "together": 0.25,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/095_Dumont_Felix_-_Op_24_-_Variation_1.mei",
+            "title": "Dumont, Felix — Op. 24 Variation 1",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 31,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.72,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/043_Schüngeler_Heinz_-_Elementarschule_-_Nr_01.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 1",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 32,
+            "together": 0.1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/044_Schüngeler_Heinz_-_Elementarschule_-_Nr_02.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 2",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 32,
+            "together": 0.1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/142_Schüngeler_Heinz_-_Elementarschule_-_Nr_16.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 16",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 32,
+            "together": 0.33,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/045_Schüngeler_Heinz_-_Elementarschule_-_Nr_03.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 3",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 34,
+            "together": 0.1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/046_Schüngeler_Heinz_-_Elementarschule_-_Nr_04.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 4",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 34,
+            "together": 0.1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/048_Mathews_William_-_Standard_Graded_Course_-_Nr_17.mei",
+            "title": "Mathews, William — Standard Graded Course No. 17",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 35,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.81,
+            "slurs": 4,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/049_Mathews_William_-_Standard_Graded_Course_-_Nr_18.mei",
+            "title": "Mathews, William — Standard Graded Course No. 18",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 35,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.81,
+            "slurs": 4,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/013_Deutsches_Volkslied_-_Ist_ein_Mann_in_Brunn_gefallen.mei",
+            "title": "Deutsches Volkslied — Ist ein Mann in Brunn gefallen",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 36,
+            "together": 0.29,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.88,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/085_Schüngeler_Heinz_-_Elementarschule_-_Nr_07.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 7",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 36,
+            "together": 0.24,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/118_Gurlitt_Cornelius_-_Op_288_-_Nr_39.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 No. 39",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 36,
+            "together": 0.24,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/119_Gurlitt_Cornelius_-_Op_288_-_Nr_40.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 No. 40",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 36,
+            "together": 0.24,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/009_Mathews_William_-_Standard_Graded_Course_-_Nr_34.mei",
+            "title": "Mathews, William — Standard Graded Course No. 34",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 37,
+            "together": 0.32,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.88,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/050_Meister_Nathanael_-_Op_24_-_Nr_01a.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 1a",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 37,
+            "together": 0.32,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.88,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/051_Meister_Nathanael_-_Op_24_-_Nr_01b.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 1b",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 37,
+            "together": 0.32,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.88,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/086_Schüngeler_Heinz_-_Elementarschule_-_Nr_08.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 8",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 37,
+            "together": 0.19,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/010_Beyer_Ferdinand_-_Op_101_-_Nr_12.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 12",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 38,
+            "together": 0.31,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/011_Beyer_Ferdinand_-_Op_101_-_Nr_13.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 13",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 38,
+            "together": 0.31,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/099_Schüngeler_Heinz_-_Elementarschule_-_Nr_10.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 10",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 42,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/120_Gurlitt_Cornelius_-_Op_288_-_Nr_41.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 No. 41",
+            "bars": 9,
+            "meter": "4/4",
+            "notes": 43,
+            "together": 0.3,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.92,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/062_Meister_Nathanael_-_Op_24_-_Nr_06.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 6",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 65,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 15,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/138_Beyer_Ferdinand_-_Op_101_-_Nr_29.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 29",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 66,
+            "together": 0.06,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/063_Meister_Nathanael_-_Op_24_-_Nr_07.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 7",
+            "bars": 17,
+            "meter": "3/4",
+            "notes": 69,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 9,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/058_Meister_Nathanael_-_Op_24_-_Nr_04a.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 4a",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 72,
+            "together": 0.33,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.84,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/059_Meister_Nathanael_-_Op_24_-_Nr_04b.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 4b",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 72,
+            "together": 0.33,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.84,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/152_Mathews_William_-_Standard_Graded_Course_-_Nr_31.mei",
+            "title": "Mathews, William — Standard Graded Course No. 31",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 76,
+            "together": 0.31,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 11,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/005_Beyer_Ferdinand_-_Op_101_-_Nr_8.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 8",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 81,
+            "together": 0.31,
+            "spanRight": 7,
+            "spanLeft": 0,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/047_Beyer_Ferdinand_-_Op_101_-_Nr_15.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 15",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 84,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/064_Meister_Nathanael_-_Op_24_-_Nr_08.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 8",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 84,
+            "together": 0.33,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 15,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/132_Beyer_Ferdinand_-_Op_101_-_Nr_23.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 23",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 84,
+            "together": 0.33,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/007_Beyer_Ferdinand_-_Op_101_-_Nr_10.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 10",
+            "bars": 24,
+            "meter": "3/4",
+            "notes": 94,
+            "together": 0.34,
+            "spanRight": 7,
+            "spanLeft": 0,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/077_Beyer_Ferdinand_-_Op_101_-_Nr_17.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 17",
+            "bars": 24,
+            "meter": "4/4",
+            "notes": 121,
+            "together": 0.29,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          }
+        ],
+        "proposed": {
+          "tempo": 60,
+          "passWhen": "In Rhythm, both hands, at ♩ = 60: five pieces of this level at 90% precision or better.",
+          "technique": [
+            {
+              "song": "piano/kunz_op14/001-canon.mei",
+              "what": "Two voices on three notes, in half notes: the hands answer each other."
+            },
+            {
+              "song": "piano/kunz_op14/002-canon.mei",
+              "what": "The same, the other way up."
+            }
+          ],
+          "theory": [
+            {
+              "course": "notation-1",
+              "module": "01-seeing-music",
+              "title": "Notation 1: Seeing Music"
+            },
+            {
+              "course": "notation-1",
+              "module": "03-time",
+              "title": "Notation 1: Time"
+            },
+            {
+              "course": "rudiments-1",
+              "module": "01-time",
+              "title": "Rudiments 1: Time"
+            }
+          ],
+          "games": [
+            {
+              "game": "rhythm",
+              "lesson": "halves",
+              "title": "Hold on",
+              "what": "Half notes: hold for two beats, let go for two."
+            },
+            {
+              "game": "rhythm",
+              "lesson": "quarters",
+              "title": "One beat each",
+              "what": "Quarter notes, one beat long, with a breath between."
+            },
+            {
+              "game": "rhythm",
+              "lesson": "longs",
+              "title": "The long one",
+              "what": "Whole notes and halves: four beats, then two."
+            },
+            {
+              "game": "Slingshot",
+              "what": "how long a note is held is the whole game."
+            }
+          ]
+        }
+      },
+      {
+        "level": 2,
+        "title": "Hands together",
+        "newHere": "Both hands strike together for more than a third of the piece — one holding while the other moves, or both moving.",
+        "why": "Two hands at once is the next step, before anything gets faster: the notes are still quarters and longer, one to a hand.",
+        "pieces": [
+          {
+            "song": "piano/first_two_hand_exercises/114_Gurlitt_Cornelius_-_Op_288_-_Nr_34.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 No. 34",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 24,
+            "together": 0.6,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.47,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/024_Berens_Hermann_-_Op_70_-_Nr_1.mei",
+            "title": "Berens, Hermann — Op. 70 No. 1",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 25,
+            "together": 0.56,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.5,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/025_Meister_Nathanael_-_oO.mei",
+            "title": "Meister, Nathanael — without opus",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 25,
+            "together": 0.56,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.5,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/035_Mathews_William_-_Standard_Graded_Course_-_Nr_13.mei",
+            "title": "Mathews, William — Standard Graded Course No. 13",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 25,
+            "together": 0.56,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.5,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/115_Gurlitt_Cornelius_-_Op_288_-_Nr_35.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 No. 35",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 25,
+            "together": 0.79,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.44,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/028_Berens_Hermann_-_Op_70_-_Nr_3.mei",
+            "title": "Berens, Hermann — Op. 70 No. 3",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 27,
+            "together": 0.5,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.56,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/029_Meister_Nathanael_-_oO.mei",
+            "title": "Meister, Nathanael — without opus",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 27,
+            "together": 0.5,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.56,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/026_Berens_Hermann_-_Op_70_-_Nr_2.mei",
+            "title": "Berens, Hermann — Op. 70 No. 2",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 28,
+            "together": 0.47,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.79,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/027_Meister_Nathanael_-_oO.mei",
+            "title": "Meister, Nathanael — without opus",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 28,
+            "together": 0.47,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.79,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/033_Mathews_William_-_Standard_Graded_Course_-_Nr_36.mei",
+            "title": "Mathews, William — Standard Graded Course No. 36",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 28,
+            "together": 1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.44,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/036_Mathews_William_-_Standard_Graded_Course_-_Nr_14.mei",
+            "title": "Mathews, William — Standard Graded Course No. 14",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 28,
+            "together": 0.47,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.79,
+            "slurs": 7,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/041_Mathews_William_-_Standard_Graded_Course_-_Nr_15.mei",
+            "title": "Mathews, William — Standard Graded Course No. 15",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 30,
+            "together": 1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.47,
+            "slurs": 8,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/038_Köhler_Louis_-_Op_190_-_Nr_5.mei",
+            "title": "Köhler, Louis — Op. 190 No. 5",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 32,
+            "together": 1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.25,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/094_Dumont_Felix_-_Op_24_-_Thema.mei",
+            "title": "Dumont, Felix — Op. 24 Thema",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 32,
+            "together": 0.39,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.72,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/030_Berens_Hermann_-_Op_70_-_Nr_4.mei",
+            "title": "Berens, Hermann — Op. 70 No. 4",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 33,
+            "together": 0.5,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.92,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/031_Meister_Nathanael_-_oO.mei",
+            "title": "Meister, Nathanael — without opus",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 33,
+            "together": 0.5,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.92,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/141_Schüngeler_Heinz_-_Elementarschule_-_Nr_15.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 15",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 37,
+            "together": 0.54,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/017_Deutsches_Volkslied_-_Kuckuck_kuckuck.mei",
+            "title": "Deutsches Volkslied — Kuckuck kuckuck",
+            "bars": 12,
+            "meter": "3/4",
+            "notes": 38,
+            "together": 0.46,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.72,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/098_Schüngeler_Heinz_-_Elementarschule_-_Nr_09.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 9",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 40,
+            "together": 0.38,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/056_Köhler_Louis_-_Op_190_-_Nr_8.mei",
+            "title": "Köhler, Louis — Op. 190 No. 8",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 41,
+            "together": 0.46,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.88,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/034_Mathews_William_-_Standard_Graded_Course_-_Nr_37.mei",
+            "title": "Mathews, William — Standard Graded Course No. 37",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 42,
+            "together": 0.45,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/071_Mathews_William_-_Standard_Graded_Course_-_Nr_19.mei",
+            "title": "Mathews, William — Standard Graded Course No. 19",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 42,
+            "together": 0.56,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.84,
+            "slurs": 8,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/012_Beyer_Ferdinand_-_Op_101_-_Nr_14.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 14",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 46,
+            "together": 0.59,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/018_Deutsches_Volkslied_-_Summ_summ_summ.mei",
+            "title": "Deutsches Volkslied — Summ summ summ",
+            "bars": 12,
+            "meter": "4/4",
+            "notes": 46,
+            "together": 0.44,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.67,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/023_Deutsches_Volkslied_-_Schlaf_Kindchen_schlaf.mei",
+            "title": "Deutsches Volkslied — Schlaf Kindchen schlaf",
+            "bars": 10,
+            "meter": "4/4",
+            "notes": 46,
+            "together": 0.53,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.75,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/066_Schüngeler_Heinz_-_Elementarschule_-_Nr_05.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 5",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 47,
+            "together": 0.62,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/067_Schüngeler_Heinz_-_Elementarschule_-_Nr_06.mei",
+            "title": "Schüngeler, Heinz — Elementarschule No. 6",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 47,
+            "together": 0.62,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/102_Berens_Hermann_-_Op_70_-_Nr_7.mei",
+            "title": "Berens, Hermann — Op. 70 No. 7",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 47,
+            "together": 0.47,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/069_Heller_MP_-_Op_50_-_Nr_01.mei",
+            "title": "Heller, MP — Op. 50 No. 1",
+            "bars": 12,
+            "meter": "4/4",
+            "notes": 48,
+            "together": 0.5,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.67,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/032_Mathews_William_-_Standard_Graded_Course_-_Nr_35.mei",
+            "title": "Mathews, William — Standard Graded Course No. 35",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 49,
+            "together": 0.63,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.47,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/057_Köhler_Louis_-_Op_190_-_Nr_9.mei",
+            "title": "Köhler, Louis — Op. 190 No. 9",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 49,
+            "together": 0.88,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.41,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/070_Heller_MP_-_Op_50_-_Nr_02.mei",
+            "title": "Heller, MP — Op. 50 No. 2",
+            "bars": 10,
+            "meter": "4/4",
+            "notes": 49,
+            "together": 0.53,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.8,
+            "slurs": 0,
+            "dynamics": 1
+          },
+          {
+            "song": "piano/first_two_hand_exercises/075_Heller_MP_-_Op_50_-_Nr_03.mei",
+            "title": "Heller, MP — Op. 50 No. 3",
+            "bars": 12,
+            "meter": "3/4",
+            "notes": 49,
+            "together": 0.81,
+            "spanRight": 7,
+            "spanLeft": 5,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.75,
+            "slurs": 0,
+            "dynamics": 1
+          },
+          {
+            "song": "piano/first_two_hand_exercises/037_Czerny_Carl_-_Op_599_-_Nr_01.mei",
+            "title": "Czerny, Carl — Op. 599 No. 1",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 51,
+            "together": 0.7,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.47,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/014_Skandinavisches_Volkslied_-_Gubben_Noak.mei",
+            "title": "Skandinavisches Volkslied — Gubben Noak",
+            "bars": 12,
+            "meter": "4/4",
+            "notes": 52,
+            "together": 0.37,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.79,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/068_Beyer_Ferdinand_-_Op_101_-_Nr_16.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 16",
+            "bars": 16,
+            "meter": "2/4",
+            "notes": 53,
+            "together": 0.71,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/019_Deutsches_Volkslied_-_Aaa_der_Winter_der_ist_da.mei",
+            "title": "Deutsches Volkslied — Aaa der Winter der ist da",
+            "bars": 12,
+            "meter": "4/4",
+            "notes": 54,
+            "together": 0.59,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.71,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/060_Meister_Nathanael_-_Op_24_-_Nr_05a.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 5a",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 57,
+            "together": 0.43,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.83,
+            "slurs": 12,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/061_Meister_Nathanael_-_Op_24_-_Nr_05b.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 5b",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 57,
+            "together": 0.43,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.83,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/001_Czerny_Carl_-_Op_824_-_Nr_1.mei",
+            "title": "Czerny, Carl — Op. 824 No. 1",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 59,
+            "together": 0.97,
+            "spanRight": 7,
+            "spanLeft": 0,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.47,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/054_Meister_Nathanael_-_Op_24_-_Nr_03a.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 3a",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 61,
+            "together": 0.42,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.67,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/055_Meister_Nathanael_-_Op_24_-_Nr_03b.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 3b",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 61,
+            "together": 0.42,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.67,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/022_Deutsches_Volkslied_-_Hänsel_und_Gretel.mei",
+            "title": "Deutsches Volkslied — Hänsel und Gretel",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 64,
+            "together": 0.39,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.72,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/015_Deutsches_Volkslied_-_Hänschen_klein.mei",
+            "title": "Deutsches Volkslied — Hänschen klein",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 67,
+            "together": 0.37,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.77,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/002_Czerny_Carl_-_Op_824_-_Nr_2.mei",
+            "title": "Czerny, Carl — Op. 824 No. 2",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 72,
+            "together": 0.41,
+            "spanRight": 7,
+            "spanLeft": 0,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.8,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/008_Beyer_Ferdinand_-_Op_101_-_Nr_11.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 11",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 72,
+            "together": 1,
+            "spanRight": 4,
+            "spanLeft": 3,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.56,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/003_Czerny_Carl_-_Op_824_-_Nr_3.mei",
+            "title": "Czerny, Carl — Op. 824 No. 3",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 73,
+            "together": 0.38,
+            "spanRight": 7,
+            "spanLeft": 0,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.83,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/004_Czerny_Carl_-_Op_824_-_Nr_4.mei",
+            "title": "Czerny, Carl — Op. 824 No. 4",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 74,
+            "together": 0.42,
+            "spanRight": 7,
+            "spanLeft": 0,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.81,
+            "slurs": 10,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/104_Berens_Hermann_-_Op_70_-_Nr_9.mei",
+            "title": "Berens, Hermann — Op. 70 No. 9",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 75,
+            "together": 0.63,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.96,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/052_Meister_Nathanael_-_Op_24_-_Nr_02a.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 2a",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 77,
+            "together": 0.38,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.88,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/053_Meister_Nathanael_-_Op_24_-_Nr_02b.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 2b",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 77,
+            "together": 0.38,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.88,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/133_Beyer_Ferdinand_-_Op_101_-_Nr_24.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 24",
+            "bars": 12,
+            "meter": "4/4",
+            "notes": 79,
+            "together": 0.68,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 6,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/134_Beyer_Ferdinand_-_Op_101_-_Nr_25.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 25",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 83,
+            "together": 0.73,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/128_Beyer_Ferdinand_-_Op_101_-_Nr_19.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 19",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 84,
+            "together": 0.75,
+            "spanRight": 4,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/135_Beyer_Ferdinand_-_Op_101_-_Nr_26.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 26",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 87,
+            "together": 0.38,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/110_Mathews_William_-_Standard_Graded_Course_-_Nr_25.mei",
+            "title": "Mathews, William — Standard Graded Course No. 25",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 91,
+            "together": 0.47,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 9,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/130_Beyer_Ferdinand_-_Op_101_-_Nr_21.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 21",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 93,
+            "together": 0.48,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/150_Mathews_William_-_Standard_Graded_Course_-_Nr_29.mei",
+            "title": "Mathews, William — Standard Graded Course No. 29",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 93,
+            "together": 0.5,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 16,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/129_Beyer_Ferdinand_-_Op_101_-_Nr_20.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 20",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 94,
+            "together": 0.49,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/136_Beyer_Ferdinand_-_Op_101_-_Nr_27.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 27",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 94,
+            "together": 0.49,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 7,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/139_Beyer_Ferdinand_-_Op_101_-_Nr_30.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 30",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 94,
+            "together": 0.49,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/137_Beyer_Ferdinand_-_Op_101_-_Nr_28.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 28",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 95,
+            "together": 0.51,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/144_Bertini_Henri_-_Piano_Method_-_Lesson_VII_-_Nr.1.mei",
+            "title": "Bertini, Henri — Piano Method Lesson VII No. 1",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 97,
+            "together": 0.56,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/165_Mathews_William_-_Standard_Graded_Course_-_Nr_43.mei",
+            "title": "Mathews, William — Standard Graded Course No. 43",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 97,
+            "together": 0.54,
+            "spanRight": 5,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 8,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/131_Beyer_Ferdinand_-_Op_101_-_Nr_22.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 22",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 101,
+            "together": 0.63,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/140_Beyer_Ferdinand_-_Op_101_-_Nr_31.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 31",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 110,
+            "together": 0.75,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/076_Heller_MP_-_Op_50_-_Nr_04.mei",
+            "title": "Heller, MP — Op. 50 No. 4",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 112,
+            "together": 0.78,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/006_Beyer_Ferdinand_-_Op_101_-_Nr_9.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 9",
+            "bars": 32,
+            "meter": "3/4",
+            "notes": 128,
+            "together": 0.36,
+            "spanRight": 7,
+            "spanLeft": 0,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/106_Czerny_Carl_-_Recreations_-_Nr_4.mei",
+            "title": "Czerny, Carl — Recreations No. 4",
+            "bars": 32,
+            "meter": "3/4",
+            "notes": 146,
+            "together": 0.59,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.96,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/111_Schmoll_Anton_-_Op.91-95_-_Der_erste_Walzer.mei",
+            "title": "Schmoll, Anton — Op.91-95 Der erste Walzer",
+            "bars": 32,
+            "meter": "3/4",
+            "notes": 148,
+            "together": 0.61,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.96,
+            "slurs": 0,
+            "dynamics": 0
+          }
+        ],
+        "proposed": {
+          "tempo": 66,
+          "passWhen": "In Rhythm, both hands, at ♩ = 66: five pieces of this level at 90% precision or better, with four notes in five held for their length.",
+          "technique": [
+            {
+              "song": "piano/kunz_op14/003-canon.mei",
+              "what": "A canon: the left hand plays what the right has just played."
+            },
+            {
+              "song": "piano/kunz_op14/004-canon.mei",
+              "what": "A canon."
+            },
+            {
+              "song": "piano/kunz_op14/005-canon.mei",
+              "what": "A longer canon."
+            },
+            {
+              "song": "piano/kunz_op14/006-canon.mei",
+              "what": "A longer canon."
+            },
+            {
+              "song": "piano/kunz_op14/007-canon.mei",
+              "what": "A canon where the hands hardly ever meet."
+            },
+            {
+              "song": "scale:C-major-parallel-1o-quarters-x2-f1",
+              "title": "C major · Parallel motion · 1 oct · quarters ×2",
+              "what": "C major, one octave, hands together: the thumb passes under for the first time."
+            },
+            {
+              "song": "scale:C-major-contrary-1o-quarters-x2-f1",
+              "title": "C major · Contrary motion · 1 oct · quarters ×2",
+              "what": "C major in contrary motion: the same fingers in both hands at the same time."
+            }
+          ],
+          "theory": [
+            {
+              "course": "notation-1",
+              "module": "02-half-steps-and-spelling",
+              "title": "Notation 1: Half Steps and Spelling"
+            },
+            {
+              "course": "rudiments-1",
+              "module": "02-major-scales",
+              "title": "Rudiments 1: Major Scales"
+            }
+          ],
+          "games": [
+            {
+              "game": "rhythm",
+              "lesson": "waltz",
+              "title": "Waltz",
+              "what": "Three beats to the bar: dotted halves, halves and quarters."
+            },
+            {
+              "game": "Conductor",
+              "what": "hold each note of a tune its full length."
+            },
+            {
+              "game": "Rhythm echo",
+              "what": "the Kunz canons as a second voice."
+            }
+          ]
+        }
+      },
+      {
+        "level": 3,
+        "title": "Eighth notes",
+        "newHere": "Notes twice as fast as the beat.",
+        "why": "Speed is added once the hands can work together, and before either hand has more than one note to play at a time.",
+        "pieces": [
+          {
+            "song": "piano/first_two_hand_exercises/154_Mathews_William_-_Standard_Graded_Course_-_Nr_39.mei",
+            "title": "Mathews, William — Standard Graded Course No. 39",
+            "bars": 8,
+            "meter": "2/4",
+            "notes": 43,
+            "together": 0.39,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 1,
+            "sixteenths": 0,
+            "density": 1.94,
+            "slurs": 6,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/020_Deutsches_Volkslied_-_Winter_Ade.mei",
+            "title": "Deutsches Volkslied — Winter Ade",
+            "bars": 12,
+            "meter": "3/4",
+            "notes": 45,
+            "together": 0.5,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.14,
+            "sixteenths": 0,
+            "density": 0.83,
+            "slurs": 2,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/074_Mathews_William_-_Standard_Graded_Course_-_Nr_22.mei",
+            "title": "Mathews, William — Standard Graded Course No. 22",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 51,
+            "together": 0.42,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.69,
+            "sixteenths": 0,
+            "density": 1.13,
+            "slurs": 10,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/021_Deutsches_Volkslied_-_Der_Kuckuck_und_der_Esel.mei",
+            "title": "Deutsches Volkslied — Der Kuckuck und der Esel",
+            "bars": 13,
+            "meter": "4/4",
+            "notes": 56,
+            "together": 0.37,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.1,
+            "sixteenths": 0,
+            "density": 0.85,
+            "slurs": 2,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/156_Mathews_William_-_Standard_Graded_Course_-_Nr_41.mei",
+            "title": "Mathews, William — Standard Graded Course No. 41",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 62,
+            "together": 0.02,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 1,
+            "sixteenths": 0,
+            "density": 1.91,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/103_Berens_Hermann_-_Op_70_-_Nr_8.mei",
+            "title": "Berens, Hermann — Op. 70 No. 8",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 68,
+            "together": 0.66,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.45,
+            "sixteenths": 0,
+            "density": 1.28,
+            "slurs": 4,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/155_Mathews_William_-_Standard_Graded_Course_-_Nr_40.mei",
+            "title": "Mathews, William — Standard Graded Course No. 40",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 74,
+            "together": 0.21,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 1,
+            "sixteenths": 0,
+            "density": 1.91,
+            "slurs": 5,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/151_Mathews_William_-_Standard_Graded_Course_-_Nr_30.mei",
+            "title": "Mathews, William — Standard Graded Course No. 30",
+            "bars": 16,
+            "meter": "2/4",
+            "notes": 80,
+            "together": 0.27,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.98,
+            "sixteenths": 0,
+            "density": 1.97,
+            "slurs": 8,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/107_Czerny_Carl_-_Recreations_-_Nr_5.mei",
+            "title": "Czerny, Carl — Recreations No. 5",
+            "bars": 12,
+            "meter": "4/4",
+            "notes": 84,
+            "together": 0.24,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.66,
+            "sixteenths": 0,
+            "density": 1.42,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/109_Mathews_William_-_Standard_Graded_Course_-_Nr_23.mei",
+            "title": "Mathews, William — Standard Graded Course No. 23",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 84,
+            "together": 0.65,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.8,
+            "sixteenths": 0,
+            "density": 1.59,
+            "slurs": 12,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/148_Mathews_William_-_Standard_Graded_Course_-_Nr_27.mei",
+            "title": "Mathews, William — Standard Graded Course No. 27",
+            "bars": 16,
+            "meter": "2/4",
+            "notes": 86,
+            "together": 0.48,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.98,
+            "sixteenths": 0,
+            "density": 1.81,
+            "slurs": 8,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/146_Bertini_Henri_-_Piano_Method_-_Lesson_VIII_-_Nr.1.mei",
+            "title": "Bertini, Henri — Piano Method Lesson VIII No. 1",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 132,
+            "together": 0.47,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.63,
+            "sixteenths": 0,
+            "density": 1.41,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/147_Bertini_Henri_-_Piano_Method_-_Lesson_VIII_-_Nr.2.mei",
+            "title": "Bertini, Henri — Piano Method Lesson VIII No. 2",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 141,
+            "together": 0.18,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.98,
+            "sixteenths": 0,
+            "density": 1.86,
+            "slurs": 1,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/145_Bertini_Henri_-_Piano_Method_-_Lesson_VII_-_Nr.2.mei",
+            "title": "Bertini, Henri — Piano Method Lesson VII No. 2",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 161,
+            "together": 0.32,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.99,
+            "sixteenths": 0,
+            "density": 1.91,
+            "slurs": 0,
+            "dynamics": 0
+          }
+        ],
+        "proposed": {
+          "tempo": 72,
+          "passWhen": "In Rhythm, both hands, at ♩ = 72: five pieces of this level at 90% precision or better, with four notes in five held for their length.",
+          "technique": [
+            {
+              "song": "scale:C-major-parallel-1o-eighths-x2-f1",
+              "title": "C major · Parallel motion · 1 oct · eighths ×2",
+              "what": "C major in eighth notes."
+            },
+            {
+              "song": "scale:G-major-parallel-1o-eighths-x2-f1",
+              "title": "G major · Parallel motion · 1 oct · eighths ×2",
+              "what": "G major: the first black key."
+            },
+            {
+              "song": "scale:F-major-parallel-1o-eighths-x2-f1",
+              "title": "F major · Parallel motion · 1 oct · eighths ×2",
+              "what": "F major: the right hand's fourth finger on B♭."
+            }
+          ],
+          "theory": [
+            {
+              "course": "notation-1",
+              "module": "04-scales-and-keys",
+              "title": "Notation 1: Scales and Keys"
+            }
+          ],
+          "games": [
+            {
+              "game": "rhythm",
+              "lesson": "eighths",
+              "title": "Twice as fast",
+              "what": "Eighth notes: two to a beat."
+            }
+          ]
+        }
+      },
+      {
+        "level": 4,
+        "title": "Two notes in one hand",
+        "newHere": "A hand strikes two or three notes at once: thirds, sixths, the first chords of an accompaniment.",
+        "why": "Double notes ask for an even touch across the hand, which single lines never did.",
+        "pieces": [
+          {
+            "song": "piano/first_two_hand_exercises/039_Köhler_Louis_-_Op_190_-_Nr_6.mei",
+            "title": "Köhler, Louis — Op. 190 No. 6",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 25,
+            "together": 0.6,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.47,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/040_Köhler_Louis_-_Op_190_-_Nr_7.mei",
+            "title": "Köhler, Louis — Op. 190 No. 7",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 29,
+            "together": 1,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.44,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/042_Mathews_William_-_Standard_Graded_Course_-_Nr_16.mei",
+            "title": "Mathews, William — Standard Graded Course No. 16",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 39,
+            "together": 0.31,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 7,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/100_Berens_Hermann_-_Op_70_-_Nr_5.mei",
+            "title": "Berens, Hermann — Op. 70 No. 5",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 40,
+            "together": 0.75,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.5,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/101_Berens_Hermann_-_Op_70_-_Nr_6.mei",
+            "title": "Berens, Hermann — Op. 70 No. 6",
+            "bars": 8,
+            "meter": "3/4",
+            "notes": 45,
+            "together": 0.48,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.96,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/087_Meister_Nathanael_-_Op_27_-_Nr_05.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 5",
+            "bars": 10,
+            "meter": "4/4",
+            "notes": 65,
+            "together": 0.2,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0.65,
+            "sixteenths": 0,
+            "density": 1.25,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/083_Meister_Nathanael_-_Op_27_-_Nr_3.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 3",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 66,
+            "together": 0.61,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 3,
+            "eighths": 0.34,
+            "sixteenths": 0,
+            "density": 1.13,
+            "slurs": 3,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/078_Beyer_Ferdinand_-_Op_101_-_Nr_18.mei",
+            "title": "Beyer, Ferdinand — Op. 101 No. 18",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 78,
+            "together": 0.4,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 1,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/149_Mathews_William_-_Standard_Graded_Course_-_Nr_28.mei",
+            "title": "Mathews, William — Standard Graded Course No. 28",
+            "bars": 16,
+            "meter": "3/4",
+            "notes": 80,
+            "together": 0.55,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0.2,
+            "sixteenths": 0,
+            "density": 1.06,
+            "slurs": 17,
+            "dynamics": 5
+          },
+          {
+            "song": "piano/first_two_hand_exercises/072_Mathews_William_-_Standard_Graded_Course_-_Nr_20.mei",
+            "title": "Mathews, William — Standard Graded Course No. 20",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 96,
+            "together": 0.51,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 16,
+            "dynamics": 4
+          },
+          {
+            "song": "piano/first_two_hand_exercises/126_Köhler_Louis_-_Op_300_-_Nr_41.mei",
+            "title": "Köhler, Louis — Op. 300 No. 41",
+            "bars": 14,
+            "meter": "4/4",
+            "notes": 115,
+            "together": 0.08,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 3,
+            "eighths": 0.98,
+            "sixteenths": 0,
+            "density": 1.77,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/084_Meister_Nathanael_-_Op_27_-_Nr_4.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 4",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 123,
+            "together": 0.41,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0.35,
+            "sixteenths": 0,
+            "density": 1.19,
+            "slurs": 13,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/121_Gurlitt_Cornelius_-_Op_288_-_Melodie.mei",
+            "title": "Gurlitt, Cornelius — Op. 288 Melodie",
+            "bars": 24,
+            "meter": "2/4",
+            "notes": 130,
+            "together": 0.45,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0.95,
+            "sixteenths": 0,
+            "density": 1.85,
+            "slurs": 7,
+            "dynamics": 3
+          },
+          {
+            "song": "piano/first_two_hand_exercises/108_Czerny_Carl_-_Recreations_-_Nr_6.mei",
+            "title": "Czerny, Carl — Recreations No. 6",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 133,
+            "together": 0.49,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.89,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/166_Bolck_Oscar_-_Op_23_-_Nr_1.mei",
+            "title": "Bolck, Oscar — Op. 23 No. 1",
+            "bars": 24,
+            "meter": "4/4",
+            "notes": 162,
+            "together": 0.7,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 0,
+            "dynamics": 3
+          },
+          {
+            "song": "piano/first_two_hand_exercises/168_Bolck_Oscar_-_Op_23_-_Nr_3.mei",
+            "title": "Bolck, Oscar — Op. 23 No. 3",
+            "bars": 40,
+            "meter": "2/4",
+            "notes": 182,
+            "together": 0.53,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0.68,
+            "sixteenths": 0,
+            "density": 1.48,
+            "slurs": 52,
+            "dynamics": 1
+          }
+        ],
+        "proposed": {
+          "tempo": 76,
+          "passWhen": "In Rhythm, both hands, at ♩ = 76: five pieces of this level at 90% precision or better, with four notes in five held for their length.",
+          "technique": [
+            {
+              "song": "scale:C-major-triads-1o-quarters-x2-f1",
+              "title": "C major · Broken triads · 1 oct · quarters ×2",
+              "what": "Broken triads in C major."
+            },
+            {
+              "song": "scale:C-major-cadence-1o-quarters-x2-f1",
+              "title": "C major · Cadence (I–IV–V7–I) ×2",
+              "what": "The cadence I–IV–V7–I in C major: three chords under the hand."
+            },
+            {
+              "song": "scale:G-major-cadence-1o-quarters-x2-f1",
+              "title": "G major · Cadence (I–IV–V7–I) ×2",
+              "what": "The same cadence in G major."
+            },
+            {
+              "song": "scale:F-major-cadence-1o-quarters-x2-f1",
+              "title": "F major · Cadence (I–IV–V7–I) ×2",
+              "what": "The same cadence in F major."
+            }
+          ],
+          "theory": [
+            {
+              "course": "notation-1",
+              "module": "07-intervals",
+              "title": "Notation 1: Intervals"
+            },
+            {
+              "course": "rudiments-1",
+              "module": "04-intervals",
+              "title": "Rudiments 1: Intervals"
+            },
+            {
+              "course": "rudiments-1",
+              "module": "05-chords",
+              "title": "Rudiments 1: Chords"
+            },
+            {
+              "course": "notation-1",
+              "module": "08-chords-and-cadences",
+              "title": "Notation 1: Chords and Cadences"
+            }
+          ],
+          "games": [
+            {
+              "game": "rhythm",
+              "lesson": "dotted",
+              "title": "The dot",
+              "what": "A dot adds half: a dotted quarter lasts a beat and a half."
+            }
+          ]
+        }
+      },
+      {
+        "level": 5,
+        "title": "Beyond five fingers",
+        "newHere": "A hand reaches past the five keys under it: an extension, a shift, a new position.",
+        "why": "Until here every note had its own finger. Moving the hand is the first thing that cannot be read off the fingers.",
+        "pieces": [
+          {
+            "song": "piano/first_two_hand_exercises/091_Dumont_Felix_-_Op_24_-_Thema_1.mei",
+            "title": "Dumont, Felix — Op. 24 Thema 1",
+            "bars": 15,
+            "meter": "4/4",
+            "notes": 30,
+            "together": 1,
+            "spanRight": 7,
+            "spanLeft": 12,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.25,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/016_Deutsches_Volkslied_-_Vogelhochzeit.mei",
+            "title": "Deutsches Volkslied — Vogelhochzeit",
+            "bars": 9,
+            "meter": "4/4",
+            "notes": 42,
+            "together": 0.27,
+            "spanRight": 8,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0.19,
+            "sixteenths": 0,
+            "density": 1.03,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/092_Dumont_Felix_-_Op_24_-_Variation_1.mei",
+            "title": "Dumont, Felix — Op. 24 Variation 1",
+            "bars": 15,
+            "meter": "4/4",
+            "notes": 44,
+            "together": 0.52,
+            "spanRight": 7,
+            "spanLeft": 12,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.48,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/093_Dumont_Felix_-_Op_24_-_Variation_2.mei",
+            "title": "Dumont, Felix — Op. 24 Variation 2",
+            "bars": 15,
+            "meter": "4/4",
+            "notes": 44,
+            "together": 0.52,
+            "spanRight": 7,
+            "spanLeft": 12,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.48,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/073_Mathews_William_-_Standard_Graded_Course_-_Nr_21.mei",
+            "title": "Mathews, William — Standard Graded Course No. 21",
+            "bars": 16,
+            "meter": "2/4",
+            "notes": 45,
+            "together": 0.45,
+            "spanRight": 8,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 8,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/153_Mathews_William_-_Standard_Graded_Course_-_Nr_38.mei",
+            "title": "Mathews, William — Standard Graded Course No. 38",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 46,
+            "together": 0.52,
+            "spanRight": 8,
+            "spanLeft": 12,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.91,
+            "slurs": 6,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/080_Meister_Nathanael_-_Op_27_-_Nr_1b.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 1b",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 60,
+            "together": 0.22,
+            "spanRight": 8,
+            "spanLeft": 7,
+            "atOnce": 3,
+            "eighths": 0.34,
+            "sixteenths": 0,
+            "density": 1.13,
+            "slurs": 6,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/081_Meister_Nathanael_-_Op_27_-_Nr_2a.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 2a",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 61,
+            "together": 0.32,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 0.39,
+            "sixteenths": 0,
+            "density": 1.16,
+            "slurs": 7,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/079_Meister_Nathanael_-_Op_27_-_Nr_01a.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 1a",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 63,
+            "together": 0.23,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 0.62,
+            "sixteenths": 0,
+            "density": 1.34,
+            "slurs": 5,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/164_Mathews_William_-_Standard_Graded_Course_-_Nr_42.mei",
+            "title": "Mathews, William — Standard Graded Course No. 42",
+            "bars": 17,
+            "meter": "4/4",
+            "notes": 73,
+            "together": 0.12,
+            "spanRight": 24,
+            "spanLeft": 26,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.96,
+            "slurs": 8,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/082_Meister_Nathanael_-_Op_27_-_Nr_2b.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 2b",
+            "bars": 8,
+            "meter": "4/4",
+            "notes": 77,
+            "together": 0.29,
+            "spanRight": 8,
+            "spanLeft": 7,
+            "atOnce": 3,
+            "eighths": 0.55,
+            "sixteenths": 0,
+            "density": 1.28,
+            "slurs": 9,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/096_Dumont_Felix_-_Op_24_-_Variation_2.mei",
+            "title": "Dumont, Felix — Op. 24 Variation 2",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 77,
+            "together": 0.26,
+            "spanRight": 7,
+            "spanLeft": 12,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.95,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/088_Meister_Nathanael_-_Op_27_-_Nr_06.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 6",
+            "bars": 10,
+            "meter": "4/4",
+            "notes": 79,
+            "together": 0.38,
+            "spanRight": 8,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0.65,
+            "sixteenths": 0,
+            "density": 1.25,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/089_Meister_Nathanael_-_Op_27_-_Nr_07.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 7",
+            "bars": 10,
+            "meter": "4/4",
+            "notes": 87,
+            "together": 0.54,
+            "spanRight": 8,
+            "spanLeft": 19,
+            "atOnce": 2,
+            "eighths": 0.65,
+            "sixteenths": 0,
+            "density": 1.25,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/090_Meister_Nathanael_-_Op_27_-_Nr_08.mei",
+            "title": "Meister, Nathanael — Op. 27 No. 8",
+            "bars": 10,
+            "meter": "4/4",
+            "notes": 117,
+            "together": 0.64,
+            "spanRight": 19,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0.98,
+            "sixteenths": 0,
+            "density": 1.65,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/097_Dumont_Felix_-_Op_24_-_Wiegenlied.mei",
+            "title": "Dumont, Felix — Op. 24 Wiegenlied",
+            "bars": 24,
+            "meter": "3/4",
+            "notes": 118,
+            "together": 0.74,
+            "spanRight": 9,
+            "spanLeft": 10,
+            "atOnce": 1,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.94,
+            "slurs": 0,
+            "dynamics": 0
+          }
+        ],
+        "proposed": {
+          "tempo": 84,
+          "passWhen": "In Rhythm, both hands, at ♩ = 84: five pieces of this level at 90% precision or better, with four notes in five held for their length.",
+          "technique": [
+            {
+              "song": "scale:C-major-parallel-2o-eighths-x2-f1",
+              "title": "C major · Parallel motion · 2 oct · eighths ×2",
+              "what": "C major over two octaves."
+            },
+            {
+              "song": "scale:G-major-parallel-2o-eighths-x2-f1",
+              "title": "G major · Parallel motion · 2 oct · eighths ×2",
+              "what": "G major over two octaves."
+            },
+            {
+              "song": "scale:D-major-parallel-2o-eighths-x2-f1",
+              "title": "D major · Parallel motion · 2 oct · eighths ×2",
+              "what": "D major over two octaves."
+            },
+            {
+              "song": "scale:F-major-parallel-2o-eighths-x2-f1",
+              "title": "F major · Parallel motion · 2 oct · eighths ×2",
+              "what": "F major over two octaves."
+            },
+            {
+              "song": "scale:A-harmonic-parallel-1o-quarters-x2-f1",
+              "title": "A harmonic minor · Parallel motion · 1 oct · quarters ×2",
+              "what": "A harmonic minor: the first minor scale."
+            },
+            {
+              "song": "scale:C-major-arpeggio-1o-quarters-x2-f1",
+              "title": "C major · Arpeggio · 1 oct · quarters ×2",
+              "what": "The C major arpeggio: the hand opens past five keys."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_01.mei",
+              "what": "Hanon No. 1, slowly: the hand moves up a step at every bar."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_02.mei",
+              "what": "Hanon No. 2."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_03.mei",
+              "what": "Hanon No. 3."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_04.mei",
+              "what": "Hanon No. 4."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_05.mei",
+              "what": "Hanon No. 5."
+            }
+          ],
+          "theory": [
+            {
+              "course": "rudiments-1",
+              "module": "03-minor-scales",
+              "title": "Rudiments 1: Minor Scales"
+            },
+            {
+              "course": "notation-1",
+              "module": "05-signs-and-expression",
+              "title": "Notation 1: Signs and Expression"
+            }
+          ],
+          "games": []
+        }
+      },
+      {
+        "level": 6,
+        "title": "All of it at once",
+        "newHere": "Longer pieces that leave the five-finger position while playing eighth notes or double notes — or play sixteenths.",
+        "why": "Nothing new, everything together, for sixteen bars or more: what the earlier levels taught, kept up.",
+        "pieces": [
+          {
+            "song": "piano/first_two_hand_exercises/127_Köhler_Louis_-_Op_300_-_Nr_42.mei",
+            "title": "Köhler, Louis — Op. 300 No. 42",
+            "bars": 2,
+            "meter": "4/8",
+            "notes": 20,
+            "together": 0.67,
+            "spanRight": 7,
+            "spanLeft": 7,
+            "atOnce": 1,
+            "eighths": 1,
+            "sixteenths": 0.73,
+            "density": 3,
+            "slurs": 7,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/105_Czerny_Carl_-_Recreations_-_Nr_3.mei",
+            "title": "Czerny, Carl — Recreations No. 3",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 72,
+            "together": 0.75,
+            "spanRight": 8,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.44,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/157_Czerny_Carl_-_Op_803_-_Nr_01.mei",
+            "title": "Czerny, Carl — Op. 803 No. 1",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 115,
+            "together": 0.79,
+            "spanRight": 8,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 12,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/124_Czerny_Carl_-_Op_599_-_Nr_11.mei",
+            "title": "Czerny, Carl — Op. 599 No. 11",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 116,
+            "together": 0.29,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 3,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.97,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/143_Czerny_Carl_-_Op_481_-_Nr_1.mei",
+            "title": "Czerny, Carl — Op. 481 No. 1",
+            "bars": 32,
+            "meter": "4/4",
+            "notes": 131,
+            "together": 0.83,
+            "spanRight": 8,
+            "spanLeft": 7,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.47,
+            "slurs": 16,
+            "dynamics": 3
+          },
+          {
+            "song": "piano/first_two_hand_exercises/065_Meister_Nathanael_-_Op_24_-_Nr_09.mei",
+            "title": "Meister, Nathanael — Op. 24 No. 9",
+            "bars": 32,
+            "meter": "3/4",
+            "notes": 136,
+            "together": 0.44,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.98,
+            "slurs": 5,
+            "dynamics": 4
+          },
+          {
+            "song": "piano/first_two_hand_exercises/125_Czerny_Carl_-_Op_599_-_Nr_12.mei",
+            "title": "Czerny, Carl — Op. 599 No. 12",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 158,
+            "together": 0.16,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 3,
+            "eighths": 0.87,
+            "sixteenths": 0,
+            "density": 1.67,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/159_Czerny_Carl_-_Op_599_-_Nr_14.mei",
+            "title": "Czerny, Carl — Op. 599 No. 14",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 210,
+            "together": 0.36,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 1,
+            "sixteenths": 0,
+            "density": 2,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/158_Czerny_Carl_-_Op_599_-_Nr_13.mei",
+            "title": "Czerny, Carl — Op. 599 No. 13",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 221,
+            "together": 0.52,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 0.88,
+            "sixteenths": 0,
+            "density": 1.78,
+            "slurs": 0,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/167_Bolck_Oscar_-_Op_23_-_Nr_2.mei",
+            "title": "Bolck, Oscar — Op. 23 No. 2",
+            "bars": 48,
+            "meter": "3/4",
+            "notes": 229,
+            "together": 0.64,
+            "spanRight": 8,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 0,
+            "sixteenths": 0,
+            "density": 0.93,
+            "slurs": 59,
+            "dynamics": 6
+          },
+          {
+            "song": "piano/first_two_hand_exercises/162_Czerny_Carl_-_Op_599_-_Nr_17.mei",
+            "title": "Czerny, Carl — Op. 599 No. 17",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 245,
+            "together": 0.15,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 3,
+            "eighths": 0.91,
+            "sixteenths": 0,
+            "density": 1.73,
+            "slurs": 13,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/161_Czerny_Carl_-_Op_599_-_Nr_16.mei",
+            "title": "Czerny, Carl — Op. 599 No. 16",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 281,
+            "together": 0.35,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 2,
+            "eighths": 0.84,
+            "sixteenths": 0.84,
+            "density": 2.69,
+            "slurs": 22,
+            "dynamics": 0
+          },
+          {
+            "song": "piano/first_two_hand_exercises/169_Bolck_Oscar_-_Op_23_-_Nr_4.mei",
+            "title": "Bolck, Oscar — Op. 23 No. 4",
+            "bars": 24,
+            "meter": "6/8",
+            "notes": 283,
+            "together": 0.61,
+            "spanRight": 12,
+            "spanLeft": 12,
+            "atOnce": 2,
+            "eighths": 0.98,
+            "sixteenths": 0,
+            "density": 1.9,
+            "slurs": 71,
+            "dynamics": 6
+          },
+          {
+            "song": "piano/first_two_hand_exercises/163_Czerny_Carl_-_Op_599_-_Nr_18.mei",
+            "title": "Czerny, Carl — Op. 599 No. 18",
+            "bars": 16,
+            "meter": "4/4",
+            "notes": 355,
+            "together": 0.17,
+            "spanRight": 7,
+            "spanLeft": 8,
+            "atOnce": 3,
+            "eighths": 1,
+            "sixteenths": 1,
+            "density": 3.78,
+            "slurs": 0,
+            "dynamics": 0
+          }
+        ],
+        "proposed": {
+          "tempo": 92,
+          "passWhen": "In Rhythm, both hands, at ♩ = 92: five pieces of this level at 90% precision or better, with four notes in five held for their length.",
+          "technique": [
+            {
+              "song": "scale:C-major-parallel-2o-16ths-x2-f1",
+              "title": "C major · Parallel motion · 2 oct · 16ths ×2",
+              "what": "C major in sixteenth notes."
+            },
+            {
+              "song": "scale:A-harmonic-parallel-2o-eighths-x2-f1",
+              "title": "A harmonic minor · Parallel motion · 2 oct · eighths ×2",
+              "what": "A harmonic minor over two octaves."
+            },
+            {
+              "song": "scale:E-harmonic-parallel-2o-eighths-x2-f1",
+              "title": "E harmonic minor · Parallel motion · 2 oct · eighths ×2",
+              "what": "E harmonic minor."
+            },
+            {
+              "song": "scale:D-harmonic-parallel-2o-eighths-x2-f1",
+              "title": "D harmonic minor · Parallel motion · 2 oct · eighths ×2",
+              "what": "D harmonic minor."
+            },
+            {
+              "song": "scale:C-major-dom7-1o-quarters-x2-f1",
+              "title": "C major · Dominant 7th arpeggio · 1 oct · quarters ×2",
+              "what": "The dominant seventh arpeggio of C major."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_06.mei",
+              "what": "Hanon No. 6."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_07.mei",
+              "what": "Hanon No. 7."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_08.mei",
+              "what": "Hanon No. 8."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_09.mei",
+              "what": "Hanon No. 9."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_10.mei",
+              "what": "Hanon No. 10."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_11.mei",
+              "what": "Hanon No. 11."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_12.mei",
+              "what": "Hanon No. 12."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_13.mei",
+              "what": "Hanon No. 13."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_14.mei",
+              "what": "Hanon No. 14."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_15.mei",
+              "what": "Hanon No. 15."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_16.mei",
+              "what": "Hanon No. 16."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_17.mei",
+              "what": "Hanon No. 17."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_18.mei",
+              "what": "Hanon No. 18."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_19.mei",
+              "what": "Hanon No. 19."
+            },
+            {
+              "song": "piano/virtuoso_pianist_part_1/hanon_exercise_20.mei",
+              "what": "Hanon No. 20."
+            }
+          ],
+          "theory": [
+            {
+              "course": "notation-1",
+              "module": "06-ornaments",
+              "title": "Notation 1: Ornaments"
+            },
+            {
+              "course": "rudiments-1",
+              "module": "06-sound-and-ear",
+              "title": "Rudiments 1: Sound and Ear"
+            },
+            {
+              "course": "elementary-1",
+              "module": "01-ear-training-intervals",
+              "title": "Elementary 1: Ear Training Intervals"
+            },
+            {
+              "course": "elementary-1",
+              "module": "02-primary-triads",
+              "title": "Elementary 1: Primary Triads"
+            }
+          ],
+          "games": []
+        }
+      }
+    ]
+  },
+  "beyond": {
+    "note": "None of this is in the app's library. It is the repertoire of the earlier draft (extras/cursus.json), fact-checked: each piece carries the gradings found for it, with the pages they were read on, and is placed by them — by the Royal Conservatory of Music's 2022 piano syllabus where it lists the piece, else by an ABRSM grade, else by G. Henle Verlag's level of difficulty. The RCM levels and the Henle levels were read from their own pages; the ABRSM grades partly from a third-party listing of syllabuses, as each one says. The bands that turn a grading into a level are a proposal.",
+    "checked": "2026-11-25",
+    "placing": "A piece is placed by its RCM level when it has one; failing that by its ABRSM grade; failing that by its Henle level. The three do not agree piece by piece — Für Elise is Henle 3 and RCM Level 7 — so each piece shows all that were found.",
+    "levels": [
+      {
+        "level": 7,
+        "title": "First pieces",
+        "band": {
+          "rcm": "Preparatory to Level 2",
+          "abrsm": "Grade 1",
+          "henle": "1"
+        },
+        "repertoire": [
+          {
+            "composer": "Wolfgang Amadeus Mozart",
+            "title": "Minuet in F major (Nannerl Notenbuch)",
+            "catalogue": "K. 2",
+            "inLibrary": false,
+            "composerDied": 1791,
+            "grading": {
+              "rcm": {
+                "level": 1,
+                "asPrinted": "Level 1"
+              },
+              "henle": 1
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 5,
+              "as": "Mozart: Minuet in F K. 2"
+            },
+            "sources": [
+              "https://www.henle.de/Easy-Piano-Pieces-Classical-and-Romantic-Period-Volume-I/HN-134",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Nannerl_Notenbuch",
+              "https://pianosyllabus.com/x-detail.php?ref=9878546",
+              "https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart"
+            ]
+          },
+          {
+            "composer": "James Hook",
+            "title": "Gavotte (Gavotta) in C, No. 3 from 24 Progressive Lessons (New Guida di Musica)",
+            "catalogue": "Op. 81 No. 3",
+            "inLibrary": false,
+            "composerDied": 1827,
+            "grading": {
+              "rcm": {
+                "level": 2,
+                "asPrinted": "Level 2 (printed as 'Gavotta in D Major (no. 3)', New Guida di musica, op. 81)"
+              },
+              "abrsm": {
+                "grade": 1,
+                "asFound": "Grade 1 (2025 & 2026 syllabus)"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 2,
+              "as": "Hook: Gavotte in C"
+            },
+            "correction": "Add opus/number: Op. 81 No. 3. Note a key discrepancy between sources: ABRSM and pianosyllabus.com say C major; RCM 2022 prints 'Gavotta in D Major (no. 3)' for the same opus and number.",
+            "sources": [
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=37870179",
+              "https://en.wikipedia.org/wiki/James_Hook_(composer)"
+            ]
+          },
+          {
+            "composer": "Ludwig van Beethoven (piano arrangement by Carl Czerny)",
+            "title": "Écossaise in G major",
+            "catalogue": "WoO 23",
+            "inLibrary": false,
+            "composerDied": 1827,
+            "grading": {
+              "rcm": {
+                "level": 2,
+                "asPrinted": "Level 2"
+              },
+              "abrsm": {
+                "grade": 2,
+                "asFound": "Grade 2 (pianosyllabus.com; syllabus years not given)"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 3,
+              "as": "Beethoven: Ecossaise in G major"
+            },
+            "correction": "Add WoO 23. Originally for military band; only Czerny's piano arrangement survives (Wikipedia).",
+            "notes": "Not rated by Henle: neither HN 449 (Dances for Piano) nor HN 12 (Piano Pieces) lists WoO 23.",
+            "sources": [
+              "https://en.wikipedia.org/wiki/List_of_compositions_by_Ludwig_van_Beethoven",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=1250",
+              "https://www.henle.de/Dances-for-Piano/HN-449",
+              "https://www.henle.de/Piano-Pieces/HN-12",
+              "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+            ]
+          },
+          {
+            "composer": "Pyotr Ilyich Tchaikovsky",
+            "title": "The Sick Doll, from Children's Album (Album for the Young)",
+            "catalogue": "Op. 39 No. 6 (published order); No. 7 in the autograph order used by RCM",
+            "inLibrary": false,
+            "composerDied": 1893,
+            "grading": {
+              "rcm": {
+                "level": 2,
+                "asPrinted": "Level 2 (listed as 'The Sick Doll (no. 7)')"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 2,
+              "as": "Tchaikovsky: The Sick Doll"
+            },
+            "correction": "Add opus/number. Tchaikovsky Research gives The Sick Doll as No. 6 of the published order and notes the autograph order differs (it is 7th there); RCM 2022 and Wikipedia's work list number it 7.",
+            "notes": "Henle HN 135 rates '3 Pieces from Children's Album op. 39' collectively at 3 without naming them, so no Henle level is assigned.",
+            "sources": [
+              "https://en.tchaikovsky-research.net/pages/Children%27s_Album",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/List_of_compositions_by_Pyotr_Ilyich_Tchaikovsky",
+              "https://www.henle.de/Easy-Piano-Pieces-Classical-and-Romantic-Period-Volume-II/HN-135",
+              "https://en.wikipedia.org/wiki/Pyotr_Ilyich_Tchaikovsky"
+            ]
+          },
+          {
+            "composer": "Friedrich Burgmüller",
+            "title": "La candeur, from 25 Études faciles et progressives",
+            "catalogue": "Op. 100 No. 1",
+            "inLibrary": false,
+            "composerDied": 1874,
+            "grading": {
+              "henle": 1
+            },
+            "placedBy": "henle",
+            "inTheDraft": {
+              "level": 4,
+              "as": "Burgmüller: La Candeur Op. 100"
+            },
+            "correction": "Add the number: Op. 100 No. 1.",
+            "notes": "Henle's English page titles No. 1 'Nonchalance'. Not in the RCM 2022 syllabus; no ABRSM listing found (pianosyllabus.com: AMEB 1, ANZCA 1, NZMEB 2).",
+            "sources": [
+              "https://imslp.org/wiki/25_%C3%89tudes_faciles_et_progressives,_Op.100_(Burgm%C3%BCller,_Friedrich)",
+              "https://www.henle.de/25-Etudes-op.-100/HN-1726",
+              "https://pianosyllabus.com/x-detail.php?ref=1821",
+              "https://en.wikipedia.org/wiki/Friedrich_Burgm%C3%BCller"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "title": "Minuets and first sonatinas",
+        "band": {
+          "rcm": "Levels 3 and 4",
+          "abrsm": "Grades 2 and 3",
+          "henle": "2"
+        },
+        "repertoire": [
+          {
+            "composer": "Anonymous (Notebook for Anna Magdalena Bach, 1725); 'J.S. Bach, attr.' in RCM",
+            "title": "Musette in D major",
+            "catalogue": "BWV Anh. 126",
+            "inLibrary": false,
+            "composerDied": null,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3"
+              },
+              "abrsm": {
+                "grade": 2,
+                "asFound": "Grade 2 (2019 & 2020 syllabus, List A)"
+              },
+              "henle": 1
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 4,
+              "as": "Bach: Musette in D major"
+            },
+            "correction": "Add BWV Anh. 126 and soften the attribution: ABRSM 2019 & 2020 lists it under 'Anon.', RCM 2022 under 'Bach, Johann Sebastian, attr.'.",
+            "notes": "composerDied is null because the composer is unknown; the source manuscript dates from 1725 (J.S. Bach died 1750).",
+            "sources": [
+              "https://www.henle.de/Notebook-for-Anna-Magdalena-Bach/HN-349",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://www.lessonface.com/sites/default/files/teaching-materials/64893/piano_syllabus_2019_2020_complete.pdf",
+              "https://en.wikipedia.org/wiki/Notebook_for_Anna_Magdalena_Bach",
+              "https://pianosyllabus.com/x-detail.php?ref=280"
+            ]
+          },
+          {
+            "composer": "Christian Petzold",
+            "title": "Minuet in G major (Notebook for Anna Magdalena Bach, 1725)",
+            "catalogue": "BWV Anh. 114",
+            "inLibrary": false,
+            "composerDied": 1733,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3"
+              },
+              "abrsm": {
+                "asFound": "Grade 1 (1994 syllabus) per pianoandtheory.co.nz, a teacher's blog whose category tag for the same post says Grade 2; not confirmed against an ABRSM document"
+              },
+              "henle": 1
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 1,
+              "as": "Bach: Minuet in G (BWV Anh. 114)"
+            },
+            "correction": "Misattributed in draft: by Christian Petzold, formerly attributed to J.S. Bach (Wikipedia); RCM 2022 lists it under 'Petzold, Christian'. BWV Anh. 114 number is correct.",
+            "notes": "Henle lists it as 'Menuet BWV Anhang 114' in HN 349.",
+            "sources": [
+              "https://en.wikipedia.org/wiki/Minuets_in_G_major_and_G_minor",
+              "https://en.wikipedia.org/wiki/Christian_Petzold_(composer)",
+              "https://www.henle.de/Notebook-for-Anna-Magdalena-Bach/HN-349",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://www.pianoandtheory.co.nz/abrsm/2020/9/19/minuet-in-g-bwv-anh-114-from-the-anna-magdelena-bach-book"
+            ]
+          },
+          {
+            "composer": "Christian Petzold",
+            "title": "Minuet in G minor (Notebook for Anna Magdalena Bach, 1725)",
+            "catalogue": "BWV Anh. 115",
+            "inLibrary": false,
+            "composerDied": 1733,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3"
+              },
+              "abrsm": {
+                "grade": 2,
+                "asFound": "Grade 2 (2011 & 2012 syllabus per pianoandtheory.co.nz blog; pianosyllabus.com also shows ABRSM 2)"
+              },
+              "henle": 1
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 1,
+              "as": "Petzold: Minuet in G minor (BWV Anh. 115)"
+            },
+            "sources": [
+              "https://en.wikipedia.org/wiki/Minuets_in_G_major_and_G_minor",
+              "https://www.henle.de/Notebook-for-Anna-Magdalena-Bach/HN-349",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=59241504",
+              "https://www.pianoandtheory.co.nz/abrsm/2020/9/18/menuet-in-g-minor-bwv-anh-115-petzold",
+              "https://en.wikipedia.org/wiki/Christian_Petzold_(composer)"
+            ]
+          },
+          {
+            "composer": "Friedrich Burgmüller",
+            "title": "L'arabesque, from 25 Études faciles et progressives",
+            "catalogue": "Op. 100 No. 2",
+            "inLibrary": false,
+            "composerDied": 1874,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3 (Etudes list)"
+              },
+              "abrsm": {
+                "grade": 2,
+                "asFound": "Grade 2 (2019 & 2020 syllabus, List B)"
+              },
+              "henle": 1
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 6,
+              "as": "Burgmüller: L'Arabesque"
+            },
+            "correction": "Add Op. 100 No. 2.",
+            "sources": [
+              "https://www.henle.de/25-Etudes-op.-100/HN-1726",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://www.lessonface.com/sites/default/files/teaching-materials/64893/piano_syllabus_2019_2020_complete.pdf",
+              "https://imslp.org/wiki/25_%C3%89tudes_faciles_et_progressives,_Op.100_(Burgm%C3%BCller,_Friedrich)",
+              "https://en.wikipedia.org/wiki/Friedrich_Burgm%C3%BCller"
+            ]
+          },
+          {
+            "composer": "Muzio Clementi",
+            "title": "Sonatina in C major, 1st movement",
+            "catalogue": "Op. 36 No. 1",
+            "inLibrary": false,
+            "composerDied": 1832,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3 (1st movement; 2nd and 3rd are also Level 3)"
+              },
+              "abrsm": {
+                "grade": 3,
+                "asFound": "Grade 3 (1st mvt) (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 3
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 3,
+              "as": "Clementi: Sonatina Op. 36 No. 1 (1st mvt)"
+            },
+            "notes": "Henle's 3 is for the whole sonatina; Henle does not rate the movements separately.",
+            "sources": [
+              "https://www.henle.de/Six-Piano-Sonatinas-op.-36/HN-848",
+              "https://www.henle.de/Easy-Piano-Pieces-Classical-and-Romantic-Period-Volume-I/HN-134",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=35105960",
+              "https://en.wikipedia.org/wiki/Muzio_Clementi"
+            ]
+          },
+          {
+            "composer": "Albert Biehl",
+            "title": "Sonatina in C major",
+            "catalogue": "Op. 57 No. 1",
+            "inLibrary": false,
+            "composerDied": 1899,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3 (2nd movement listed)"
+              },
+              "abrsm": {
+                "grade": 2,
+                "asFound": "Grade 2 (2nd mvt) (pianosyllabus.com; syllabus years not given)"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 3,
+              "as": "Biehl: Sonatina in C major Op. 57 No. 1"
+            },
+            "sources": [
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=76741313",
+              "https://imslp.org/wiki/Category:Biehl,_Albert"
+            ]
+          },
+          {
+            "composer": "Christoph Graupner",
+            "title": "Bourrée in E minor",
+            "catalogue": "GWV 827",
+            "inLibrary": false,
+            "composerDied": 1760,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 2,
+              "as": "Graupner: Bourrée in E minor"
+            },
+            "correction": "Add catalogue number GWV 827 (RCM). Note pianosyllabus.com labels 'Bourree GWV 827' as D minor, and RCM separately lists a 'Bourrée in D Minor' at Level 1 — make sure the score matches the key you mean.",
+            "sources": [
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=3621",
+              "https://en.wikipedia.org/wiki/Christoph_Graupner"
+            ]
+          },
+          {
+            "composer": "Thomas Attwood",
+            "title": "Sonatina No. 1 in G major (from Easy Progressive Lessons)",
+            "catalogue": "no opus (Easy Progressive Lessons and 4 Sonatinas)",
+            "inLibrary": false,
+            "composerDied": 1838,
+            "grading": {
+              "rcm": {
+                "level": 3,
+                "asPrinted": "Level 3 (Sonatina in G Major, 1st movement)"
+              },
+              "abrsm": {
+                "grade": 2,
+                "asFound": "Grade 2 for No. 1 in G, 1st mvt; also Grade 2 for No. 2 in C, 1st mvt (pianosyllabus.com; syllabus years not given)"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 2,
+              "as": "Attwood: Sonatina No. 1 in C major"
+            },
+            "correction": "Number and key do not match: Sonatina No. 1 is in G major; the C major sonatina is No. 2 (pianosyllabus.com). RCM 2022 lists 'Sonatina in G Major' (1st movement) only.",
+            "sources": [
+              "https://pianosyllabus.com/x-detail.php?ref=42706395",
+              "https://pianosyllabus.com/x-detail.php?ref=667531970",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://imslp.org/wiki/Easy_Progressive_Lessons_and_4_Sonatinas_(Attwood,_Thomas)",
+              "https://imslp.org/wiki/Category:Attwood,_Thomas",
+              "https://en.wikipedia.org/wiki/Thomas_Attwood_(composer)"
+            ]
+          },
+          {
+            "composer": "Domenico Scarlatti",
+            "title": "Sonata (Aria) in D minor",
+            "catalogue": "K. 32 (L. 423)",
+            "inLibrary": false,
+            "composerDied": 1757,
+            "grading": {
+              "rcm": {
+                "level": 4,
+                "asPrinted": "Level 4"
+              },
+              "henle": 3
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 8,
+              "as": "Scarlatti: Sonata in D minor K. 32"
+            },
+            "notes": "Other boards per pianosyllabus.com: AMEB 1, ANZCA 2.",
+            "sources": [
+              "https://www.henle.de/Selected-Piano-Sonatas-Volume-IV/HN-581",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/List_of_solo_keyboard_sonatas_by_Domenico_Scarlatti",
+              "https://pianosyllabus.com/x-detail.php?ref=7686791",
+              "https://en.wikipedia.org/wiki/Domenico_Scarlatti"
+            ]
+          },
+          {
+            "composer": "Robert Schumann",
+            "title": "Wilder Reiter (The Wild Horseman / Wild Rider), from Album für die Jugend",
+            "catalogue": "Op. 68 No. 8",
+            "inLibrary": false,
+            "composerDied": 1856,
+            "grading": {
+              "rcm": {
+                "level": 4,
+                "asPrinted": "Level 4"
+              },
+              "abrsm": {
+                "grade": 3,
+                "asFound": "Grade 3 (2025 & 2026 syllabus)"
+              },
+              "henle": 3
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 4,
+              "as": "Schumann: The Wild Horseman"
+            },
+            "correction": "Add opus/number: Op. 68 No. 8.",
+            "sources": [
+              "https://www.henle.de/Album-for-the-Young-op.-68/HN-45",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://en.wikipedia.org/wiki/Album_for_the_Young",
+              "https://en.wikipedia.org/wiki/Robert_Schumann"
+            ]
+          },
+          {
+            "composer": "Stephen Heller",
+            "title": "The Avalanche (Study in A minor), from 25 Études, Op. 45",
+            "catalogue": "Op. 45 No. 2",
+            "inLibrary": false,
+            "composerDied": 1888,
+            "grading": {
+              "rcm": {
+                "level": 4,
+                "asPrinted": "Level 4 (Etudes list)"
+              },
+              "abrsm": {
+                "grade": 4,
+                "asFound": "Grade 4 (2025 & 2026 syllabus, as 'Study in A minor, Op. 45 No. 2')"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 6,
+              "as": "Heller: Avalanche Op. 45"
+            },
+            "correction": "Add the number: Op. 45 No. 2.",
+            "notes": "Not rated by Henle (HN 372 Heller selection has no Op. 45).",
+            "sources": [
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=49407222",
+              "https://www.henle.de/Selected-Piano-Works-Character-Pieces/HN-372",
+              "https://en.wikipedia.org/wiki/Stephen_Heller"
+            ]
+          },
+          {
+            "composer": "Robert Schumann",
+            "title": "Stückchen (A Little Piece), from Album für die Jugend",
+            "catalogue": "Op. 68 No. 5",
+            "inLibrary": false,
+            "composerDied": 1856,
+            "grading": {
+              "henle": 2
+            },
+            "placedBy": "henle",
+            "inTheDraft": {
+              "level": 2,
+              "as": "Schumann: Stückchen Op. 68"
+            },
+            "correction": "Add the number: Op. 68 No. 5 (C major).",
+            "notes": "Not in the RCM 2022 syllabus (Op. 68 nos. 1 and 2 are, at Levels 3 and 2). No ABRSM listing found.",
+            "sources": [
+              "https://www.henle.de/Album-for-the-Young-op.-68/HN-45",
+              "https://en.wikipedia.org/wiki/Album_for_the_Young",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Robert_Schumann"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "title": "Sonatinas and character pieces",
+        "band": {
+          "rcm": "Levels 5 and 6",
+          "abrsm": "Grades 4 and 5",
+          "henle": "3"
+        },
+        "repertoire": [
+          {
+            "composer": "attributed to Ludwig van Beethoven (authorship doubtful)",
+            "title": "Sonatina in F major",
+            "catalogue": "Anh. 5 No. 2 (Kinsky–Halm)",
+            "inLibrary": false,
+            "composerDied": 1827,
+            "grading": {
+              "rcm": {
+                "level": 5,
+                "asPrinted": "Level 5 (1st and 2nd movements listed separately)"
+              },
+              "abrsm": {
+                "grade": 4,
+                "asFound": "Grade 4 (1st mvt, 2025 & 2026 syllabus)"
+              },
+              "henle": 3
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 5,
+              "as": "Beethoven: Sonatina in F major"
+            },
+            "correction": "Add Anh. 5 No. 2 and note the attribution: Wikipedia titles it 'Sonatina in F major (attributed to Beethoven)'.",
+            "sources": [
+              "https://www.henle.de/2-Piano-Sonatinas-G-major-and-F-major-Anh.-5/HN-365",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://en.wikipedia.org/wiki/Sonatina_in_F_major_(attributed_to_Beethoven)",
+              "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+            ]
+          },
+          {
+            "composer": "Muzio Clementi",
+            "title": "Sonatina in G major",
+            "catalogue": "Op. 36 No. 2",
+            "inLibrary": false,
+            "composerDied": 1832,
+            "grading": {
+              "rcm": {
+                "level": 5,
+                "asPrinted": "Level 4 (2nd and 3rd movements); Level 5 (1st movement)"
+              },
+              "abrsm": {
+                "grade": 4,
+                "asFound": "Grade 4 (1st mvt) (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 3
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 5,
+              "as": "Clementi: Sonatina Op. 36 No. 2"
+            },
+            "notes": "Henle's 3 is for the whole sonatina.",
+            "sources": [
+              "https://www.henle.de/Six-Piano-Sonatinas-op.-36/HN-848",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=34440099",
+              "https://en.wikipedia.org/wiki/Muzio_Clementi"
+            ]
+          },
+          {
+            "composer": "Edvard Grieg",
+            "title": "Arietta, from Lyric Pieces Book 1",
+            "catalogue": "Op. 12 No. 1",
+            "inLibrary": false,
+            "composerDied": 1907,
+            "grading": {
+              "rcm": {
+                "level": 6,
+                "asPrinted": "Level 6"
+              },
+              "abrsm": {
+                "grade": 4,
+                "asFound": "Grade 4 (2019 & 2020 syllabus, List B)"
+              },
+              "henle": 4
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 6,
+              "as": "Grieg: Arietta Op. 12"
+            },
+            "correction": "Add the number: Op. 12 No. 1.",
+            "sources": [
+              "https://www.henle.de/Lyric-Pieces-Volume-I-op.-12/HN-619",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://www.lessonface.com/sites/default/files/teaching-materials/64893/piano_syllabus_2019_2020_complete.pdf",
+              "https://en.wikipedia.org/wiki/Lyric_Pieces",
+              "https://en.wikipedia.org/wiki/Edvard_Grieg"
+            ]
+          },
+          {
+            "composer": "Friedrich Kuhlau",
+            "title": "Sonatina in C major",
+            "catalogue": "Op. 20 No. 1",
+            "inLibrary": false,
+            "composerDied": 1832,
+            "grading": {
+              "rcm": {
+                "level": 6,
+                "asPrinted": "Level 6 (1st movement)"
+              },
+              "abrsm": {
+                "grade": 6,
+                "asFound": "Grade 6 (1st mvt) (pianosyllabus.com; syllabus years not given)"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 5,
+              "as": "Kuhlau: Sonatina in C Op. 20 No. 1"
+            },
+            "notes": "Not rated by Henle (HN 340 includes only Kuhlau Op. 60 No. 2).",
+            "sources": [
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=4959",
+              "https://www.henle.de/Sonatinas-for-Piano-Volume-II-Classical/HN-340",
+              "https://en.wikipedia.org/wiki/Friedrich_Kuhlau"
+            ]
+          },
+          {
+            "composer": "Dmitry Kabalevsky",
+            "title": "Toccatina, from 30 Pieces for Children",
+            "catalogue": "Op. 27 No. 12",
+            "inLibrary": false,
+            "composerDied": 1987,
+            "inCopyright": true,
+            "grading": {
+              "abrsm": {
+                "grade": 4,
+                "asFound": "Grade 4 (2025 & 2026 syllabus)"
+              }
+            },
+            "placedBy": "abrsm",
+            "inTheDraft": {
+              "level": 4,
+              "as": "Kabalevsky: Toccatina Op. 27 No. 12"
+            },
+            "notes": "Not in the RCM 2022 syllabus (pianosyllabus.com shows RCM 6, edition unspecified). Composer died 1987, so not public domain under life+70.",
+            "sources": [
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://www.wisemusicclassical.com/work/37579/Thirty-Pieces-for-Children--Dmitri-Kabalevsky",
+              "https://pianosyllabus.com/x-detail.php?ref=23138253",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Dmitry_Kabalevsky"
+            ]
+          },
+          {
+            "composer": "Edward MacDowell",
+            "title": "To a Wild Rose, from Woodland Sketches",
+            "catalogue": "Op. 51 No. 1",
+            "inLibrary": false,
+            "composerDied": 1908,
+            "grading": {
+              "abrsm": {
+                "grade": 5,
+                "asFound": "Grade 5 (pianosyllabus.com; syllabus years not given)"
+              }
+            },
+            "placedBy": "abrsm",
+            "inTheDraft": {
+              "level": 7,
+              "as": "MacDowell: To a Wild Rose"
+            },
+            "correction": "Add Op. 51 No. 1.",
+            "notes": "Henle HN 167 includes two other Op. 51 pieces (both level 3) but not this one. Not in the RCM 2022 syllabus (pianosyllabus.com shows RCM 7, edition unspecified).",
+            "sources": [
+              "https://en.wikipedia.org/wiki/To_a_Wild_Rose",
+              "https://en.wikipedia.org/wiki/Woodland_Sketches",
+              "https://pianosyllabus.com/x-detail.php?ref=5357",
+              "https://www.henle.de/Easy-Piano-Music-18th-and-19th-Century-Volume-I/HN-167",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Edward_MacDowell"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "title": "Inventions and the first Romantic pieces",
+        "band": {
+          "rcm": "Levels 7 and 8",
+          "abrsm": "Grades 6 and 7",
+          "henle": "4"
+        },
+        "repertoire": [
+          {
+            "composer": "Johann Sebastian Bach",
+            "title": "Invention No. 1 in C major",
+            "catalogue": "BWV 772",
+            "inLibrary": false,
+            "composerDied": 1750,
+            "grading": {
+              "rcm": {
+                "level": 7,
+                "asPrinted": "Level 7"
+              },
+              "henle": 3
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 7,
+              "as": "Bach: Two-Part Invention No. 1"
+            },
+            "sources": [
+              "https://www.henle.de/Inventions-and-Sinfonias/HN-589",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Inventions_and_Sinfonias",
+              "https://en.wikipedia.org/wiki/Johann_Sebastian_Bach"
+            ]
+          },
+          {
+            "composer": "Ludwig van Beethoven",
+            "title": "Bagatelle in A minor, 'Für Elise'",
+            "catalogue": "WoO 59",
+            "inLibrary": false,
+            "composerDied": 1827,
+            "grading": {
+              "rcm": {
+                "level": 7,
+                "asPrinted": "Level 7"
+              },
+              "henle": 3
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 9,
+              "as": "Beethoven: Für Elise"
+            },
+            "sources": [
+              "https://www.henle.de/Bagatelle-in-a-minor-WoO-59-Fuer-Elise/HN-1347",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/F%C3%BCr_Elise",
+              "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+            ]
+          },
+          {
+            "composer": "Frédéric Chopin",
+            "title": "Prelude in E minor",
+            "catalogue": "Op. 28 No. 4",
+            "inLibrary": false,
+            "composerDied": 1849,
+            "grading": {
+              "rcm": {
+                "level": 7,
+                "asPrinted": "Level 7"
+              },
+              "henle": 4
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 6,
+              "as": "Chopin: Prelude in E minor"
+            },
+            "correction": "Add Op. 28 No. 4.",
+            "sources": [
+              "https://www.henle.de/Preludes/HN-882",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Preludes_(Chopin)",
+              "https://en.wikipedia.org/wiki/Fr%C3%A9d%C3%A9ric_Chopin"
+            ]
+          },
+          {
+            "composer": "Johann Sebastian Bach",
+            "title": "Invention No. 8 in F major",
+            "catalogue": "BWV 779",
+            "inLibrary": false,
+            "composerDied": 1750,
+            "grading": {
+              "rcm": {
+                "level": 7,
+                "asPrinted": "Level 7"
+              },
+              "abrsm": {
+                "grade": 5,
+                "asFound": "Grade 5 (2025 & 2026 syllabus)"
+              },
+              "henle": 4
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 8,
+              "as": "Bach: Two-Part Invention No. 8"
+            },
+            "sources": [
+              "https://www.henle.de/Inventions-and-Sinfonias/HN-589",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://en.wikipedia.org/wiki/Johann_Sebastian_Bach"
+            ]
+          },
+          {
+            "composer": "Felix Mendelssohn",
+            "title": "Song without Words in F-sharp minor, Venetian Boat Song No. 2",
+            "catalogue": "Op. 30 No. 6, MWV U 110",
+            "inLibrary": false,
+            "composerDied": 1847,
+            "grading": {
+              "rcm": {
+                "level": 7,
+                "asPrinted": "Level 7"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 11,
+              "as": "Mendelssohn: Venetian Boat Song No. 2"
+            },
+            "correction": "Identify by opus: 'Venetian Boat Song No. 2' is Op. 30 No. 6 in F-sharp minor (Wikipedia). (A third one, Op. 62 No. 5 in A minor, also exists.)",
+            "sources": [
+              "https://www.henle.de/Piano-works-Volume-III-Songs-without-Words/HN-327",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Songs_Without_Words",
+              "https://en.wikipedia.org/wiki/Felix_Mendelssohn"
+            ]
+          },
+          {
+            "composer": "Felix Mendelssohn",
+            "title": "Song without Words in G minor, 'Venetianisches Gondellied' (Venetian Boat Song No. 1)",
+            "catalogue": "Op. 19 (19b) No. 6, MWV U 78",
+            "inLibrary": false,
+            "composerDied": 1847,
+            "grading": {
+              "rcm": {
+                "level": 8,
+                "asPrinted": "Level 8 (listed as 'Song without Words, op. 19b, no. 6')"
+              },
+              "henle": 4
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 7,
+              "as": "Mendelssohn: Venetian Boat Song Op. 19 No. 6"
+            },
+            "sources": [
+              "https://www.henle.de/Piano-works-Volume-III-Songs-without-Words/HN-327",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Songs_Without_Words",
+              "https://en.wikipedia.org/wiki/Felix_Mendelssohn"
+            ]
+          },
+          {
+            "composer": "Frédéric Chopin",
+            "title": "Prelude in B minor",
+            "catalogue": "Op. 28 No. 6",
+            "inLibrary": false,
+            "composerDied": 1849,
+            "grading": {
+              "rcm": {
+                "level": 8,
+                "asPrinted": "Level 8"
+              },
+              "abrsm": {
+                "grade": 6,
+                "asFound": "Grade 6 (2019 & 2020 syllabus, List B)"
+              },
+              "henle": 4
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 7,
+              "as": "Chopin: Prelude in B minor"
+            },
+            "correction": "Add Op. 28 No. 6.",
+            "sources": [
+              "https://www.henle.de/Preludes/HN-882",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://www.lessonface.com/sites/default/files/teaching-materials/64893/piano_syllabus_2019_2020_complete.pdf",
+              "https://en.wikipedia.org/wiki/Fr%C3%A9d%C3%A9ric_Chopin"
+            ]
+          },
+          {
+            "composer": "Johann Sebastian Bach",
+            "title": "Invention No. 13 in A minor",
+            "catalogue": "BWV 784",
+            "inLibrary": false,
+            "composerDied": 1750,
+            "grading": {
+              "rcm": {
+                "level": 8,
+                "asPrinted": "Level 8"
+              },
+              "henle": 4
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 8,
+              "as": "Bach: Two-Part Invention No. 13"
+            },
+            "sources": [
+              "https://www.henle.de/Inventions-and-Sinfonias/HN-589",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Johann_Sebastian_Bach"
+            ]
+          },
+          {
+            "composer": "Carl Philipp Emanuel Bach",
+            "title": "Solfeggietto (Solfeggio) in C minor",
+            "catalogue": "H 220, Wq 117/2",
+            "inLibrary": false,
+            "composerDied": 1788,
+            "grading": {
+              "rcm": {
+                "level": 8,
+                "asPrinted": "Level 8 (listed as 'Solfeggio in C Minor, Wq 117/2, H 220')"
+              },
+              "abrsm": {
+                "grade": 6,
+                "asFound": "Grade 6 (2025 & 2026 syllabus)"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 9,
+              "as": "C.P.E. Bach: Solfeggietto"
+            },
+            "notes": "Not found in Henle's catalogue search.",
+            "sources": [
+              "https://en.wikipedia.org/wiki/Solfeggietto",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://en.wikipedia.org/wiki/Carl_Philipp_Emanuel_Bach"
+            ]
+          },
+          {
+            "composer": "John Field",
+            "title": "Nocturne No. 5 in B-flat major",
+            "catalogue": "H 37",
+            "inLibrary": false,
+            "composerDied": 1837,
+            "grading": {
+              "rcm": {
+                "level": 8,
+                "asPrinted": "Level 8"
+              }
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 7,
+              "as": "Field: Nocturne in B-flat major"
+            },
+            "correction": "Add number: Nocturne No. 5, H 37 (the one RCM lists). Field has a second B-flat major nocturne, H 63 (op. posth.).",
+            "notes": "Not published by Henle as far as its catalogue search shows. pianosyllabus.com: RIAM 7 only.",
+            "sources": [
+              "https://en.wikipedia.org/wiki/Nocturnes_(Field)",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=87625600",
+              "https://en.wikipedia.org/wiki/John_Field_(composer)"
+            ]
+          },
+          {
+            "composer": "Wolfgang Amadeus Mozart",
+            "title": "Piano Sonata No. 16 in C major ('Sonata facile')",
+            "catalogue": "K. 545",
+            "inLibrary": false,
+            "composerDied": 1791,
+            "grading": {
+              "rcm": {
+                "level": 8,
+                "asPrinted": "Level 8 (1st movement only is listed)"
+              },
+              "abrsm": {
+                "grade": 6,
+                "asFound": "Grade 6 for the 1st mvt and for the 3rd mvt separately (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 9,
+              "as": "Mozart: Sonata K. 545 (complete)"
+            },
+            "notes": "Henle: 5 for the complete sonata; 4 each for the 1st and 3rd movements on their own (HN 1812).",
+            "sources": [
+              "https://www.henle.de/Piano-Sonata-C-major-K.-545-Sonata-facile/HN-164",
+              "https://www.henle.de/At-the-Piano-15-well-known-original-pieces/HN-1812",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=218580471",
+              "https://pianosyllabus.com/x-detail.php?ref=9962513",
+              "https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart"
+            ]
+          },
+          {
+            "composer": "Ludwig van Beethoven",
+            "title": "Piano Sonata No. 14 in C-sharp minor 'Quasi una fantasia' (Moonlight), 1st movement: Adagio sostenuto",
+            "catalogue": "Op. 27 No. 2",
+            "inLibrary": false,
+            "composerDied": 1827,
+            "grading": {
+              "henle": 4
+            },
+            "placedBy": "henle",
+            "inTheDraft": {
+              "level": 10,
+              "as": "Beethoven: Moonlight Sonata (1st mvt)"
+            },
+            "notes": "Henle rates the Adagio sostenuto alone at 4 (HN 1820); the whole sonata is 7. RCM 2022 lists only the complete sonata (ARCT). ABRSM: complete sonata tagged ARSM by Henle; no listing for this movement found.",
+            "sources": [
+              "https://www.henle.de/At-the-Piano-9-well-known-original-pieces/HN-1820",
+              "https://www.henle.de/Piano-Sonata-no.-14-c-sharp-minor-op.-27-no.-2-Moonlight/HN-1062",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://www.henle.de/ABRSM-Grades/",
+              "https://en.wikipedia.org/wiki/Piano_Sonata_No._14_(Beethoven)",
+              "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "title": "Sonatas, nocturnes, a prelude and fugue",
+        "band": {
+          "rcm": "Levels 9 and 10",
+          "abrsm": "Grade 8",
+          "henle": "5 and 6"
+        },
+        "repertoire": [
+          {
+            "composer": "Frédéric Chopin",
+            "title": "Nocturne in C-sharp minor, Op. posth. ('Lento con gran espressione', often numbered No. 20)",
+            "catalogue": "KK IVa/16 (B. 49, WN 37)",
+            "inLibrary": false,
+            "composerDied": 1849,
+            "grading": {
+              "rcm": {
+                "level": 9,
+                "asPrinted": "Level 9"
+              },
+              "abrsm": {
+                "grade": 7,
+                "asFound": "Grade 7 (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 8,
+              "as": "Chopin: Nocturne in C-sharp minor (posth.)"
+            },
+            "sources": [
+              "https://www.henle.de/Nocturnes/HN-185",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Nocturne_in_C-sharp_minor,_Op._posth._(Chopin)",
+              "https://pianosyllabus.com/x-detail.php?ref=12350",
+              "https://en.wikipedia.org/wiki/Fr%C3%A9d%C3%A9ric_Chopin"
+            ]
+          },
+          {
+            "composer": "Frédéric Chopin",
+            "title": "Prelude in D-flat major ('Raindrop')",
+            "catalogue": "Op. 28 No. 15",
+            "inLibrary": false,
+            "composerDied": 1849,
+            "grading": {
+              "rcm": {
+                "level": 9,
+                "asPrinted": "Level 9"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 10,
+              "as": "Chopin: Prelude in D-flat major \"Raindrop\""
+            },
+            "sources": [
+              "https://www.henle.de/Preludes/HN-882",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Preludes_(Chopin)",
+              "https://en.wikipedia.org/wiki/Fr%C3%A9d%C3%A9ric_Chopin"
+            ]
+          },
+          {
+            "composer": "Johann Sebastian Bach",
+            "title": "Fugue No. 2 in C minor, The Well-Tempered Clavier Book I",
+            "catalogue": "BWV 847",
+            "inLibrary": false,
+            "composerDied": 1750,
+            "grading": {
+              "rcm": {
+                "level": 9,
+                "asPrinted": "Level 9 (as Prelude and Fugue in C Minor, BWV 847)"
+              },
+              "abrsm": {
+                "grade": 8,
+                "asFound": "Grade 8 (Prelude and Fugue together) (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 11,
+              "as": "Bach: Fugue in C minor (WTC I)"
+            },
+            "notes": "Henle rates the fugue alone at 5 and its prelude at 6.",
+            "sources": [
+              "https://www.henle.de/The-Well-Tempered-Clavier-Part-I-BWV-846-869/HN-14",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=524",
+              "https://en.wikipedia.org/wiki/Prelude_and_Fugue_in_C_minor,_BWV_847",
+              "https://en.wikipedia.org/wiki/Johann_Sebastian_Bach"
+            ]
+          },
+          {
+            "composer": "Edvard Grieg",
+            "title": "Notturno, from Lyric Pieces Book 5",
+            "catalogue": "Op. 54 No. 4",
+            "inLibrary": false,
+            "composerDied": 1907,
+            "grading": {
+              "rcm": {
+                "level": 9,
+                "asPrinted": "Level 9"
+              },
+              "abrsm": {
+                "grade": 8,
+                "asFound": "Grade 8 (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 6
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 10,
+              "as": "Grieg: Notturno Op. 54 No. 4"
+            },
+            "sources": [
+              "https://www.henle.de/Lyric-Pieces-Volume-V-op.-54/HN-681",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=87314785",
+              "https://en.wikipedia.org/wiki/Edvard_Grieg"
+            ]
+          },
+          {
+            "composer": "Joseph Haydn",
+            "title": "Piano Sonata in D major",
+            "catalogue": "Hob. XVI:37",
+            "inLibrary": false,
+            "composerDied": 1809,
+            "grading": {
+              "rcm": {
+                "level": 9,
+                "asPrinted": "Level 9 (1st movement, or 2nd and 3rd movements)"
+              },
+              "abrsm": {
+                "grade": 8,
+                "asFound": "Grade 8 (1st mvt, 2025 & 2026 syllabus)"
+              },
+              "henle": 6
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 9,
+              "as": "Haydn: Sonata in D major Hob. XVI:37"
+            },
+            "sources": [
+              "https://www.henle.de/Piano-Sonata-D-major-Hob.-XVI-37/HN-1533",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://en.wikipedia.org/wiki/Joseph_Haydn"
+            ]
+          },
+          {
+            "composer": "Claude Debussy",
+            "title": "Arabesque No. 1 in E major, from Deux arabesques",
+            "catalogue": "L. 66 No. 1",
+            "inLibrary": false,
+            "composerDied": 1918,
+            "grading": {
+              "rcm": {
+                "level": 10,
+                "asPrinted": "Level 10"
+              },
+              "henle": 4
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 9,
+              "as": "Debussy: Arabesque No. 1"
+            },
+            "notes": "Henle: 4 for No. 1 alone (HN 1815) and 4 for the pair (HN 380).",
+            "sources": [
+              "https://www.henle.de/At-the-Piano-9-well-known-original-pieces/HN-1815",
+              "https://www.henle.de/Deux-Arabesques/HN-380",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Two_Arabesques",
+              "https://en.wikipedia.org/wiki/Claude_Debussy"
+            ]
+          },
+          {
+            "composer": "Claude Debussy",
+            "title": "Clair de lune, 3rd movement of Suite bergamasque",
+            "catalogue": "L. 75 No. 3",
+            "inLibrary": false,
+            "composerDied": 1918,
+            "grading": {
+              "rcm": {
+                "level": 10,
+                "asPrinted": "Level 10"
+              },
+              "abrsm": {
+                "grade": "ARSM",
+                "asFound": "ARSM (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 10,
+              "as": "Debussy: Clair de Lune"
+            },
+            "sources": [
+              "https://www.henle.de/Clair-de-lune/HN-391",
+              "https://www.henle.de/Suite-bergamasque/HN-381",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=558769202",
+              "https://en.wikipedia.org/wiki/Claude_Debussy"
+            ]
+          },
+          {
+            "composer": "Franz Liszt",
+            "title": "Consolation No. 3 in D-flat major",
+            "catalogue": "S. 172 No. 3",
+            "inLibrary": false,
+            "composerDied": 1886,
+            "grading": {
+              "rcm": {
+                "level": 10,
+                "asPrinted": "Level 10"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 11,
+              "as": "Liszt: Consolation No. 3"
+            },
+            "sources": [
+              "https://www.henle.de/Consolations-including-first-edition-of-the-early-version/HN-465",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Consolations_(Liszt)",
+              "https://en.wikipedia.org/wiki/Franz_Liszt"
+            ]
+          },
+          {
+            "composer": "Sergei Rachmaninoff",
+            "title": "Prelude in C-sharp minor, from Morceaux de fantaisie",
+            "catalogue": "Op. 3 No. 2",
+            "inLibrary": false,
+            "composerDied": 1943,
+            "grading": {
+              "rcm": {
+                "level": 10,
+                "asPrinted": "Level 10"
+              },
+              "henle": 5
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 11,
+              "as": "Rachmaninoff: Prelude in C-sharp minor"
+            },
+            "correction": "Add Op. 3 No. 2.",
+            "sources": [
+              "https://www.henle.de/Prelude-c-sharp-minor-op.-3-no.-2/HN-1211",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Prelude_in_C-sharp_minor_(Rachmaninoff)",
+              "https://en.wikipedia.org/wiki/Sergei_Rachmaninoff"
+            ]
+          },
+          {
+            "composer": "Franz Schubert",
+            "title": "Impromptu in A-flat major",
+            "catalogue": "Op. 90 No. 4, D 899 No. 4",
+            "inLibrary": false,
+            "composerDied": 1828,
+            "grading": {
+              "rcm": {
+                "level": 10,
+                "asPrinted": "Level 10"
+              },
+              "abrsm": {
+                "grade": "ARSM",
+                "asFound": "ARSM (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 6
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 10,
+              "as": "Schubert: Impromptu in A-flat major Op. 90 No. 4"
+            },
+            "sources": [
+              "https://www.henle.de/Impromptus-and-Moments-musicaux/HN-4",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=18122856",
+              "https://en.wikipedia.org/wiki/Impromptus_(Schubert)",
+              "https://en.wikipedia.org/wiki/Franz_Schubert"
+            ]
+          },
+          {
+            "composer": "Ludwig van Beethoven",
+            "title": "Piano Sonata No. 8 in C minor 'Pathétique', 2nd movement: Adagio cantabile",
+            "catalogue": "Op. 13",
+            "inLibrary": false,
+            "composerDied": 1827,
+            "grading": {
+              "abrsm": {
+                "grade": 8,
+                "asFound": "Grade 8 (2nd mvt, 2025 & 2026 syllabus)"
+              }
+            },
+            "placedBy": "abrsm",
+            "inTheDraft": {
+              "level": 8,
+              "as": "Beethoven: Sonata Pathétique (2nd mvt, Adagio)"
+            },
+            "notes": "Henle rates only the whole sonata (7), not this movement. RCM 2022 lists only the complete sonata (ARCT), no single movement.",
+            "sources": [
+              "https://caswells-strings.co.uk/wp-content/uploads/2025/07/ABRSM-Piano-syllabus-2025-2026.pdf",
+              "https://www.henle.de/Piano-Sonata-no.-8-c-minor-op.-13-Grande-Sonata-Pathetique/HN-1348",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/Piano_Sonata_No._8_(Beethoven)",
+              "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+            ]
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "title": "Diploma repertoire",
+        "band": {
+          "rcm": "ARCT",
+          "abrsm": "ARSM, LRSM",
+          "henle": "7 to 9"
+        },
+        "repertoire": [
+          {
+            "composer": "Johann Sebastian Bach",
+            "title": "Toccata in E minor",
+            "catalogue": "BWV 914",
+            "inLibrary": false,
+            "composerDied": 1750,
+            "grading": {
+              "rcm": {
+                "level": "ARCT",
+                "asPrinted": "ARCT"
+              },
+              "abrsm": {
+                "grade": "ARSM",
+                "asFound": "ARSM (current syllabus, per Henle's ABRSM tag); pianosyllabus.com shows DipABRSM"
+              },
+              "henle": 6
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 12,
+              "as": "Bach: Toccata in E minor"
+            },
+            "correction": "Add BWV 914.",
+            "sources": [
+              "https://www.henle.de/Toccatas-BWV-910-916/HN-126",
+              "https://www.henle.de/ABRSM-Grades/",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=2736635",
+              "https://en.wikipedia.org/wiki/Johann_Sebastian_Bach"
+            ]
+          },
+          {
+            "composer": "Johannes Brahms",
+            "title": "Intermezzo in A major, from Six Pieces for Piano",
+            "catalogue": "Op. 118 No. 2",
+            "inLibrary": false,
+            "composerDied": 1897,
+            "grading": {
+              "rcm": {
+                "level": "ARCT",
+                "asPrinted": "ARCT (listed as a pair with Op. 118 No. 1)"
+              },
+              "abrsm": {
+                "grade": "ARSM",
+                "asFound": "ARSM (current syllabus, per Henle's ABRSM tag); pianosyllabus.com also shows DipABRSM"
+              },
+              "henle": 6
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 11,
+              "as": "Brahms: Intermezzo in A major Op. 118 No. 2"
+            },
+            "sources": [
+              "https://www.henle.de/Intermezzo-A-major-op.-118-no.-2/HN-1377",
+              "https://www.henle.de/ABRSM-Grades/",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=15626131",
+              "https://en.wikipedia.org/wiki/Johannes_Brahms"
+            ]
+          },
+          {
+            "composer": "Ludwig van Beethoven",
+            "title": "Piano Sonata No. 8 in C minor, 'Pathétique'",
+            "catalogue": "Op. 13",
+            "inLibrary": false,
+            "composerDied": 1827,
+            "grading": {
+              "rcm": {
+                "level": "ARCT",
+                "asPrinted": "ARCT"
+              },
+              "abrsm": {
+                "grade": "ARSM",
+                "asFound": "ARSM (current syllabus, per Henle's ABRSM tag); pianosyllabus.com shows DipABRSM"
+              },
+              "henle": 7
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 12,
+              "as": "Beethoven: Sonata Pathétique (complete)"
+            },
+            "sources": [
+              "https://www.henle.de/Piano-Sonata-no.-8-c-minor-op.-13-Grande-Sonata-Pathetique/HN-1348",
+              "https://www.henle.de/ABRSM-Grades/",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=46071920",
+              "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+            ]
+          },
+          {
+            "composer": "Franz Liszt",
+            "title": "Un sospiro, No. 3 of Trois études de concert",
+            "catalogue": "S. 144 No. 3",
+            "inLibrary": false,
+            "composerDied": 1886,
+            "grading": {
+              "rcm": {
+                "level": "ARCT",
+                "asPrinted": "ARCT (Trois études de concert, S 144 — any one)"
+              },
+              "abrsm": {
+                "grade": "LRSM",
+                "asFound": "LRSM (pianosyllabus.com; syllabus years not given)"
+              },
+              "henle": 8
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 12,
+              "as": "Liszt: Un Sospiro"
+            },
+            "sources": [
+              "https://www.henle.de/Trois-Etudes-de-concert/HN-1573",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://pianosyllabus.com/x-detail.php?ref=24789619",
+              "https://en.wikipedia.org/wiki/Three_Concert_%C3%89tudes",
+              "https://en.wikipedia.org/wiki/Franz_Liszt"
+            ]
+          },
+          {
+            "composer": "Frédéric Chopin",
+            "title": "Étude in C minor ('Revolutionary')",
+            "catalogue": "Op. 10 No. 12",
+            "inLibrary": false,
+            "composerDied": 1849,
+            "grading": {
+              "rcm": {
+                "level": "ARCT",
+                "asPrinted": "ARCT (Études, op. 10 — any one)"
+              },
+              "abrsm": {
+                "grade": "LRSM",
+                "asFound": "LRSM (current syllabus, per Henle's ABRSM tag)"
+              },
+              "henle": 8
+            },
+            "placedBy": "rcm",
+            "inTheDraft": {
+              "level": 12,
+              "as": "Chopin: Revolutionary Etude"
+            },
+            "correction": "Add Op. 10 No. 12.",
+            "sources": [
+              "https://www.henle.de/Etudes/HN-124",
+              "https://www.henle.de/ABRSM-Grades/",
+              "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+              "https://en.wikipedia.org/wiki/%C3%89tude_Op._10,_No._12_(Chopin)",
+              "https://en.wikipedia.org/wiki/Fr%C3%A9d%C3%A9ric_Chopin"
+            ]
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "asInTheDraft": "Türk: Carefree",
+        "draftLevel": 1,
+        "why": "The title does not name one piece.",
+        "note": "Title does not resolve to one piece. RCM 2022 lists 'A Carefree Fellow' (Preparatory B) and 'Carefree Happiness' (Level 3); pianosyllabus.com lists 'Carefree Happiness no 32 C major' and 'Carefree Johnny no 4 G major' (60 Pieces for Aspiring Pianists Bk 1). Pick one and add its number."
+      },
+      {
+        "asInTheDraft": "Reinagle: Minuet Op. 2 No. 4",
+        "draftLevel": 1,
+        "why": "The title does not name one piece.",
+        "note": "Could not verify any 'Minuet, Op. 2 No. 4'. IMSLP's Reinagle page lists only '24 Short and Easy Pieces for Keyboard, Op. 1'; pianosyllabus.com lists Minuets Op. 1 No. 10 (ABRSM 1) and Op. 1 No. 16, and an 'Allegretto Op 2 No 11'. RCM 2022 lists only Op. 1 nos. 4, 5 and 11."
+      },
+      {
+        "asInTheDraft": "Gurlitt: The Rocking Horse Op. 101 No. 11",
+        "draftLevel": 1,
+        "why": "No published grading was found.",
+        "note": "Wrong opus/number in draft. Op. 101 No. 11 is 'Walzer' and Op. 101 (Albumblätter für die Jugend) contains no Rocking Horse (IMSLP). 'The Rocking Horse' is given as Op. 228 by pianostreet.com (C major) and as 'Das Schaukelpferd op 228 No 26' by pianosyllabus.com; IMSLP's work list gives Op. 228 as 'Technik und Melodie', Elementar-Klavierschule."
+      },
+      {
+        "asInTheDraft": "Kabalevsky: A Little Joke Op. 27",
+        "draftLevel": 3,
+        "why": "No published grading was found.",
+        "note": "Add the number: Op. 27 No. 13 (Wise Music contents list). Beware a different Kabalevsky piece with the same English title: Op. 39 No. 6 (RCM 2022 Preparatory B as 'A Little Joke'; ABRSM 2025 & 2026 Initial Grade as 'A Little Scherzo')."
+      },
+      {
+        "asInTheDraft": "Reinagle: Promenade",
+        "draftLevel": 3,
+        "why": "No published grading was found.",
+        "note": "Piece exists in pianosyllabus.com as 'Promenade' with no opus number; I could not find its opus/number or any RCM/ABRSM/Henle listing."
+      },
+      {
+        "asInTheDraft": "Czerny: Op. 636 Study No. 1",
+        "draftLevel": 4,
+        "why": "No published grading was found."
+      },
+      {
+        "asInTheDraft": "Elmenreich: Spinning Song",
+        "draftLevel": 5,
+        "why": "No published grading was found.",
+        "note": "Composer's name is spelled Ellmenreich (IMSLP, Wikipedia). Add Op. 14 No. 4."
+      },
+      {
+        "asInTheDraft": "Mendelssohn: Romanze",
+        "draftLevel": 6,
+        "why": "The title does not name one piece.",
+        "note": "No opus or key given, so the piece cannot be identified. Candidates seen: a 'Romance' in the ABRSM 2025 & 2026 Grade 3 list (source book: Studio 21, 1st Series, Vol. 1) and 'Romance in G minor' on pianosyllabus.com (ABRSM 3, AMEB 3, Trinity 3). Henle's 'Romance sans paroles Op. 109' (HN 1294) is for cello and piano."
+      },
+      {
+        "asInTheDraft": "Beethoven: Moonlight Sonata (3rd mvt)",
+        "draftLevel": 12,
+        "why": "No published grading was found."
+      }
+    ]
+  }
+}

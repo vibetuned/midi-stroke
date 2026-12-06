@@ -5,17 +5,23 @@ import { useMobileLayout } from '../hooks/useMobileLayout';
 import { usePlayToggle } from '../hooks/usePlayToggle';
 import { SAXO_INPUT_TRANSPOSES } from '../utils/remembered';
 import type { TempoMap } from '../utils/tempo';
+import { SCROLL_ANCHORS, type ScrollAnchor } from '../utils/placeMeasures';
 import { cardIconStyle, cardStyle, cardTitleStyle, closeStyle } from './dialogStyles';
+import { getLatency, isCalibrated } from '../games/latency';
+import { LatencyCalibration } from './games/LatencyCalibration';
 
 /**
  * The ⚙ settings: what is set once rather than played with — the sound, the
- * tempo, how play starts and what scrolling does, the visual metronome. They
- * left the controls bar to make room, and are remembered on the device (the
+ * tempo, how play starts, what scrolling does and what the cursor follows,
+ * the visual metronome. They left the controls bar to make room, and are
+ * remembered on the device (the
  * tempo is the song's own: GameContext). The bar keeps what is used while
  * playing: the mode, the hands, reset and play, the loop. Cards as in the 🎧
  * playback panel (dialogStyles.ts): what each does is in its title, on hover.
  * Each instrument adds what is its own: the piano, its keyboard's range, to
- * calibrate again; the saxophone, the octave its controller sends.
+ * calibrate again; the saxophone, the octave its controller sends. And the
+ * device's delay, measured by playing along to clicks (games/latency.ts): what
+ * the judge takes off a key's time before it says early or late.
  */
 export const SettingsButton: React.FC = () => {
     const [open, setOpen] = useState(false);
@@ -54,17 +60,47 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         countIn, setCountIn, midiStartAnywhere, setMidiStartAnywhere, pauseOnScroll, setPauseOnScroll,
         tempo, setTempo, scoreTempo, tempoLock, instrument,
         pianoRange, setPianoRange, saxoInputTranspose, setSaxoInputTranspose, isPlaying,
+        stepsRestart, setStepsRestart, scrollAnchor, setScrollAnchor,
     } = useGame();
     const togglePlay = usePlayToggle();
     const key = instrument === 'drums' ? 'pad' : instrument === 'saxo' ? 'note' : 'key';
     // A phone in landscape is wide and short: the cards side by side.
     const phone = useMobileLayout();
+    const [calibrating, setCalibrating] = useState(false);
 
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        // While the delay is being measured, Escape is that dialog's.
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !calibrating) onClose(); };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [onClose]);
+    }, [onClose, calibrating]);
+
+    const measured = isCalibrated('midi');
+    const delayMs = Math.round(getLatency('midi') * 1000);
+    const timing = (
+        <div
+            title={`The time your setup takes between a sound and your ${key} for it: the speakers' or headphones' delay — a wireless one's can be a fifth of a second — and the instrument's. Measured by playing along to a few clicks, and taken off before your timing is judged. Measure again when you change how you listen.`}
+            style={cardStyle(false)}
+        >
+            <span style={cardIconStyle} aria-hidden="true">⏱</span>
+            <span style={{ ...cardTitleStyle, flex: 1, minWidth: 0 }}>
+                Timing
+                <span style={{ fontWeight: 400, color: 'var(--color-text-secondary, #9a9aa8)' }}>
+                    {measured ? ` · your setup's delay: ${delayMs} ms` : ' · your setup\'s delay is not measured'}
+                </span>
+            </span>
+            <button
+                onClick={() => {
+                    // The clicks to play along to are the only thing to hear.
+                    if (isPlaying) void togglePlay();
+                    setCalibrating(true);
+                }}
+                style={chipStyle(!measured)}
+            >
+                {measured ? 'Measure again' : 'Measure'}
+            </button>
+        </div>
+    );
 
     const sound = (
         <Toggle
@@ -103,6 +139,42 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             onChange={setPauseOnScroll}
         />
     );
+    // What the page is placed by under the cursor (utils/placeMeasures.ts).
+    const follow = (
+        <div
+            title="How the page moves under the cursor. Either way it crosses each bar at one speed; what changes is where a bar starts. Bar lines: at its line, so on a bar's first beat the cursor is just short of the note, and catches up through the bar. Notes: halfway between its line and its first note, which halves that gap and keeps the cursor nearer the notes where a bar's notes are evenly spaced."
+            style={cardStyle(false)}
+        >
+            <span style={cardIconStyle} aria-hidden="true">🎼</span>
+            <span style={{ ...cardTitleStyle, flex: 1, minWidth: 0 }}>Cursor follows</span>
+            <span role="radiogroup" aria-label="What the cursor follows" style={{ display: 'flex', gap: '0.3rem', flexShrink: 0 }}>
+                {SCROLL_ANCHORS.map(anchor => (
+                    <button
+                        key={anchor}
+                        role="radio"
+                        aria-checked={scrollAnchor === anchor}
+                        onClick={() => setScrollAnchor(anchor)}
+                        title={SCROLL_ANCHOR_TITLE[anchor]}
+                        style={chipStyle(scrollAnchor === anchor)}
+                    >
+                        {SCROLL_ANCHOR_LABEL[anchor]}
+                    </button>
+                ))}
+            </span>
+        </div>
+    );
+    // Steps are the piano's and the saxophone's (utils/steps.ts).
+    const stepsAgain = instrument === 'piano' || instrument === 'saxo'
+        ? (
+            <Toggle
+                icon="▤"
+                label="Start a step again at a mistake"
+                detail={`Learning a piece in Steps: a wrong ${key}, or a note let go by, stops the music there and takes the step back to its first bar, counted in again. Off: the step plays on to its end and comes round, and only a time through with no mistake moves on.`}
+                on={stepsRestart}
+                onChange={setStepsRestart}
+            />
+        )
+        : null;
     const wave = (
         <Toggle
             icon={(
@@ -190,12 +262,17 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 {phone
                     ? (
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
-                            <div style={columnStyle}>{sound}{tempoCard}{wave}</div>
-                            <div style={columnStyle}>{count}{midStart}{scroll}{own}</div>
+                            <div style={columnStyle}>{sound}{tempoCard}{wave}{follow}{timing}</div>
+                            <div style={columnStyle}>{count}{midStart}{scroll}{stepsAgain}{own}</div>
                         </div>
                     )
-                    : <div style={columnStyle}>{sound}{tempoCard}{count}{midStart}{scroll}{wave}{own}</div>}
+                    : <div style={columnStyle}>{sound}{tempoCard}{count}{midStart}{scroll}{follow}{stepsAgain}{wave}{timing}{own}</div>}
             </div>
+            {calibrating && (
+                <div onClick={e => e.stopPropagation()}>
+                    <LatencyCalibration instrument={key} onClose={() => setCalibrating(false)} />
+                </div>
+            )}
         </div>
     );
 };
@@ -212,6 +289,13 @@ const chipStyle = (on: boolean): React.CSSProperties => ({
 const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 /** A MIDI note by name: 21 is A0, 60 is C4, 108 is C8. */
 const noteName = (midi: number) => `${NOTE_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+
+/** What the page is placed by under the cursor (utils/placeMeasures.ts ScrollAnchor). */
+const SCROLL_ANCHOR_LABEL: Record<ScrollAnchor, string> = { bars: 'bar lines', notes: 'notes' };
+const SCROLL_ANCHOR_TITLE: Record<ScrollAnchor, string> = {
+    bars: 'Each bar from its bar line to the next. On a bar\'s first beat the cursor is at the line, just short of the note.',
+    notes: 'Each bar from halfway to its first note, to halfway to the next bar\'s. The cursor is half as far from a bar\'s first note.',
+};
 
 /** The saxophone's controller octaves (utils/remembered.ts): semitones added to what it sends. */
 const SAXO_OCTAVE_LABEL: Record<number, string> = { 12: '8vb', 0: 'as written', [-12]: '8va' };

@@ -89,6 +89,19 @@ export function measureNoteLefts(hiddenDiv: HTMLElement, svgLeft: number): Map<s
     return noteLeft;
 }
 
+/** Each note's head, its left edge on the page — the head alone, where
+ *  `measureNoteLefts` takes a note or chord whole, its accidentals with it.
+ *  What the page is placed by when the cursor keeps to the notes
+ *  (utils/placeMeasures.ts noteStarts). */
+export function measureNoteheadLefts(hiddenDiv: HTMLElement, svgLeft: number): Map<string, number> {
+    const headLeft = new Map<string, number>();
+    hiddenDiv.querySelectorAll('.note').forEach(el => {
+        const head = el.id ? el.querySelector('.notehead') : null;
+        if (head) headLeft.set(el.id, head.getBoundingClientRect().left - svgLeft);
+    });
+    return headLeft;
+}
+
 /** Where each staff's five lines sit on the page, top line to bottom line,
  *  measured on the first measure (every measure of the one system shares
  *  them). Top to bottom. */

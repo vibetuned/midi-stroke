@@ -171,6 +171,9 @@ A **train & practice course player**: each course module pairs lesson videos wit
 |---|---|
 | [CHANGELOG.md](CHANGELOG.md) | What each release ships — features, install channels, and the platform behaviours probed along the way. |
 | [docs/architecture.md](docs/architecture.md) | The shared engine: routing, `GameContext`, hooks, the Verovio→Pixi score pipeline, tick model, assets, stats, theming — plus the checklist for adding a new instrument. |
+| [docs/judging.md](docs/judging.md) | How a key is judged in Rhythm: the three clocks, the device's measured delay, the judge's rules, what a session records — grades, held notes, dynamics. |
+| [docs/practice.md](docs/practice.md) | Practice that reacts: a piece cut into steps where no phrase is broken, the bars missed on a loop, the tempo ramp. |
+| [docs/curriculum.md](docs/curriculum.md) | The piano curriculum (a draft): the library's pieces on six levels by what their scores ask of the hands, what goes with each level, and the repertoire beyond the library by published gradings. |
 | [docs/piano-app.md](docs/piano-app.md) | The Piano app (reference implementation). |
 | [docs/games.md](docs/games.md) | The Games tab: rhythm games that need no instrument — levels from lessons and library pieces, audio-clock timing and calibration, the Slingshot, the Conductor, Rhythm echo and its canons, the Groove Builder, results in notation. |
 | [docs/accompaniment.md](docs/accompaniment.md) | Accompaniments: a recording synced to a piece and played along in Rhythm mode — the sync maths, the sync view, playback and storage. |
@@ -215,19 +218,22 @@ The application is built on a web stack trying to be optimized for low-latency a
   - **Finger Drums:** rhythmic, notation-pitch ↔ drum-pad mapping
   - **Saxophone:** monophonic wind-controller input with written-pitch transposition and breath (CC) capture
 * **Dynamic Notation Mapping:** Interactive sheet music that responds to MIDI input, providing instant visual confirmation of accuracy.
-* **Game Modes:** *Rhythm* (play along in time, scored with hit/miss windows), *Practice* (playback waits for the correct note), and on the piano and the saxophone *By ear*: hear a phrase, play it back from memory, and it grows by a note each time, with the score showing empty bars until each note has been played.
+* **Game Modes:** *Rhythm* (play along in time: a key counts when it is struck within 170 ms of its note, early or late, at any tempo; every note of a chord has to be played; a key struck twice for one note is one too many), *Practice* (playback waits for the correct note), and on the piano and the saxophone *By ear*: hear a phrase, play it back from memory, and it grows by a note each time, with the score showing empty bars until each note has been played.
 * **Games:** short rhythm games that need no instrument — a key, a tap or a pad. The *Slingshot*: hold to orbit, let go to fling, and how long you hold is the note. The *Conductor*: a singer for every pitch of the tune, conducted a beat at a time — hold each beat, and the song stretches or shortens with you, a piano playing along. *Rhythm echo*: a musical Missile Command — sing the second voice of a canon, the Kunz canons among them, by holding each city's turret on the star's plasma as it crosses the horizon, until the shield dome is charged. *Groove Builder*: a drum groove from the library, built one part at a time like a looper, on a Simon-style wheel of pads: what you play is what it keeps. Lessons teach one idea at a time, songs are real pieces from the library, and the results show the rhythm written out, each note coloured by how it was played, with a way on to play the piece on an instrument.
 * **Accompaniment (piano, saxo):** attach a recording to a piece (a backing track, a band, a teacher). Line it up once on its waveform, and it plays along in Rhythm mode, loops included.
 * **Loop a passage:** drag the two handles on the minimap to choose bars. They loop in Rhythm and Practice, and By ear they choose the passage to learn.
+* **Practice that reacts:** *Steps* cuts a piece into stretches of a few bars — never through a slur or a held note — and loops each until you play it cleanly, then moves on (and, if you set it so, starts the step again at the first mistake). After a piece, the results offer the bars where the mistakes were thickest, on a loop. And with the *tempo ramp* on, a passage you have slowed down climbs back: a loop played cleanly comes round a little faster, as far as where the tempo was; played roughly, a little slower. Details: [docs/practice.md](docs/practice.md).
+* **Fair timing on any setup:** every setup takes a moment between a sound and your key for it — wireless speakers and headphones the most. ⚙ → *Timing* measures it by playing along to a few clicks, and takes it off before your timing is judged.
 * **Your kit's pad map (Drums):** each note a drum controller sends is assigned to a kit voice. The map starts as General MIDI and you can teach it any module's notes by hitting the pads.
 * **Count-in:** play starts with a bar counted in, in large numbers over the score — "4, 3, 2, Start" in 4/4, "2, Start" in 2/4 — clicked on each beat; the score's own rest is the "1", so the music comes in on time. Any key on your instrument starts it too, while the song waits at its start.
-* **Results:** at the end of a piece, how it went — precision, accuracy, hits, wrong and missed notes, the longest combo, your timing — your progress against earlier sessions of the piece, where the mistakes were across the whole piece, and the visual metronome's wave for the whole piece with every key you played on it. Then ↺ Replay or Play next — or, after Practice, Rhythm: the same piece again, timed.
-* **Settings (⚙):** what is set once, remembered on the device — the sound, the tempo, the count-in, starting mid-song from the instrument, whether dragging the score pauses the music or it plays on from where you let go, and the visual metronome.
+* **Results:** at the end of a piece, how it went — precision, accuracy, hits, wrong and missed notes, the longest combo, your timing and how many hits were perfect, how many notes you held for their length, and, where the score has dynamics, how many of its changes you followed — your progress against earlier sessions of the piece, where the mistakes were across the whole piece, the visual metronome's wave for the whole piece with every key you played on it, coloured by how close it was, and under it how hard each key was struck against what the score asks. Then loop the bars you missed, ↺ Replay or Play next — or, after Practice, Rhythm: the same piece again, timed.
+* **Settings (⚙):** what is set once, remembered on the device — the sound, the tempo, the count-in, starting mid-song from the instrument, whether dragging the score pauses the music or it plays on from where you let go, the visual metronome, your setup's delay, and each instrument's own: the piano's keyboard range, the octave a saxophone controller sends.
+* **Picks up where you left off:** the keyboard's range is asked once; the mode, the hands and the piece last played on each instrument are remembered, and the song picker offers that piece again.
 * **Visual metronome:** a small arrow on the cursor dips on every beat and rises between, tracing the wave of the tempo back over the clef and key signature; every key you press leaves a dot on it — in a trough when it is on the beat, on the slope when it is early or late. Piano, saxophone and drums; it can be switched off in the ⚙ settings.
 
   ![The visual metronome: the wave over the clef, a dot for each key pressed](docs/screenshots/visual-metronome.png)
 * **On a phone:** held sideways, the piano, drums and saxophone show the score or the instrument across the screen, a toggle away from each other, with the song and the play controls under a top and a bottom notch. Tablets and desktops keep their layout.
-* **Bring Your Own Scores:** load a single MEI file, or **import a ZIP of MEI scores** as a permanent on-device collection (stored in the browser's OPFS, offline-capable, delete anytime). Scores need no special preparation — the one-beat count-in measure (`n="0"`) is injected automatically at load time if missing, and repeats (repeat bar lines, first and second endings) and jumps (D.C. and D.S., al Fine or al Coda) are written out as the score loads, so it reads straight through.
+* **Bring Your Own Scores:** open a single score, or **import a ZIP of scores** as a permanent on-device collection (stored in the browser's OPFS, offline-capable, delete anytime). MEI as it is; on the piano and the saxophone, **MusicXML** too (`.musicxml`, `.xml`, compressed `.mxl`), converted as it comes in so that what is kept is the MEI — the piano part of a score of several parts for the piano, the saxophone part, as written, for the saxophone. Scores need no special preparation — the one-beat count-in measure (`n="0"`) is injected automatically at load time if missing, and repeats (repeat bar lines, first and second endings) and jumps (D.C. and D.S., al Fine or al Coda) are written out as the score loads, so it reads straight through.
 
 ![Song picker with ZIP import](docs/screenshots/song-selector.png)
 * **Scale Generator (Piano):** technique exercises in all 24 keys engraved on demand — scales, intervals, triads, arpeggios and cadences with conservatory fingering — plus key-aware graying of the virtual keyboard.
@@ -240,7 +246,7 @@ The application is built on a web stack trying to be optimized for low-latency a
 * **Instrument-appropriate sound:** the piano sampler for piano and theory, a reed synth for saxo, and a synthesized twelve-voice kit for drums — the drums app downloads nothing and works offline.
 * **The score's own tempo:** a piece that states its tempo — `@midi.bpm`, the MIDI `@midi.mspb`, a metronome mark, or "♩ = 132" in the text — opens at it, follows its tempo changes as it plays, and keeps every section in proportion when you slow it down.
 * **Precision Tempo Control:** A high-resolution transport system for granular practice, from slow-motion technical drills to full-speed performance.
-* **Session Stats:** Per-song accuracy, combos, and history persisted locally.
+* **Session Stats:** Per-song accuracy, combos, and history persisted locally — and **Export / Import** in the statistics panel takes your progress (statistics, the games' bests, the theory course) to another device as a file or as text; importing adds to what is there and loses nothing.
 
 ---
 
@@ -313,7 +319,10 @@ npm run build:jazz-scores        # the Weimar Jazz Database's solos (jazztube/wj
 npm run build:jazz-licks         # the Jazzomat's 653 patterns with their usual rhythm and chords, from jazztube/wjazzd.db → public/jazz/jazzomat-licks.json (needs uv)
 npm run build:jazz-lick-scores   # the 50 most common licks as saxophone and piano scores (public/*/jazz_licks/), manifests updated
 npm run build:groove             # the Groove MIDI Dataset (groove/, MIDI only) → public/groove/: its MIDI files and an index with each take's bars and swing
+npm run build:curriculum         # the piano curriculum, extras/curriculum.json: every library piece measured and put on its level (run after adding piano scores)
 node scripts/build-keysig-assets.mjs  # re-engrave the circle-of-fifths key-signature assets (src/assets/keySignatures.ts)
+npm run lint                     # eslint
+npm run check                    # every check below, one after the other — what CI runs before a deploy or a release (npm run check -- judge tempo: only those)
 npm run check:jazz               # validate the saxo jazz generator (range, engraving vs MIDI, bebop downbeats)
 npm run check:licks              # validate the jazz licks: every lick, every key, intervals, range, rhythm and chords read back through Verovio
 npm run check:drums              # validate the drums pattern generator (hit counts, Euclidean references, engraving)
@@ -330,6 +339,13 @@ npm run check:metronome          # validate the visual metronome's beat (every m
 npm run check:ties               # validate ties: struck once and held, however they are written, across bar lines and repeats, and drawn on the page
 npm run check:accompaniment      # validate lining a recording up with a score (offset, tempo, peaks, storage rules)
 npm run check:games              # validate the rhythm games (lessons, song levels, judging, the Slingshot's course, the choir, canons, grooves, calibration)
+npm run check:judge              # validate Rhythm mode's judge (the window at every tempo, chords, extra and late keys, missed notes, jumps, loops, real scores)
+npm run check:engine             # validate the device's delay, the dynamics a score engraves and whether playing followed them, staccato and slurs in the timemap
+npm run check:progress           # validate progress export and import (nothing read is trusted, merging loses nothing, the file's versions)
+npm run check:import             # validate bringing scores in: MusicXML and .mxl converted to MEI, one part kept, a transposing part read as written, ZIPs
+npm run check:steps              # validate cutting a piece into steps (never through a slur or a held note), the bars to go back to, the tempo ramp
+npm run check:curriculum         # validate the piano curriculum: every library piece placed by its measures, everything proposed is in the app, sources for the rest
+npm run check:scroll             # validate where the page stands under the cursor: by the bar lines, or by the notes (the ⚙ setting)
 ```
 
 ### Local Network Access

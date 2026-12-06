@@ -58,9 +58,12 @@ Installed from the browser (*Add to Home screen*), the app stays in landscape.
    before any app may make sound).
 2. **Piano only: calibrate your keys** — press the lowest and the highest key
    of your keyboard once. The virtual keyboard then only draws keys you
-   actually have.
+   actually have. It is asked once and remembered on the device;
+   **Recalibrate** in the [settings](#settings) asks again.
 3. **Pick a piece** — collections on the left, pieces on the right. The
-   badge on a piece shows your best precision so far.
+   badge on a piece shows your best precision so far. Next time, **▶ Continue**
+   at the top offers the piece you played last, and the instrument opens in
+   the mode — and, on the piano, with the hands — you left it in.
 4. **Play.** The score scrolls under a fixed cursor; the virtual instrument
    at the bottom (or the fingering chart, for saxo) glows the notes to play.
 
@@ -68,7 +71,7 @@ Installed from the browser (*Add to Home screen*), the app stays in landscape.
 
 | Mode | What happens |
 |---|---|
-| **Rhythm** | Playback runs in time. Each note has a hit window; late, missed or wrong notes count against your precision. |
+| **Rhythm** | Playback runs in time. A key counts when it is struck within 170 ms of its note, early or late, whatever the tempo. Every note of a chord has to be played for the chord to count; a key struck a second time for the same note is one too many. Late, missed or wrong notes count against your precision. |
 | **Practice** | Playback pauses at every note (or chord) and waits until you press exactly the right keys, then moves on. Wrong presses are counted but never block you. |
 
 Pressing **play** counts you in first: a bar, in large numbers over the
@@ -103,7 +106,29 @@ and does.
   notes stop being expected.
 - **Stats** — precision, combos and history are kept per piece and per mode,
   on the device. The 📊 button in the header opens the history. The desktop
-  app and your browser keep separate histories, since each stores its own.
+  app and your browser keep separate histories, since each stores its own —
+  **Export / Import** there takes your progress from one to the other
+  ([below](#moving-your-progress)).
+
+## Practice that reacts
+
+- **▤ Steps** (piano and saxophone) cuts the piece into steps of a few bars —
+  never through a slur or a held note, so no phrase is broken. The first one
+  loops; play it cleanly — every note, no wrong key — and the music stops, the
+  next step is put in its place and counted in. After the last, the whole
+  piece. **◀ ▶** move by hand, **✕** goes back to the whole piece. With
+  *Start a step again at a mistake* on in the [settings](#settings), a wrong
+  key or a missed note takes the step straight back to its first bar, counted
+  in again, instead of letting it play on to its end.
+- **↗ Tempo ramp**, while something loops in Rhythm: slow a passage down to
+  learn it, and playing it well brings it back. A time through played cleanly
+  and the tempo goes up 5, as far as the fastest the piece has been set to —
+  the tempo it opened at, unless you have set a faster one; a rough time
+  through — mistakes worth more than a quarter of its notes — and it comes
+  down 5. A drum pattern loops by itself, so the ramp is there as soon as one
+  is open.
+- **⟲ Loop bars…** in the [results](#at-the-end-of-a-piece) puts the bars
+  where your mistakes were thickest on a loop.
 
 ## At the end of a piece
 
@@ -113,23 +138,35 @@ When a piece plays to its end, its results open:
   notes to play; a chord is one), *accuracy* (as the header shows it while you
   play), hits, wrong notes, missed notes, your longest combo, how early or late
   your keys were on average, and how long you played. Hover over one for what
-  it counts.
+  it counts. In Rhythm, three more that are shown without changing the score:
+  **Perfect**, the share of your hits within 50 ms of their notes; **Held**
+  (piano and saxophone), the share of notes you held for their length — notes
+  written staccato left out; and **Dynamics**, where the score has markings,
+  how many of its changes of level your playing followed.
 - **Progress** — this session's precision against your earlier sessions of the
   same piece and mode, with the change since last time, or a new best.
 - **Mistakes** — the whole piece as a strip, each bar marked, with a red line
   for each wrong note and an orange one for each note missed.
 - **Timing** (Rhythm) — the visual metronome's wave for the whole piece, down
   on every beat and up between, with a dot for every key you played: white
-  where it played a note, red where it played nothing, an orange ring where a
-  note went unplayed. A dot in a trough is on the beat; on the slope before it,
-  early; after it, late. Scroll it, or click the strip above to go to a part.
+  where it was perfect, yellow where good, amber where only just in time, red
+  where it played nothing, an orange ring where a note went unplayed. A dot in
+  a trough is on the beat; on the slope before it, early; after it, late.
+  Scroll it, or click the strip above to go to a part.
+- **Dynamics** (Rhythm) — under the wave, on the same bars: how hard each key
+  was struck, higher for louder, with a line through them that rises through
+  a crescendo and falls through a diminuendo. Where the score has dynamics,
+  what it asks is drawn behind as a dashed line — flat from marking to
+  marking, sloping under a hairpin. Compare the shape, not the height: every
+  keyboard is loud in its own way.
+- **⟲ Loop bars…** goes back to where the mistakes were thickest, on a loop.
 - **↺ Replay** plays the piece again, count-in and all; **Play next** opens the
   next piece of the collection and starts it once it has loaded. After a
   Practice session, **Rhythm** switches to Rhythm and plays the piece again,
   timed.
 
-A drum pattern loops on, so it has no end to show; *By ear* keeps its own
-results.
+A drum pattern loops on, so it has no end to show — each time round is kept as
+a session of its own; *By ear* keeps its own results.
 
 ## Settings
 
@@ -143,7 +180,47 @@ rather than play with. Each setting is remembered on the device.
 | **Count in before play** *(on)* | A bar counted in before the music. | Play starts at once. |
 | **Start mid-song from the instrument** *(off)* | A song paused part-way through starts again from any key, pad or note. | Only a song waiting at its start does. |
 | **Pause while scrolling** *(on)* | Dragging the score or the minimap stops the music. | The music stops only while you drag, and plays on from where you let go. |
+| **Start a step again at a mistake** *(off; piano and saxophone)* | Learning in Steps, a wrong key or a missed note takes the step back to its first bar, counted in again. | The step plays on to its end and comes round. |
 | **Visual metronome** *(on)* | The arrow on the cursor and its wave. | Hidden. |
+
+Four more are not switches:
+
+- **Cursor follows** — what the page is placed by as it moves under the
+  cursor: **bar lines** (as it comes) or **notes**. Either way the page
+  crosses each bar at one speed. By the bar lines a bar starts at its line, so
+  on its first beat the cursor is still just short of the note, and catches up
+  through the bar. By the notes a bar starts halfway to its first note, which
+  keeps the cursor nearer the notes — within about half a note's width where
+  the notes of a bar are evenly spaced. Where a bar mixes long and short
+  notes, as drum patterns and jazz licks do, it helps less, and in some
+  pieces not at all.
+- **Timing** — your setup's delay. Every setup takes a moment between a sound
+  and your key for it: the speakers' or headphones' own delay — a wireless
+  one's can be a fifth of a second — and the instrument's. **Measure** plays
+  eight clicks; play a key on each, and that moment is taken off before your
+  timing is judged. Measure again when you change how you listen. The
+  [games](../games/) share it.
+- **Keyboard** (piano) — the range you calibrated, with **Recalibrate**.
+- **Controller plays** (saxophone) — which octave your controller sends for a
+  note on the staff: **8vb** (a TravelSax, the default), **as written**, or
+  **8va**.
+
+## Moving your progress
+
+Everything you do stays on the device, so a new device starts from nothing.
+**Export / Import** in the 📊 statistics panel carries it over: your
+statistics and sessions, the games' best results and the theory course's
+progress, as one file.
+
+- **Export** — *Save as a file*, *Share the file…* on a phone, or *Copy as
+  text* to paste into a note or a message to yourself.
+- **Import** — choose the file or paste the text. What it holds is shown
+  first; **Add to this device** adds it to what is there. Every session of
+  either device is kept, and nothing on this one is lost. Importing the same
+  file again changes nothing.
+
+Settings stay where they are: a keyboard's range, a pad map and a measured
+delay belong to the device they were made on.
 
 ## Hearing the score
 
