@@ -48,6 +48,35 @@ privacy policy `https://ms.vibetuned.com/privacy/` (`site/src/content/docs/priva
 notes*), 500 characters per language, between language tags, pasted as is. **App Store** —
 *What's New in This Version*, on the version's page in App Store Connect, 4,000 characters.
 
+### 1.2.0
+
+Google Play:
+
+```
+<en-US>
+Rhythm mode now judges your timing: a key counts within 170 ms of its note, a chord needs all its notes, and the results show how close each hit was. Scores will be lower than before. Practice can teach a piece in steps, loop the bars you missed and follow your tempo. New scores: Schumann's Album for the Young for piano, and Concone's 50 lessons for alto saxophone and for piano. The app opens MusicXML, moves your progress to another device, and two theory courses have a video for every topic.
+</en-US>
+```
+
+App Store:
+
+> - Rhythm mode now judges your timing: a key counts when it is struck within 170 ms of its note,
+>   early or late, at any tempo. A chord needs all its notes, and a key struck twice for one note
+>   is one too many. Scores will be lower than before; the bests already stored were set under
+>   the old rules.
+> - The results show how close each hit was, how many notes you held for their length, whether
+>   you followed the score's dynamics and, on the saxophone, your breath through the piece.
+> - Practice reacts to how you play: learn a piece in steps of a few bars, loop the bars where
+>   the mistakes were, and let the tempo follow you.
+> - New in the library: Schumann's Album for the Young for piano, and Concone's 50 lessons, each
+>   as an alto saxophone part and as a piano part.
+> - The saxophone shows almost twice as much music ahead of the cursor: the clef strip is
+>   narrower and the notation is drawn smaller (⚙ → Notation size puts it back).
+> - Open MusicXML scores on the piano and the saxophone, and take your progress to another
+>   device as a file.
+> - Two theory courses have a short video for every topic.
+> - The app picks up where you left off: the mode, the hands and the piece last played.
+
 ### 1.1.1
 
 Google Play:

@@ -4,8 +4,14 @@ description: The bundled collections, offline caching, opening your own MEI and 
 ---
 
 Every instrument ships with bundled collections (Czerny, Beyer, Hanon,
-machine drum patterns, public-domain melodies…), and you can bring your own
-scores in three ways — from a single file to a whole library.
+Schumann's *Album for the Young*, Concone's fifty lessons, machine drum
+patterns, public-domain melodies…), and you can bring your own scores in
+three ways — from a single file to a whole library.
+
+Concone's lessons are in both libraries: the singer's line as an alto
+saxophone part, and the accompaniment as a piano piece. The two have the same
+bars, so a recording of one can be given to the other as its
+[accompaniment](/instruments/saxo/#accompaniment).
 
 ## The song picker
 

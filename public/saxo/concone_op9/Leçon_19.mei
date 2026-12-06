@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://music-encoding.org/schema/dev/mei-all.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<?xml-model href="https://music-encoding.org/schema/dev/mei-all.rng" type="application/xml" schematypens="http://purl.oclc.org/dsdl/schematron"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="6.0-dev">
+   <meiHead>
+      <fileDesc>
+         <titleStmt>
+            <title>Leçon 19</title>
+         </titleStmt>
+         <pubStmt />
+      </fileDesc>
+      <revisionDesc>
+         <change isodate="2026-12-06T20:04:34">
+            <changeDesc>
+               <p>Transposed up 9 semitones by Verovio.</p>
+            </changeDesc>
+         </change>
+      </revisionDesc>
+   </meiHead>
+   <music>
+      <body>
+         <mdiv xml:id="f1j729v5">
+            <score xml:id="g1s98esl">
+               <scoreDef xml:id="bt-1mf7bswc" midi.bpm="108" keysig="2f" meter.count="9" meter.unit="8">
+                  <staffGrp xml:id="bt-14vquphn">
+                     <staffDef xml:id="bt-codkjb1c" n="1" lines="5" clef.shape="G" clef.line="2" />
+                  </staffGrp>
+               </scoreDef>
+               <section xml:id="v1i88qjw">
+                  <measure xml:id="bt-2b8obag9" n="1">
+                     <staff xml:id="bt-h14iznxa" n="1">
+                        <layer xml:id="bt-reynndyp" n="1">
+                           <note xml:id="bt-vi24ib41" dots="1" dur="4" oct="4" pname="b" accid.ges="f" />
+                           <beam xml:id="bt-v9ph8hqg">
+                              <note xml:id="bt-qlpoihfd" dur="8" oct="4" pname="b" accid.ges="f" />
+                              <note xml:id="bt-8j3zdxl0" dur="8" oct="5" pname="d">
+                                 <accid xml:id="bk1cpve" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-tv8w8kx9" dur="8" oct="5" pname="f" accid.ges="n" />
+                           </beam>
+                           <note xml:id="bt-kdx2mrkt" dur="4" oct="5" pname="b" accid.ges="f" />
+                           <note xml:id="bt-2j06o965" dur="8" oct="5" pname="b" accid.ges="f" />
+                        </layer>
+                     </staff>
+                     <tempo xml:id="bt-s4hsku2d" place="above" staff="1" startid="#bt-vi24ib41">Andante.</tempo>
+                     <hairpin xml:id="bt-ac8x901y" staff="1" startid="#bt-vi24ib41" endid="#bt-2j06o965" form="cres" />
+                     <tie xml:id="u9arkbn" startid="#bt-vi24ib41" endid="#bt-qlpoihfd" />
+                  </measure>
+                  <measure xml:id="bt-mgjv6l7h" n="2">
+                     <staff xml:id="bt-af5leo7s" n="1">
+                        <layer xml:id="bt-nots5vua" n="1">
+                           <beam xml:id="bt-5yaebj87">
+                              <note xml:id="bt-burq1dj4" dur="8" oct="5" pname="b" accid.ges="f" />
+                              <note xml:id="bt-8tcejrtt" dur="8" oct="5" pname="a">
+                                 <accid xml:id="c1cffrlc" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-pt35l8o5" dur="8" oct="6" pname="c" accid.ges="n" />
+                           </beam>
+                           <note xml:id="bt-i1rlfjon" dots="1" dur="4" oct="5" pname="f" accid.ges="n" />
+                           <note xml:id="bt-nnddxh6l" dur="8" oct="5" pname="f" accid.ges="n" />
+                           <rest xml:id="bt-cpusqfc6" dur="8" />
+                           <rest xml:id="bt-xt0xyn4b" dur="8" />
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-3f53tn5q" staff="1" startid="#bt-burq1dj4" endid="#bt-nnddxh6l" form="dim" />
+                     <tie xml:id="v1aburk8" startid="#bt-i1rlfjon" endid="#bt-nnddxh6l" />
+                  </measure>
+                  <measure xml:id="bt-x896wd9d" n="3">
+                     <staff xml:id="bt-xz66rhet" n="1">
+                        <layer xml:id="bt-dcxziwx8" n="1">
+                           <note xml:id="bt-8vv2fi9p" dots="1" dur="4" oct="6" pname="c" accid.ges="n" />
+                           <beam xml:id="bt-5gbdgqxc">
+                              <note xml:id="bt-phx7j6dg" dur="8" oct="6" pname="c" accid.ges="n" />
+                              <note xml:id="bt-0i44vfzx" dur="8" oct="5" pname="b" accid.ges="f" />
+                              <note xml:id="bt-l8vgb7zw" dur="8" oct="5" pname="a">
+                                 <accid xml:id="dl7g9yc" accid.ges="n" />
+                              </note>
+                           </beam>
+                           <beam xml:id="bt-t199oxdg">
+                              <note xml:id="bt-25hmsxhv" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-izucsie9" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-p3hz6rib" dur="8" oct="5" pname="e" accid.ges="f" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-iqdmntod" staff="1" startid="#bt-8vv2fi9p" endid="#bt-p3hz6rib" form="dim" />
+                     <tie xml:id="wclnqer" startid="#bt-8vv2fi9p" endid="#bt-phx7j6dg" />
+                  </measure>
+                  <measure xml:id="bt-vkhqb68y" n="4">
+                     <staff xml:id="bt-pvdmr84n" n="1">
+                        <layer xml:id="bt-we46uome" n="1">
+                           <beam xml:id="bt-54k4kpl9">
+                              <note xml:id="bt-rs8syx5k" dur="8" oct="5" pname="e" accid.ges="f" />
+                              <note xml:id="bt-p2gx30k2" dur="8" oct="5" pname="d">
+                                 <accid xml:id="evzrx6r" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-7w9go1wd" dur="8" oct="5" pname="f" accid.ges="n" />
+                           </beam>
+                           <note xml:id="bt-fihl4elv" dots="1" dur="4" oct="4" pname="b" accid.ges="f" />
+                           <note xml:id="bt-ed04h7d0" dur="8" oct="4" pname="b" accid.ges="f" />
+                           <rest xml:id="bt-5wf1ccic" dur="8" />
+                           <rest xml:id="bt-0ulpwbv7" dur="8" />
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-t3o6cdjj" staff="1" startid="#bt-rs8syx5k" endid="#bt-ed04h7d0" form="dim" />
+                     <tie xml:id="x66gvmb" startid="#bt-fihl4elv" endid="#bt-ed04h7d0" />
+                  </measure>
+                  <measure xml:id="bt-5em6vy83" n="5">
+                     <staff xml:id="bt-q19j3bkv" n="1">
+                        <layer xml:id="bt-hmdfhogx" n="1">
+                           <note xml:id="bt-b4ztoa1y" dots="1" dur="4" oct="5" pname="d">
+                              <accid xml:id="f15wnbx5" accid.ges="n" />
+                           </note>
+                           <beam xml:id="bt-tz7vfob5">
+                              <note xml:id="bt-7lcldo5g" dur="8" oct="5" pname="d">
+                                 <accid xml:id="gza2gk4" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-rmsr43bb" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-uamnv4a5" dur="8" oct="5" pname="a">
+                                 <accid xml:id="h12lfcvq" accid.ges="n" />
+                              </note>
+                           </beam>
+                           <beam xml:id="bt-51lizrwt">
+                              <note xml:id="bt-scoj30qc" dur="8" oct="5" pname="b" accid.ges="f" />
+                              <note xml:id="bt-061ty4td" dur="8" oct="5" pname="a">
+                                 <accid xml:id="iu7in98" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-6ddn3bc8" dur="8" oct="5" pname="g" accid.ges="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-gebh0zq7" staff="1" startid="#bt-b4ztoa1y" endid="#bt-uamnv4a5" form="cres" />
+                     <hairpin xml:id="bt-w1eu5cre" staff="1" startid="#bt-scoj30qc" endid="#bt-dwi1a4t6" form="dim" />
+                     <tie xml:id="yualn33" startid="#bt-b4ztoa1y" endid="#bt-7lcldo5g" />
+                  </measure>
+                  <measure xml:id="bt-37giji97" n="6">
+                     <staff xml:id="bt-se149bsc" n="1">
+                        <layer xml:id="bt-5atutyye" n="1">
+                           <beam xml:id="bt-185trtaw">
+                              <note xml:id="bt-1rexs6ed" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-muc28vku" dur="8" oct="5" pname="e" accid="n" />
+                              <note xml:id="bt-96claojf" dur="8" oct="5" pname="g" accid.ges="n" />
+                           </beam>
+                           <note xml:id="bt-bscs3piy" dots="1" dur="4" oct="5" pname="c" accid.ges="n" />
+                           <note xml:id="bt-dwi1a4t6" dur="8" oct="5" pname="c" accid.ges="n" />
+                           <rest xml:id="bt-wp7o5why" dur="8" />
+                           <rest xml:id="bt-jn411xfg" dur="8" />
+                        </layer>
+                     </staff>
+                     <tie xml:id="z36b5sw" startid="#bt-bscs3piy" endid="#bt-dwi1a4t6" />
+                  </measure>
+                  <measure xml:id="bt-uboxf70z" n="7">
+                     <staff xml:id="bt-hooadxr5" n="1">
+                        <layer xml:id="bt-frodpx86" n="1">
+                           <note xml:id="bt-pguxuv9q" dots="1" dur="2" oct="5" pname="c" accid.ges="n" />
+                           <beam xml:id="bt-9sg0ouew">
+                              <note xml:id="bt-3tm6rwge" dur="8" oct="5" pname="c" accid.ges="n" />
+                              <note xml:id="bt-1xj5zkic" dur="8" oct="5" pname="d">
+                                 <accid xml:id="jbsumva" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-3br2z2sc" dur="8" oct="5" pname="e" accid="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-ce60yauv" staff="1" startid="#bt-pguxuv9q" endid="#bt-3br2z2sc" form="cres" />
+                     <tie xml:id="a1tb1kv4" startid="#bt-pguxuv9q" endid="#bt-3tm6rwge" />
+                  </measure>
+                  <measure xml:id="bt-wha8y27q" n="8">
+                     <staff xml:id="bt-5d5b04ps" n="1">
+                        <layer xml:id="bt-lowuyka3" n="1">
+                           <note xml:id="bt-6jp9plcj" dots="1" dur="2" oct="5" pname="f" accid.ges="n" />
+                           <rest xml:id="bt-4sw2c3h0" dur="4" />
+                           <rest xml:id="bt-fk8ku420" dur="8" />
+                        </layer>
+                     </staff>
+                  </measure>
+                  <measure xml:id="bt-wvh74rm4" n="9">
+                     <staff xml:id="bt-u9dijxbm" n="1">
+                        <layer xml:id="bt-5n2fdl0v" n="1">
+                           <note xml:id="bt-mcpm3dht" dots="1" dur="4" oct="5" pname="f" accid.ges="n" />
+                           <beam xml:id="bt-fizcdxfa">
+                              <note xml:id="bt-was5xj2k" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-w8ruy6bd" dur="8" oct="5" pname="e" accid="n" />
+                              <note xml:id="bt-pv62oi8s" dur="8" oct="5" pname="f" accid.ges="n" />
+                           </beam>
+                           <beam xml:id="bt-gg4yiwlb">
+                              <note xml:id="bt-7y3fg9nf" dur="8" oct="5" pname="a">
+                                 <accid xml:id="k114hun1" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-zoyh5yqu" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-i0ryo2km" dur="8" oct="5" pname="f" accid.ges="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <tie xml:id="btu3eus" startid="#bt-mcpm3dht" endid="#bt-was5xj2k" />
+                  </measure>
+                  <measure xml:id="bt-ify5poc7" n="10">
+                     <staff xml:id="bt-1zt3wn6q" n="1">
+                        <layer xml:id="bt-n95fnkyb" n="1">
+                           <note xml:id="bt-g2bv00xf" dur="4" oct="5" pname="f" accid.ges="n" />
+                           <note xml:id="bt-wgs5gvw1" dur="8" oct="5" pname="b" accid.ges="f" />
+                           <note xml:id="bt-yx89klef" dots="1" dur="4" oct="5" pname="f" accid.ges="n" />
+                           <note xml:id="bt-soe843ef" dur="8" oct="5" pname="f" accid.ges="n" />
+                           <rest xml:id="bt-8adrqtyq" dur="8" />
+                           <rest xml:id="bt-wygqew5q" dur="8" />
+                        </layer>
+                     </staff>
+                     <slur xml:id="bt-m5yqqn78" staff="1" startid="#bt-g2bv00xf" endid="#bt-soe843ef" />
+                     <tie xml:id="c161elx9" startid="#bt-yx89klef" endid="#bt-soe843ef" />
+                  </measure>
+                  <measure xml:id="bt-6ujiycg5" n="11">
+                     <staff xml:id="bt-l4i7h8wc" n="1">
+                        <layer xml:id="bt-pirk0rs0" n="1">
+                           <note xml:id="bt-e1kakd91" dots="1" dur="4" oct="5" pname="f" accid.ges="n" />
+                           <beam xml:id="bt-6ydvb7th">
+                              <note xml:id="bt-yvmz67ry" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-rr6ea3j3" dur="8" oct="6" pname="c" accid.ges="n" />
+                              <note xml:id="bt-1awkubgt" dur="8" oct="5" pname="a">
+                                 <accid xml:id="ljg4c68" accid.ges="n" />
+                              </note>
+                           </beam>
+                           <beam xml:id="bt-i0xr82s8">
+                              <note xml:id="bt-kyl3stwk" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-zsnadjuj" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-owbujp20" dur="8" oct="5" pname="e" accid.ges="f" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <tie xml:id="dk27kwv" startid="#bt-e1kakd91" endid="#bt-yvmz67ry" />
+                  </measure>
+                  <measure xml:id="bt-e983awup" n="12">
+                     <staff xml:id="bt-q2yt8ilg" n="1">
+                        <layer xml:id="bt-0xhbpunk" n="1">
+                           <note xml:id="bt-ceymicc0" dur="4" oct="5" pname="d">
+                              <accid xml:id="m14t2utm" accid.ges="n" />
+                           </note>
+                           <note xml:id="bt-g11ic5q2" dur="8" oct="5" pname="a">
+                              <accid xml:id="n1ibne1s" accid.ges="n" />
+                           </note>
+                           <note xml:id="bt-55cgl8qs" dots="1" dur="4" oct="5" pname="d">
+                              <accid xml:id="o1vf5gss" accid.ges="n" />
+                           </note>
+                           <note xml:id="bt-a3g3nw48" dur="8" oct="5" pname="d">
+                              <accid xml:id="p1837sjq" accid.ges="n" />
+                           </note>
+                           <rest xml:id="bt-lo46eesg" dur="8" />
+                           <rest xml:id="bt-gn52uorb" dur="8" />
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-2mgr5cu9" staff="1" startid="#bt-ceymicc0" endid="#bt-g11ic5q2" form="dim" />
+                     <slur xml:id="bt-tp1phxa6" staff="1" startid="#bt-ceymicc0" endid="#bt-a3g3nw48" />
+                     <tie xml:id="evj1n8x" startid="#bt-55cgl8qs" endid="#bt-a3g3nw48" />
+                  </measure>
+                  <measure xml:id="bt-pz9n8oyx" n="13">
+                     <staff xml:id="bt-l8jl76c1" n="1">
+                        <layer xml:id="bt-aynt5fcx" n="1">
+                           <note xml:id="bt-bkm8r1j1" dots="1" dur="4" oct="5" pname="d">
+                              <accid xml:id="q1l4pfip" accid.ges="n" />
+                           </note>
+                           <beam xml:id="bt-646od4o6">
+                              <note xml:id="bt-0xephqa5" dur="8" oct="5" pname="d">
+                                 <accid xml:id="rhtg7oo" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-lfehxvin" dur="8" oct="5" pname="e" accid="n" />
+                              <note xml:id="bt-1yzqt3dt" dur="8" oct="5" pname="f" accid="s" />
+                           </beam>
+                           <beam xml:id="bt-gsle7wsy">
+                              <note xml:id="bt-24l92b3t" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-dws50kn6" dur="8" oct="5" pname="f">
+                                 <accid xml:id="sgb1kul" accid.ges="s" />
+                              </note>
+                              <note xml:id="bt-8a30meh1" dur="8" oct="5" pname="g" accid.ges="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-ptgijgyq" staff="1" startid="#bt-bkm8r1j1" endid="#bt-8a30meh1" form="cres" />
+                     <tie xml:id="fzndmir" startid="#bt-bkm8r1j1" endid="#bt-0xephqa5" />
+                  </measure>
+                  <measure xml:id="bt-ch0z7zj3" n="14">
+                     <staff xml:id="bt-eipt0swa" n="1">
+                        <layer xml:id="bt-erc1h1e4" n="1">
+                           <note xml:id="bt-1jpzs52c" dur="4" oct="5" pname="g" accid.ges="n" />
+                           <beam xml:id="bt-1k1oyym5">
+                              <note xml:id="bt-16p4ymzj" dur="16" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-yx6kplsb" dur="16" oct="5" pname="a">
+                                 <accid xml:id="t1abspv" accid.ges="n" />
+                              </note>
+                           </beam>
+                           <note xml:id="bt-vtphu17f" dots="1" dur="4" oct="5" pname="b" accid.ges="f" />
+                           <note xml:id="bt-3tirqzy4" dur="8" oct="5" pname="b" accid.ges="f" />
+                           <rest xml:id="bt-avu11tkc" dur="8" />
+                           <rest xml:id="bt-n3u5mqr4" dur="8" />
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-1sle3o2o" staff="1" startid="#bt-1jpzs52c" endid="#bt-3tirqzy4" form="dim" />
+                     <tie xml:id="g6nrrxy" startid="#bt-1jpzs52c" endid="#bt-16p4ymzj" />
+                     <tie xml:id="hew6h6v" startid="#bt-vtphu17f" endid="#bt-3tirqzy4" />
+                  </measure>
+                  <measure xml:id="bt-ahrhm858" n="15">
+                     <staff xml:id="bt-spl80y58" n="1">
+                        <layer xml:id="bt-zdv9euhf" n="1">
+                           <note xml:id="bt-i1swht0g" dots="1" dur="2" oct="5" pname="f" accid="n" />
+                           <beam xml:id="bt-225yy8mm">
+                              <note xml:id="bt-xf2c2e0b" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-dy7neyrk" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-8u67hia9" dur="8" oct="5" pname="a">
+                                 <accid xml:id="ui17x0h" accid.ges="n" />
+                              </note>
+                           </beam>
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-3rpm2bbx" staff="1" startid="#bt-i1swht0g" endid="#bt-8u67hia9" form="cres" />
+                     <tie xml:id="i1iv7cz2" startid="#bt-i1swht0g" endid="#bt-xf2c2e0b" />
+                  </measure>
+                  <measure xml:id="bt-t64km20y" n="16">
+                     <staff xml:id="bt-dj8ivj2b" n="1">
+                        <layer xml:id="bt-ecqoy70k" n="1">
+                           <note xml:id="bt-z60v5omr" dur="4" oct="5" pname="b" accid.ges="f" />
+                           <rest xml:id="bt-j3svmolh" dur="8" />
+                           <rest xml:id="bt-jbzctm3r" dur="4" />
+                           <rest xml:id="bt-8w3vpqds" dur="8" />
+                           <note xml:id="bt-19apr21a" dur="4" oct="6" pname="d">
+                              <accid xml:id="v37u5h6" accid.ges="n" />
+                           </note>
+                           <beam xml:id="bt-tcz6dtr0">
+                              <note xml:id="bt-at3reyyn" dur="16" oct="6" pname="d">
+                                 <accid xml:id="w1pm8kjf" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-tdemlvoc" dur="16" oct="6" pname="c" accid.ges="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <tie xml:id="ji1py4e" startid="#bt-19apr21a" endid="#bt-at3reyyn" />
+                  </measure>
+                  <measure xml:id="bt-cf0pj1ug" n="17">
+                     <staff xml:id="bt-rajt6m55" n="1">
+                        <layer xml:id="bt-e79rrydt" n="1">
+                           <note xml:id="bt-j1wau6t9" dots="1" dur="4" oct="6" pname="c" accid.ges="n" />
+                           <note xml:id="bt-typr1rqn" dur="8" oct="5" pname="b" accid.ges="f" />
+                           <rest xml:id="bt-kdkhqo6p" dur="8" />
+                           <rest xml:id="bt-htq0vyr7" dur="8" />
+                           <note xml:id="bt-i8gnukuw" dur="4" oct="5" pname="b" accid.ges="f" />
+                           <beam xml:id="bt-7ff2v962">
+                              <note xml:id="bt-yzqka1hb" dur="16" oct="5" pname="b" accid.ges="f" />
+                              <note xml:id="bt-1bgjvqdt" dur="16" oct="5" pname="a" accid="f" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <slur xml:id="bt-3xoocf4h" staff="1" startid="#bt-j1wau6t9" endid="#bt-typr1rqn" />
+                     <hairpin xml:id="bt-vn9a1260" staff="1" startid="#bt-j1wau6t9" endid="#bt-typr1rqn" form="dim" />
+                     <tie xml:id="k10kri8u" startid="#bt-i8gnukuw" endid="#bt-yzqka1hb" />
+                  </measure>
+                  <measure xml:id="bt-nryfyz7g" n="18">
+                     <staff xml:id="bt-otgalo8g" n="1">
+                        <layer xml:id="bt-4y9rmwzi" n="1">
+                           <note xml:id="bt-spp5s7a2" dots="1" dur="4" oct="5" pname="a" accid="f" />
+                           <note xml:id="bt-1hamhkqs" dur="8" oct="5" pname="g" accid.ges="n" />
+                           <rest xml:id="bt-c6uo9g20" dur="8" />
+                           <rest xml:id="bt-li3vlve4" dur="8" />
+                           <beam xml:id="bt-ls32edy5">
+                              <note xml:id="bt-sn9ab15b" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-rk3t2dnc" dur="8" oct="5" pname="a" accid="n" />
+                              <note xml:id="bt-u19ruk5t" dur="8" oct="5" pname="b" accid.ges="f" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <slur xml:id="bt-pzvbvma4" staff="1" startid="#bt-spp5s7a2" endid="#bt-1hamhkqs" />
+                     <hairpin xml:id="bt-osqc55ov" staff="1" startid="#bt-spp5s7a2" endid="#bt-1hamhkqs" form="dim" />
+                     <hairpin xml:id="bt-43elwv0m" staff="1" startid="#bt-sn9ab15b" tstamp2="1m+2" form="cres" />
+                  </measure>
+                  <measure xml:id="bt-g2x81g2l" n="19">
+                     <staff xml:id="bt-ucb9anhd" n="1">
+                        <layer xml:id="bt-sh1qkd60" n="1">
+                           <note xml:id="bt-n2viha5x" dots="1" dur="4" oct="5" pname="b" accid.ges="f" />
+                           <beam xml:id="bt-fgbw3sad">
+                              <note xml:id="bt-e9w382l3" dur="8" oct="5" pname="b" accid.ges="f" />
+                              <note xml:id="bt-zwyq6kou" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-cx45vdkp" dur="8" oct="5" pname="d">
+                                 <accid xml:id="xs44d26" accid.ges="n" />
+                              </note>
+                           </beam>
+                           <beam xml:id="bt-y9430lov">
+                              <note xml:id="bt-1z6q1vbp" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-nsy8fr78" dur="8" oct="5" pname="e" accid.ges="f" />
+                              <note xml:id="bt-6thutfre" dur="8" oct="5" pname="c" accid.ges="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-9w0adrea" staff="1" tstamp="3" endid="#bt-6thutfre" form="dim" />
+                     <tie xml:id="l1hdwg00" startid="#bt-n2viha5x" endid="#bt-e9w382l3" />
+                  </measure>
+                  <measure xml:id="bt-m4apslzy" n="20">
+                     <staff xml:id="bt-9i5o49ib" n="1">
+                        <layer xml:id="bt-cvvoe4z2" n="1">
+                           <note xml:id="bt-hrwfu1hb" dur="4" oct="4" pname="b" accid.ges="f" />
+                           <rest xml:id="bt-w71y9mxo" dur="8" />
+                           <rest xml:id="bt-gbi1r566" dur="4" />
+                           <rest xml:id="bt-tmntczr8" dur="8" />
+                           <note xml:id="bt-5seq0yk1" dur="4" oct="6" pname="d">
+                              <accid xml:id="ywoiacd" accid.ges="n" />
+                           </note>
+                           <beam xml:id="bt-iqx2cvn5">
+                              <note xml:id="bt-ko4mexpm" dur="16" oct="6" pname="d">
+                                 <accid xml:id="z18sdk1n" accid.ges="n" />
+                              </note>
+                              <note xml:id="bt-y7lgjcyn" dur="16" oct="6" pname="c" accid.ges="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <tie xml:id="mvwzlhc" startid="#bt-5seq0yk1" endid="#bt-ko4mexpm" />
+                  </measure>
+                  <measure xml:id="bt-71r87tmh" n="21">
+                     <staff xml:id="bt-9m6wcjl5" n="1">
+                        <layer xml:id="bt-sgwu1zu5" n="1">
+                           <note xml:id="bt-f6c7fztn" dots="1" dur="4" oct="6" pname="c" accid.ges="n" />
+                           <note xml:id="bt-e3u6iod0" dur="8" oct="5" pname="b" accid.ges="f" />
+                           <rest xml:id="bt-39g3ron3" dur="8" />
+                           <rest xml:id="bt-33s6dnnl" dur="8" />
+                           <note xml:id="bt-vv0f4orv" dur="4" oct="5" pname="b" accid.ges="f" />
+                           <beam xml:id="bt-toro4ur9">
+                              <note xml:id="bt-agxg6glo" dur="16" oct="5" pname="b" accid.ges="f" />
+                              <note xml:id="bt-llc6bnv5" dur="16" oct="5" pname="a" accid="f" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <slur xml:id="bt-3azhfwrc" staff="1" startid="#bt-f6c7fztn" endid="#bt-e3u6iod0" />
+                     <hairpin xml:id="bt-m22j40sy" staff="1" startid="#bt-f6c7fztn" endid="#bt-e3u6iod0" form="dim" />
+                     <tie xml:id="netr3ky" startid="#bt-vv0f4orv" endid="#bt-agxg6glo" />
+                  </measure>
+                  <measure xml:id="bt-19m3fn6h" n="22">
+                     <staff xml:id="bt-jnroq7om" n="1">
+                        <layer xml:id="bt-fek5nwam" n="1">
+                           <note xml:id="bt-v45ajhwa" dots="1" dur="4" oct="5" pname="a" accid="f" />
+                           <note xml:id="bt-v33kjdjw" dur="8" oct="5" pname="g" accid.ges="n" />
+                           <rest xml:id="bt-rt1yuebb" dur="8" />
+                           <rest xml:id="bt-w7nvogux" dur="8" />
+                           <beam xml:id="bt-ku3a1yhr">
+                              <note xml:id="bt-1vfizs90" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-mwsesu5s" dur="8" oct="5" pname="a" accid="n" />
+                              <note xml:id="bt-52qx7d94" dur="8" oct="5" pname="b" accid.ges="f" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <slur xml:id="bt-h3awrbak" staff="1" startid="#bt-v45ajhwa" endid="#bt-v33kjdjw" />
+                     <hairpin xml:id="bt-c1meirfy" staff="1" startid="#bt-v45ajhwa" endid="#bt-v33kjdjw" form="dim" />
+                     <hairpin xml:id="bt-pfqjpsfp" staff="1" startid="#bt-1vfizs90" endid="#bt-52qx7d94" form="cres" />
+                  </measure>
+                  <measure xml:id="bt-3fbhyb9r" n="23">
+                     <staff xml:id="bt-0gnxejcx" n="1">
+                        <layer xml:id="bt-6ksp6g6w" n="1">
+                           <note xml:id="bt-jy6nvdl9" dots="1" dur="4" oct="5" pname="b" accid.ges="f" />
+                           <beam xml:id="bt-k7f8tm5l">
+                              <note xml:id="bt-rvsu1ijz" dur="8" oct="5" pname="b" accid.ges="f" />
+                              <note xml:id="bt-xvh1cz6u" dur="8" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-qz1fecxo" dur="8" oct="5" pname="d">
+                                 <accid xml:id="ac03c6l" accid.ges="n" />
+                              </note>
+                           </beam>
+                           <beam xml:id="bt-xi4ppv7g">
+                              <note xml:id="bt-eru8hu1n" dots="1" dur="8" oct="5" pname="g" accid.ges="n" />
+                              <note xml:id="bt-s6ceo5bw" dur="16" oct="5" pname="f" accid.ges="n" />
+                              <note xml:id="bt-jsehms1q" dur="16" oct="5" pname="e" accid.ges="f" />
+                              <note xml:id="bt-ozd9ejoj" dur="16" oct="5" pname="c" accid.ges="n" />
+                           </beam>
+                        </layer>
+                     </staff>
+                     <hairpin xml:id="bt-slpo4qn7" staff="1" startid="#bt-jy6nvdl9" endid="#bt-qz1fecxo" form="dim" />
+                     <slur xml:id="bt-xpfid2qe" staff="1" startid="#bt-eru8hu1n" endid="#bt-ozd9ejoj" />
+                     <hairpin xml:id="bt-doytsq01" staff="1" startid="#bt-eru8hu1n" endid="#bt-ozd9ejoj" form="dim" />
+                     <tie xml:id="o17sdd5m" startid="#bt-jy6nvdl9" endid="#bt-rvsu1ijz" />
+                  </measure>
+                  <measure xml:id="bt-zrzagftv" n="24">
+                     <staff xml:id="bt-6lf9tusj" n="1">
+                        <layer xml:id="bt-pjsp7ysn" n="1">
+                           <note xml:id="bt-ukoa233z" dots="1" dur="2" oct="4" pname="b" accid.ges="f" />
+                           <note xml:id="bt-1u32m5vn" dots="1" dur="4" oct="4" pname="b" accid.ges="f" />
+                        </layer>
+                     </staff>
+                     <tie xml:id="pvd2k7f" startid="#bt-ukoa233z" endid="#bt-1u32m5vn" />
+                     <tie xml:id="q11eab94" startid="#bt-1u32m5vn" endid="#bt-3rbice01" />
+                  </measure>
+                  <measure xml:id="bt-9jymuecm" right="end" n="25">
+                     <staff xml:id="bt-244qx3q7" n="1">
+                        <layer xml:id="bt-83amrzm2" n="1">
+                           <note xml:id="bt-3rbice01" dur="4" oct="4" pname="b" accid.ges="f" />
+                           <rest xml:id="bt-l9c1miww" dur="8" />
+                           <rest xml:id="bt-svo91jb4" dur="4" />
+                           <rest xml:id="bt-su9p8ges" dur="8" />
+                           <rest xml:id="bt-pquyeh4i" dur="4" />
+                           <rest xml:id="bt-vd01xxie" dur="8" />
+                        </layer>
+                     </staff>
+                  </measure>
+               </section>
+            </score>
+         </mdiv>
+      </body>
+   </music>
+</mei>

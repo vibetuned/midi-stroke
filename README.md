@@ -312,6 +312,7 @@ npm run build:saxo-manifest      # bring public/saxo_files.json up to date with 
 npm run build:course-manifest    # regenerate the theory course manifest from public/courses/
 npm run build:piano-manifest     # bring public/piano_files.json up to date with public/piano/ (run after adding scores, e.g. Kunz canons)
 npm run expand-repeats           # write out the repeats of every score under public/ that still has them (run after adding scores)
+npm run build:albums -- <folder> # Schumann's op. 68 (piano) and Concone's op. 9 (alto saxophone part + piano part) from their battuta transcriptions, every note checked against its source; then the two manifests
 npm run build:licenses           # the open-source licences of every package the app is built from → public/licenses.json (part of npm run build)
 npm run store:screenshots        # the App Store and Google Play screenshots, every size, and Play's feature graphic → store/screenshots/
 npm run build:game-sounds        # cut the games' sounds (public/games/sounds/) from the sample libraries in ../sounds (needs uv and ffmpeg)

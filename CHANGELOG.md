@@ -6,7 +6,7 @@ the way. Install channels and downloads:
 [ms.vibetuned.com/desktop](https://ms.vibetuned.com/desktop/) ·
 [GitHub releases](https://github.com/vibetuned/midi-stroke/releases).
 
-## Unreleased
+## 1.2.0 — 2026-12-06
 
 Rhythm mode now measures timing. A key counts when it is struck within 170 ms of its note, early or
 late, at any tempo — on the time the player hears, less their setup's measured delay; every note of
@@ -16,7 +16,10 @@ close each hit was, how many notes were held, and whether the score's dynamics w
 Practice reacts to how a passage was played: a piece learned in steps that break no phrase, the bars
 missed on a loop, a tempo that follows the playing. The piano and the saxophone take MusicXML,
 progress can be taken to another device, the app remembers where it was left, and nothing is
-published or released any more without the lint, the build and every check passing.
+published or released any more without the lint, the build and every check passing. The saxophone
+reads almost twice as far ahead and its results draw the breath. Two albums join the library —
+Schumann's *Album für die Jugend* for the piano, and Concone's fifty lessons as an alto-saxophone
+part and a piano part — and two of the theory courses have a short video for every topic.
 
 ### Judging
 
@@ -135,6 +138,44 @@ published or released any more without the lint, the build and every check passi
   name ([src/utils/localScores.ts](src/utils/localScores.ts)): in the header, and in the
   statistics, where it adds to its own history. It was a random address each time — the header
   showed the id, and every opening started a new line of statistics under it.
+- **Two albums, 143 scores**, typed through battuta from the printed editions and built by
+  [scripts/build-album-scores.mjs](scripts/build-album-scores.mjs)
+  (`npm run build:albums -- <folder>`):
+  - **Schumann, *Album für die Jugend* op. 68**, the 43 pieces, for the piano
+    (`public/piano/schumann_op68/`), from Carl Friedberg's edition (Bratfisch, 1922), each at the
+    metronome mark the edition prints.
+  - **Concone, *50 Leçons de chant* op. 9**, each lesson as two scores: the voice as an **alto
+    saxophone** part (`public/saxo/concone_op9/`) and the accompaniment for the **piano**
+    (`public/piano/concone_op9/`), from the Peters edition revised by Max Friedlaender. The alto
+    part is the voice a major sixth up, as the saxophone's other scores are written: it sounds
+    where the voice does, and lies between E4 and F6 (the F6 in lesson 29 only). Both halves
+    have the same bars, so one can be played against a recording of the other.
+  - What was decided on the way, the same for every piece: the repeats, voltas and da capos are
+    written out (33 of the Schumann pieces, seven of the lessons); an ossia staff is left out;
+    where the voice is given two notes to choose from, the lower, full-sized one is kept
+    (thirteen lessons); the tremolos of lesson 30's accompaniment are written as the notes they
+    are played as; lesson 31's repeats, which follow a final bar line with no start sign, go back
+    to it and not to the top. Concone gives tempo words and no numbers: each lesson opens at a
+    figure from a table of the words (♩ = 72 for *Andante*, 120 for *Allegro*; counted in dotted
+    quarters in 6/8, in half notes in cut time), and the slider is there for the rest.
+  - **The ties are written so that the app holds exactly the notes the page ties.** Nine scores
+    are touched; in five of them the app and the page read a tie differently, and `check:ties`
+    failed:
+    a tie into a repeat, which names a beat and no note, is given the note it reaches once the
+    repeat is written out (Schumann's 30, 34 and 39); where one voice has a note of the pitch
+    another is holding on a tie, the tie is written between its own two notes, so that a note
+    struck again is asked for (lesson 28's bass, twelve times, and Schumann's 34, twice; the
+    same spelling in Schumann's 22, 23, 27 and 38, where nothing was read wrongly); a tie from
+    one voice to another is written in the bar of its second note (Schumann's 39). One tie is
+    left out: in Schumann's 26 an F held under an upbeat that its own voice goes on to play —
+    its two notes do not meet, the app asks for the second, and the page now shows it struck.
+  - Every note of every score is checked against its source as it is built — the same notes at
+    the same moments, a major sixth higher in the alto part, each half as long as the whole —
+    and the build fails if one is not.
+  - **Known:** the alto parts of lessons 20 and 24 pass through seven sharps, where the voice is
+    in E major. In a score of your own, the app can still take a note that one voice repeats for
+    the end of another voice's tie, and move a tie between voices to a later note: the albums are
+    written round both, the engine is as it was.
 
 ### Progress
 
@@ -253,6 +294,21 @@ published or released any more without the lint, the build and every check passi
 - **Fixed:** React's warning about a border shorthand and one of its sides changed together, on
   every piano key that lit up.
 
+### Theory
+
+- **A video for every topic** in two courses. *Notation 1* goes from 15 videos to 56 and from 10
+  exercises to 13; *Rudiments 1* from 13 videos to 27 and from 12 exercises to 22. Each topic
+  of a module has a short video of its own, and the exercises are grouped by key and by kind.
+  **The ticks of these two courses start again**: their exercises have new names, and so have
+  all their videos but five of *Rudiments 1*'s; what was done under the old ones is not carried
+  over. *Elementary 1* and *2* are as they were.
+- **Any legal answer can be right**, where an exercise has more than one
+  ([docs/theory-app.md](docs/theory-app.md)). A four-part exercise's key holds one voicing; a
+  course can now ship an `accepted.json` beside it, listing for each chord every voicing its
+  rules allow and which may follow which, and a chord is right when it matches any of them and
+  its connection from the chord before is allowed. Without the file an exercise is checked as
+  before, against the one answer. No exercise in the app ships one yet.
+
 ### A curriculum, as data
 
 - **[extras/curriculum.json](extras/curriculum.json)**, a draft, built by
@@ -284,6 +340,14 @@ published or released any more without the lint, the build and every check passi
   0.8 line's current release — 0.8.11 to 0.8.14 are marked as having critical issues.
 - `check:groove --quick` checks its one take in ten against a bound of its own (2% of strokes lost
   to the grid; 1.5% over all the takes): the sample sat at 1.54%.
+- The rule that a library score has its repeats written out (`check:loop`) holds for the two
+  albums too. The measures given above on the bundled scores — 468 of them, the saxophone's 73
+  and their 1659 bars — were taken before the albums were added.
+- Two tools that are not part of `npm run check`:
+  [scripts/check-accepted.mjs](scripts/check-accepted.mjs), which plays a course's accepted
+  answers through the theory app's own checker, and
+  [scripts/decode-btsnoop.py](scripts/decode-btsnoop.py), which reads what a ROLI keyboard and
+  its app say to each other over Bluetooth out of an Android capture.
 
 ### Docs
 
@@ -305,7 +369,7 @@ published or released any more without the lint, the build and every check passi
 
 ### Releasing
 
-- The 1.1.1 release notes for Google Play and the App Store
+- The release notes for Google Play and the App Store, 1.1.1's and this release's
   ([docs/store-listing.md](docs/store-listing.md#release-notes)).
 
 ## 1.1.1 — 2026-11-04

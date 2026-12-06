@@ -73,6 +73,18 @@ structural surgery, then **re-renders each output to validate it**. For every so
 
 The output is plain single-staff MEI that flows through the existing ScoreView pipeline unchanged.
 
+**A second pipeline, for a voice part.** [scripts/build-album-scores.mjs](../scripts/build-album-scores.mjs)
+(`npm run build:albums -- <folder>`) makes `public/saxo/concone_op9/` from Concone's *50 Leçons de
+chant* op. 9, typed through battuta from the Peters edition (three staves: the voice over a piano
+part). The voice staff is kept and transposed the same way (`transpose: 'M6'`, `getMEI`), so the
+alto sounds where the singer does and the part lies between E4 and F6; the piano's two staves go
+to `public/piano/concone_op9/`, with the same bars. A choice of two notes on one stem becomes the
+lower, an ossia is left out, the repeats are written out before the split, the ties are written
+so that the app holds exactly what the page ties (`settleTies`), and a lesson that prints only a
+tempo word opens at a figure from the script's table. Every note written is checked
+against the source — same moment, a major sixth up — and the build fails if one is not. The same script makes Schumann's op. 68 for the piano. Lessons 20 and 24 pass through seven
+sharps (the voice in E major): Verovio transposes by interval and does not respell to D♭.
+
 ### Curated first set (8 files, alto, written A4–E5)
 All in `public/saxo/first_two_hand_exercises/`, listed in `public/saxo_files.json`:
 

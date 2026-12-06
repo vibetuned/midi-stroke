@@ -1,7 +1,7 @@
 {
   "name": "midi-stroke",
   "private": true,
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -16,6 +16,7 @@
     "build:saxo-manifest": "node scripts/build-manifest.mjs saxo",
     "build:course-manifest": "node scripts/build-course-manifest.mjs",
     "build:piano-manifest": "node scripts/build-manifest.mjs piano",
+    "build:albums": "node scripts/build-album-scores.mjs",
     "build:drum-manifest": "node scripts/build-manifest.mjs drums",
     "expand-repeats": "node scripts/expand-repeats.mjs",
     "build:game-sounds": "uv run scripts/build-game-sounds.py",
