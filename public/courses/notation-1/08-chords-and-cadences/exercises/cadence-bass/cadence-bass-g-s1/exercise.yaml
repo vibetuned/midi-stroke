@@ -1,0 +1,28 @@
+id: cadence-bass-g-s1
+type: cadence-bass
+title: 'Cadences in G major: the missing bass'
+instructions: 'Each pair of chords is the cadence named above it, with one bass note
+  missing. Play it: the root of that chord, a 4th or less from the other bass note.
+  Authentic ends V to I, plagal IV to I, half ends on V, deceptive goes V to vi.'
+key: G
+seed: 1
+params:
+  items: 4
+  cadences:
+  - - deceptive
+    - 2
+    - E3
+  - - authentic
+    - 1
+    - D3
+  - - half
+    - 2
+    - D3
+  - - plagal
+    - 2
+    - G3
+sources:
+- work: Gehrkens, Music Notation and Terminology (A. S. Barnes, 1914)
+  pages: 87-94
+  url: https://archive.org/details/musicnotationter00gehr
+  note: 'Chords and cadences, ch. XVIII: the four cadences'

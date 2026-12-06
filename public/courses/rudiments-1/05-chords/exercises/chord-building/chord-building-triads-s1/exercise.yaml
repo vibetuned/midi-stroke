@@ -1,0 +1,48 @@
+id: chord-building-triads-s1
+type: chord-building
+title: Build the chords
+instructions: 'The root is given. Play the chord named above it, stacking thirds straight
+  up from the root: major = major 3rd + minor 3rd, minor = minor 3rd + major 3rd,
+  diminished = two minor 3rds, augmented = two major 3rds. A 7th chord adds one more
+  3rd.'
+key: C
+seed: 1
+params:
+  items: 6
+  group: triads
+  chords:
+  - - F#4
+    - minor
+    - - F#4
+      - A4
+      - C#5
+  - - D4
+    - diminished
+    - - D4
+      - F4
+      - A-4
+  - - E4
+    - major
+    - - E4
+      - G#4
+      - B4
+  - - D4
+    - major
+    - - D4
+      - F#4
+      - A4
+  - - E-4
+    - minor
+    - - E-4
+      - G-4
+      - B-4
+  - - G4
+    - augmented
+    - - G4
+      - B4
+      - D#5
+sources:
+- work: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
+  pages: 50-61
+  url: https://archive.org/details/essentialsofmusi00gard
+  note: Chord building, ch. III (the pp. 60-61 chord plates)

@@ -1,0 +1,42 @@
+id: chord-building-sevenths-s2
+type: chord-building
+title: Build the chords
+instructions: 'The root is given. Play the chord named above it, stacking thirds straight
+  up from the root: major = major 3rd + minor 3rd, minor = minor 3rd + major 3rd,
+  diminished = two minor 3rds, augmented = two major 3rds. A 7th chord adds one more
+  3rd.'
+key: C
+seed: 2
+params:
+  items: 4
+  group: sevenths
+  chords:
+  - - C4
+    - dominant-seventh
+    - - C4
+      - E4
+      - G4
+      - B-4
+  - - A4
+    - diminished-seventh
+    - - A4
+      - C5
+      - E-5
+      - G-5
+  - - D4
+    - half-diminished-seventh
+    - - D4
+      - F4
+      - A-4
+      - C5
+  - - D4
+    - minor-seventh
+    - - D4
+      - F4
+      - A4
+      - C5
+sources:
+- work: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
+  pages: 50-61
+  url: https://archive.org/details/essentialsofmusi00gard
+  note: Chord building, ch. III (the pp. 60-61 chord plates)

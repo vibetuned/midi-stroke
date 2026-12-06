@@ -24,13 +24,22 @@ Source: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
 
 </details>
 
-- [ ] **M01 — Note values**
-  - file: `build/rudiments-1/01-time/videos/NotesAndRests.mp4`
-  - slug: `rudiments-1/01-time/NotesAndRests`
-- [ ] **M01 — Measures, accents, tempo**
-  - file: `build/rudiments-1/01-time/videos/MeasuresAndTempo.mp4`
-  - slug: `rudiments-1/01-time/MeasuresAndTempo`
-- [ ] **M01 — Measures, accents, tempo**
+- [ ] **M01 — Note values: one whole, cut in halves**
+  - file: `build/rudiments-1/01-time/videos/NoteValues.mp4`
+  - slug: `rudiments-1/01-time/NoteValues`
+- [ ] **M01 — Dots and ties: longer notes**
+  - file: `build/rudiments-1/01-time/videos/DotsAndTies.mp4`
+  - slug: `rudiments-1/01-time/DotsAndTies`
+- [ ] **M01 — Rests: measured silence**
+  - file: `build/rudiments-1/01-time/videos/Rests.mp4`
+  - slug: `rudiments-1/01-time/Rests`
+- [ ] **M01 — The time signature**
+  - file: `build/rudiments-1/01-time/videos/TimeSignatures.mp4`
+  - slug: `rudiments-1/01-time/TimeSignatures`
+- [ ] **M01 — Tempo: how fast the beat goes**
+  - file: `build/rudiments-1/01-time/videos/Tempo.mp4`
+  - slug: `rudiments-1/01-time/Tempo`
+- [ ] **M01 — Real music, counted**
   - file: `build/rudiments-1/01-time/videos/RealMusicCounted.mp4`
   - slug: `rudiments-1/01-time/RealMusicCounted`
 
@@ -48,12 +57,21 @@ Source: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
 
 </details>
 
+- [ ] **M02 — Half steps and whole steps**
+  - file: `build/rudiments-1/02-major-scales/videos/HalfAndWholeSteps.mp4`
+  - slug: `rudiments-1/02-major-scales/HalfAndWholeSteps`
 - [ ] **M02 — The major scale**
   - file: `build/rudiments-1/02-major-scales/videos/TheMajorScale.mp4`
   - slug: `rudiments-1/02-major-scales/TheMajorScale`
-- [ ] **M02 — The circle of keys**
-  - file: `build/rudiments-1/02-major-scales/videos/TheCircleOfKeys.mp4`
-  - slug: `rudiments-1/02-major-scales/TheCircleOfKeys`
+- [ ] **M02 — The same pattern on G**
+  - file: `build/rudiments-1/02-major-scales/videos/MajorOnG.mp4`
+  - slug: `rudiments-1/02-major-scales/MajorOnG`
+- [ ] **M02 — Sharp keys: up a fifth**
+  - file: `build/rudiments-1/02-major-scales/videos/SharpKeys.mp4`
+  - slug: `rudiments-1/02-major-scales/SharpKeys`
+- [ ] **M02 — Flat keys: up a fourth**
+  - file: `build/rudiments-1/02-major-scales/videos/FlatKeys.mp4`
+  - slug: `rudiments-1/02-major-scales/FlatKeys`
 
 ### M03 — Minor scales, relative and parallel
 
@@ -69,10 +87,16 @@ Source: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
 
 </details>
 
-- [ ] **M03 — The three minor forms**
-  - file: `build/rudiments-1/03-minor-scales/videos/TheMinorForms.mp4`
-  - slug: `rudiments-1/03-minor-scales/TheMinorForms`
-- [ ] **M03 — Relative and parallel**
+- [ ] **M03 — The natural minor scale**
+  - file: `build/rudiments-1/03-minor-scales/videos/NaturalMinor.mp4`
+  - slug: `rudiments-1/03-minor-scales/NaturalMinor`
+- [ ] **M03 — The harmonic minor scale**
+  - file: `build/rudiments-1/03-minor-scales/videos/HarmonicMinor.mp4`
+  - slug: `rudiments-1/03-minor-scales/HarmonicMinor`
+- [ ] **M03 — The melodic minor scale**
+  - file: `build/rudiments-1/03-minor-scales/videos/MelodicMinor.mp4`
+  - slug: `rudiments-1/03-minor-scales/MelodicMinor`
+- [ ] **M03 — Relative and parallel keys**
   - file: `build/rudiments-1/03-minor-scales/videos/RelativeAndParallel.mp4`
   - slug: `rudiments-1/03-minor-scales/RelativeAndParallel`
 
@@ -90,12 +114,21 @@ Source: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
 
 </details>
 
-- [ ] **M04 — Normal intervals**
-  - file: `build/rudiments-1/04-intervals/videos/NormalIntervals.mp4`
-  - slug: `rudiments-1/04-intervals/NormalIntervals`
-- [ ] **M04 — Derivative intervals**
-  - file: `build/rudiments-1/04-intervals/videos/DerivativeIntervals.mp4`
-  - slug: `rudiments-1/04-intervals/DerivativeIntervals`
+- [ ] **M04 — Intervals: count the letters**
+  - file: `build/rudiments-1/04-intervals/videos/CountingLetters.mp4`
+  - slug: `rudiments-1/04-intervals/CountingLetters`
+- [ ] **M04 — Major and perfect intervals**
+  - file: `build/rudiments-1/04-intervals/videos/MajorAndPerfect.mp4`
+  - slug: `rudiments-1/04-intervals/MajorAndPerfect`
+- [ ] **M04 — Smaller and larger: minor, diminished, augmented**
+  - file: `build/rudiments-1/04-intervals/videos/SmallerAndLarger.mp4`
+  - slug: `rudiments-1/04-intervals/SmallerAndLarger`
+- [ ] **M04 — Same sound, two names**
+  - file: `build/rudiments-1/04-intervals/videos/SameSoundTwoNames.mp4`
+  - slug: `rudiments-1/04-intervals/SameSoundTwoNames`
+- [ ] **M04 — Turning intervals upside down**
+  - file: `build/rudiments-1/04-intervals/videos/Inversion.mp4`
+  - slug: `rudiments-1/04-intervals/Inversion`
 
 ### M05 — Chords: triads and seventh chords
 
@@ -111,12 +144,18 @@ Source: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
 
 </details>
 
-- [ ] **M05 — Built in thirds**
-  - file: `build/rudiments-1/05-chords/videos/BuiltInThirds.mp4`
-  - slug: `rudiments-1/05-chords/BuiltInThirds`
-- [ ] **M05 — The seventh chords**
-  - file: `build/rudiments-1/05-chords/videos/TheSeventhChords.mp4`
-  - slug: `rudiments-1/05-chords/TheSeventhChords`
+- [ ] **M05 — Chords are stacked thirds**
+  - file: `build/rudiments-1/05-chords/videos/StackingThirds.mp4`
+  - slug: `rudiments-1/05-chords/StackingThirds`
+- [ ] **M05 — The four kinds of triad**
+  - file: `build/rudiments-1/05-chords/videos/FourTriads.mp4`
+  - slug: `rudiments-1/05-chords/FourTriads`
+- [ ] **M05 — A triad on every note of the scale**
+  - file: `build/rudiments-1/05-chords/videos/TriadsInAKey.mp4`
+  - slug: `rudiments-1/05-chords/TriadsInAKey`
+- [ ] **M05 — Seventh chords: one more third**
+  - file: `build/rudiments-1/05-chords/videos/SeventhChords.mp4`
+  - slug: `rudiments-1/05-chords/SeventhChords`
 
 ### M06 — Sound and the trained ear
 
@@ -132,9 +171,12 @@ Source: Gardner, Essentials of Music Theory, Elementary (Carl Fischer, 1912)
 
 </details>
 
-- [ ] **M06 — Why chords exist**
+- [ ] **M06 — Why chords exist: one string, many tones**
   - file: `build/rudiments-1/06-sound-and-ear/videos/WhyChordsExist.mp4`
   - slug: `rudiments-1/06-sound-and-ear/WhyChordsExist`
-- [ ] **M06 — The trained ear**
+- [ ] **M06 — Ear training: name the interval**
   - file: `build/rudiments-1/06-sound-and-ear/videos/TheTrainedEar.mp4`
   - slug: `rudiments-1/06-sound-and-ear/TheTrainedEar`
+- [ ] **M06 — Ear training: major or minor?**
+  - file: `build/rudiments-1/06-sound-and-ear/videos/ChordQuiz.mp4`
+  - slug: `rudiments-1/06-sound-and-ear/ChordQuiz`
