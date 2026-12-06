@@ -4,7 +4,8 @@ import { useGame } from '../../context/game';
 import { type Course, type CourseModule, type CourseExercise, exerciseFileUrl } from '../../utils/course';
 import {
     parseExercise, buildRenderXml, checkEntries, slotRemaining, playbackEvents,
-    type ParsedExercise, type SlotStatus,
+    acceptedFor, slotCapacity, slotAcceptsPitch,
+    type ParsedExercise, type SlotStatus, type AcceptedAnswers,
 } from '../../utils/musicxml';
 
 // Score colors: entered notes use the theory accent; given worksheet notes
@@ -65,6 +66,8 @@ export function useTheoryExercise(
 ) {
     const { setPianoRange } = useGame();
     const [parsed, setParsed] = useState<ParsedExercise | null>(null);
+    // every legal answer (theoria's accepted.json), when the answer isn't unique
+    const [accepted, setAccepted] = useState<AcceptedAnswers | null>(null);
     const [entries, setEntries] = useState<Map<number, number[]>>(new Map());
     const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
     const [statuses, setStatuses] = useState<Map<number, SlotStatus> | null>(null);
@@ -86,10 +89,16 @@ export function useTheoryExercise(
                 if (!r.ok) throw new Error(`answer: HTTP ${r.status}`);
                 return r.text();
             }),
-        ]).then(([worksheetXml, answerXml]) => {
+            exercise.accepted
+                ? fetch(exerciseFileUrl(course, module, exercise, 'accepted.json'))
+                    .then(r => (r.ok ? r.json() : null))
+                    .catch(() => null)
+                : Promise.resolve(null),
+        ]).then(([worksheetXml, answerXml, acceptedJson]) => {
             if (cancelled) return;
             const p = parseExercise(worksheetXml, answerXml);
             setParsed(p);
+            setAccepted(acceptedFor(p, acceptedJson));
             setSelectedSlot(p.slots.length > 0 ? 0 : null);
             setLoading(false);
 
@@ -126,10 +135,10 @@ export function useTheoryExercise(
     const findNextUnfilled = useCallback((p: ParsedExercise, ent: Map<number, number[]>, after: number): number | null => {
         for (let step = 1; step <= p.slots.length; step++) {
             const i = (after + step) % p.slots.length;
-            if (slotRemaining(p.slots[i], ent) > 0) return i;
+            if (slotRemaining(p.slots[i], ent, accepted) > 0) return i;
         }
         return null;
-    }, []);
+    }, [accepted]);
 
     /**
      * Toggle a pitch, routing it to the right slot within the selected
@@ -147,18 +156,19 @@ export function useTheoryExercise(
             new Set([...s.given.map(g => g.midi), ...(entries.get(s.index) ?? [])]);
 
         let slot = measureSlots.find(s => (entries.get(s.index) ?? []).includes(midi))
-            ?? measureSlots.find(s => s.answer.some(a => a.midi === midi) && !playedIn(s).has(midi));
+            ?? measureSlots.find(s => s.answer.some(a => a.midi === midi) && !playedIn(s).has(midi))
+            ?? measureSlots.find(s => slotAcceptsPitch(s, midi, accepted) && !playedIn(s).has(midi));
         if (!slot && selected.staff) {
             const wantStaff = midi < 60 ? '2' : '1';
             if (selected.staff !== wantStaff) {
-                slot = measureSlots.find(s => s.staff === wantStaff && slotRemaining(s, entries) > 0)
+                slot = measureSlots.find(s => s.staff === wantStaff && slotRemaining(s, entries, accepted) > 0)
                     ?? measureSlots.find(s => s.staff === wantStaff);
             }
         }
         if (!slot) slot = selected;
 
         const current = entries.get(slot.index) ?? [];
-        const capacity = slot.answer.length - slot.given.length;
+        const capacity = slotCapacity(slot, accepted);
 
         let next: number[];
         if (current.includes(midi)) {
@@ -180,10 +190,10 @@ export function useTheoryExercise(
             cleaned.delete(slot.index);
             setStatuses(cleaned.size > 0 ? cleaned : null);
         }
-        if (next.length === capacity) {
+        if (slotRemaining(slot, nextEntries, accepted) === 0) {
             // Finish the measure's other slots (the sibling staff) first;
             // only a fully completed measure advances the selection.
-            const siblingUnfilled = measureSlots.find(s => slotRemaining(s, nextEntries) > 0);
+            const siblingUnfilled = measureSlots.find(s => slotRemaining(s, nextEntries, accepted) > 0);
             if (siblingUnfilled) {
                 setSelectedSlot(siblingUnfilled.index);
             } else {
@@ -193,7 +203,7 @@ export function useTheoryExercise(
         } else {
             setSelectedSlot(slot.index);
         }
-    }, [parsed, revealed, selectedSlot, entries, statuses, findNextUnfilled]);
+    }, [parsed, revealed, selectedSlot, entries, statuses, findNextUnfilled, accepted]);
 
     /** Click on a measure: select its first unfilled slot, cycling on repeat clicks. */
     const selectMeasure = useCallback((measureIndex: number) => {
@@ -204,20 +214,20 @@ export function useTheoryExercise(
         if (currentPos >= 0) {
             setSelectedSlot(inMeasure[(currentPos + 1) % inMeasure.length].index);
         } else {
-            const unfilled = inMeasure.find(s => slotRemaining(s, entries) > 0);
+            const unfilled = inMeasure.find(s => slotRemaining(s, entries, accepted) > 0);
             setSelectedSlot((unfilled ?? inMeasure[0]).index);
         }
-    }, [parsed, selectedSlot, entries]);
+    }, [parsed, selectedSlot, entries, accepted]);
 
     const check = useCallback(() => {
         if (!parsed || parsed.slots.length === 0) return;
-        const result = checkEntries(parsed, entries);
+        const result = checkEntries(parsed, entries, accepted);
         setStatuses(result);
         setRevealed(false);
         const allCorrect = [...result.values()].every(s => s === 'correct');
         setCompleted(allCorrect);
         if (allCorrect) onCompleted?.(exercise.id);
-    }, [parsed, entries, exercise.id, onCompleted]);
+    }, [parsed, entries, exercise.id, onCompleted, accepted]);
 
     const toggleReveal = useCallback(() => setRevealed(r => !r), []);
 
@@ -266,8 +276,8 @@ export function useTheoryExercise(
 
     const filledSlots = useMemo(() => {
         if (!parsed) return 0;
-        return parsed.slots.filter(s => slotRemaining(s, entries) === 0).length;
-    }, [parsed, entries]);
+        return parsed.slots.filter(s => slotRemaining(s, entries, accepted) === 0).length;
+    }, [parsed, entries, accepted]);
 
     const getPlaybackEvents = useCallback((source: 'current' | 'answer' = 'current') => {
         if (!parsed) return [];

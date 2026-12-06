@@ -181,6 +181,8 @@ for (const courseId of dirs(COURSES)) {
             key: meta.key ?? 'C',
             dir: rel,
             slots,
+            // theoria writes accepted.json when the answer isn't unique
+            accepted: existsSync(join(exDir, 'accepted.json')),
           });
         } catch (err) {
           report.push({ module: moduleId, exercise: exId, error: String(err.message ?? err) });

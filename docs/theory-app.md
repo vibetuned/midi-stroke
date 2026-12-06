@@ -74,6 +74,22 @@ answers carry the roman-numeral solution — rendering the answer's words would 
 worksheet uses `?`). Checking compares MIDI pitch sets per slot (enharmonic-tolerant); matched
 entries adopt the answer's spelling, unmatched ones are spelled by key signature.
 
+**Accepted answers.** Most four-part exercises have many legal answers, but
+the answer key holds one. When it isn't unique, theoria writes
+`accepted.json` next to the answer (`theoria.exercises.accept`; the manifest
+flags it with `accepted: true`, so it's only fetched when present). It lists,
+per chord position, the slots that make up the chord and every voicing the
+course's own rules accept there (MIDI per grand-staff number), plus which
+voicings of two consecutive chords may follow each other. `checkEntries`
+then marks a chord right when its given + entered pitches match ANY option,
+staff by staff, and its connection to the previous chord is allowed (a
+forbidden connection marks the arrival chord wrong); capacity, routing and
+"complete" counting use the options too (`slotCapacity`, `slotAcceptsPitch`,
+`slotRemaining`). The model answer is always an option, so behaviour without
+the file — or with a file that doesn't match the parsed slots
+(`acceptedFor` returns null) — is the old exact match. "Show answer" still
+reveals the model.
+
 Gotchas learned the hard way:
 
 - Verovio ignores `color` on whole-measure rests — selection is signalled by the measure tint

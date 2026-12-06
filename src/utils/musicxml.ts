@@ -336,10 +336,108 @@ function sameMidiSets(a: Set<number>, b: Set<number>): boolean {
     return true;
 }
 
-/** Compare entered+given pitches against the answer, slot by slot (enharmonic-tolerant). */
-export function checkEntries(parsed: ParsedExercise, entries: Map<number, number[]>): Map<number, SlotStatus> {
+/**
+ * Every legal answer of a four-part exercise (theoria's `accepted.json`,
+ * written next to the answer key when the answer is not unique). A group is
+ * one chord position: the slots that sound together and the voicings the
+ * course's own rules accept there, as MIDI per grand-staff number ('1'
+ * treble, '2' bass). Option `model` is the answer key. A link lists which
+ * options of two consecutive groups may follow each other (no link = any).
+ */
+export interface AcceptedGroup {
+    slots: number[];
+    options: Array<Record<string, number[]>>;
+    model: number;
+}
+
+export interface AcceptedAnswers {
+    version: number;
+    groups: AcceptedGroup[];
+    links: Array<{ from: number; to: number; pairs: Array<[number, number]> }>;
+}
+
+/** Validate a fetched accepted.json against the parsed slots (null if it doesn't fit). */
+export function acceptedFor(parsed: ParsedExercise, data: unknown): AcceptedAnswers | null {
+    const doc = data as AcceptedAnswers | null;
+    if (!doc || doc.version !== 1 || !Array.isArray(doc.groups) || !Array.isArray(doc.links)) return null;
+    const seen = new Set<number>();
+    for (const group of doc.groups) {
+        for (const index of group.slots) {
+            if (index < 0 || index >= parsed.slots.length || seen.has(index)) return null;
+            seen.add(index);
+        }
+    }
+    return doc;
+}
+
+function groupOf(accepted: AcceptedAnswers | null | undefined, slotIndex: number): AcceptedGroup | undefined {
+    return accepted?.groups.find(g => g.slots.includes(slotIndex));
+}
+
+/** The pitches a slot may hold across every accepted option of its group. */
+function slotOptionPitches(group: AcceptedGroup, slot: ExerciseSlot): number[][] {
+    const staff = slot.staff ?? '1';
+    return group.options.map(option => option[staff] ?? []);
+}
+
+/** How many pitches the student may enter in a slot (the largest accepted option). */
+export function slotCapacity(slot: ExerciseSlot, accepted?: AcceptedAnswers | null): number {
+    const base = slot.answer.length - slot.given.length;
+    const group = groupOf(accepted, slot.index);
+    if (!group) return base;
+    const sizes = slotOptionPitches(group, slot).map(p => p.length - slot.given.length);
+    return Math.max(base, ...sizes);
+}
+
+/** Whether some accepted option puts this pitch in this slot. */
+export function slotAcceptsPitch(slot: ExerciseSlot, midi: number, accepted?: AcceptedAnswers | null): boolean {
+    if (slot.answer.some(a => a.midi === midi)) return true;
+    const group = groupOf(accepted, slot.index);
+    return !!group && slotOptionPitches(group, slot).some(p => p.includes(midi));
+}
+
+/**
+ * Check the entries (enharmonic-tolerant). With an accepted-answers
+ * document, a chord position is right when given + entered pitches equal
+ * ANY accepted option and its connection to the previous chord position is
+ * allowed; slots outside the document are compared with the answer key.
+ */
+export function checkEntries(
+    parsed: ParsedExercise,
+    entries: Map<number, number[]>,
+    accepted?: AcceptedAnswers | null,
+): Map<number, SlotStatus> {
     const statuses = new Map<number, SlotStatus>();
+    const grouped = new Set<number>();
+    const matched: number[] = [];
+    accepted?.groups.forEach((group, g) => {
+        // compare staff by staff, only where the group has slots: a part
+        // the worksheet gives complete (e.g. the bass) is not a slot, and
+        // every option carries it unchanged
+        const played = new Map<string, Set<number>>();
+        for (const index of group.slots) {
+            grouped.add(index);
+            const slot = parsed.slots[index];
+            const staff = slot.staff ?? '1';
+            const set = played.get(staff) ?? new Set<number>();
+            slot.given.forEach(n => set.add(n.midi));
+            (entries.get(index) ?? []).forEach(m => set.add(m));
+            played.set(staff, set);
+        }
+        matched[g] = group.options.findIndex(o =>
+            [...played].every(([staff, set]) => sameMidiSets(set, new Set(o[staff] ?? []))));
+    });
+    const brokenLink = new Set<number>();
+    for (const link of accepted?.links ?? []) {
+        const a = matched[link.from], b = matched[link.to];
+        if (a >= 0 && b >= 0 && !link.pairs.some(([x, y]) => x === a && y === b)) brokenLink.add(link.to);
+    }
+    accepted?.groups.forEach((group, g) => {
+        const ok = matched[g] >= 0 && !brokenLink.has(g);
+        for (const index of group.slots) statuses.set(index, ok ? 'correct' : 'wrong');
+    });
     for (const slot of parsed.slots) {
+        if (grouped.has(slot.index)) continue;
         const played = new Set([...slot.given.map(g => g.midi), ...(entries.get(slot.index) ?? [])]);
         const expected = new Set(slot.answer.map(a => a.midi));
         statuses.set(slot.index, sameMidiSets(played, expected) ? 'correct' : 'wrong');
@@ -347,9 +445,21 @@ export function checkEntries(parsed: ParsedExercise, entries: Map<number, number
     return statuses;
 }
 
-/** How many more pitches the slot still needs. */
-export function slotRemaining(slot: ExerciseSlot, entries: Map<number, number[]>): number {
-    return slot.answer.length - slot.given.length - (entries.get(slot.index)?.length ?? 0);
+/** How many more pitches the slot still needs (toward its largest accepted option). */
+export function slotRemaining(
+    slot: ExerciseSlot,
+    entries: Map<number, number[]>,
+    accepted?: AcceptedAnswers | null,
+): number {
+    const entered = entries.get(slot.index) ?? [];
+    const group = groupOf(accepted, slot.index);
+    if (group) {
+        // a slot already holding some accepted option's pitches is complete
+        // (options with a unison need one pitch fewer than the largest)
+        const played = new Set([...slot.given.map(g => g.midi), ...entered]);
+        if (slotOptionPitches(group, slot).some(p => sameMidiSets(played, new Set(p)))) return 0;
+    }
+    return slotCapacity(slot, accepted) - entered.length;
 }
 
 export interface PlaybackChord {

@@ -22,6 +22,8 @@ export interface CourseExercise {
     key: string;    // music21 style: uppercase = major, lowercase = minor, "-" = flat
     dir: string;    // relative to the module dir, e.g. "exercises/fifth-kinship/<id>"
     slots: number;  // number of chord-events the student must fill
+    /** accepted.json ships next to the answer: every legal answer, not only the model */
+    accepted?: boolean;
 }
 
 export interface CourseModule {
