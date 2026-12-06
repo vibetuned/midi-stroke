@@ -124,6 +124,7 @@ the `GameState` type, `GameMode`, `HandSelection` and the tempo limits. They are
 | `pianoRange` / `setPianoRange` | `{min,max} \| null` | **Piano**: the keyboard's range. Remembered; `null` asks again. |
 | `handSelection` / `setHandSelection` | `'right' \| 'left' \| 'both'` | **Piano**: which staff is played. Remembered. |
 | `saxoInputTranspose` | `number` | **Saxophone**: semitones added to what the controller sends to reach the written staff. Remembered. |
+| `saxoNotationSize` | `'100' \| '75'` | **Saxophone**: how large the notation is drawn, as a percentage of the size that fills its band. Remembered (`midi-stroke-saxo-notation-size`); 75 % until changed. |
 | `countIn`, `midiStartAnywhere`, `pauseOnScroll`, `visualMetronome`, `isMetronomeMuted`, `playbackTarget` | | The ⚙ settings and the 🎧 panel's choice, remembered. |
 
 ### 4.1 The timemap and the tick model
@@ -199,9 +200,13 @@ Notes the app sends — score playback to an output ([midiOut.ts](../src/utils/m
 the ROLI guide lights ([keyLights.ts](../src/utils/keyLights.ts)) — are noted by
 [midiEcho.ts](../src/utils/midiEcho.ts), and a note-on that comes back as their echo (the same key
 and velocity, within 40 ms of being sent, as a ROLI Piano does) is dropped before anyone hears it.
-Consumers listen in one of two ways:
+Consumers listen in one of three ways:
 - `useMidi()`: the state, for display. That covers `activeNotes` (held keys), `lastNote`, the
   devices, the breath level and the TravelSax keys.
+- `subscribeMidiBreath(fn)`: one call per breath message — CC 2, 7, 11 or channel pressure — with
+  the `performance.now()` it arrived at. The state's `breath` is for the meter; the saxophone's
+  breath through a session ([useBreathLog.ts](../src/hooks/useBreathLog.ts)) needs every message
+  and its time.
 - `useMidiNotes({ onNoteOn, onNoteOff })`: one call per message, for anything that must react to
   every key. That covers scoring, practice, By ear, calibration, the pad-map editor, theory input
   and the live instrument sound. A note-on carries its velocity and the `performance.now()` it
@@ -316,7 +321,8 @@ lists the MIDI ports, and the compact selector beside each exercise builder's �
 The piano view additionally has: a **sticky clef strip** (the first measure pinned at the
 left edge while the rest scrolls), a **minimap** with measure ticks + a playhead + red wrong-note
 markers, and **hand-selection overlays** (translucent bands dimming the inactive staff). The
-saxophone's is the piano's on a single staff. The drums view is simpler — the whole pattern is
+saxophone's is the piano's on a single staff, its clef strip cut down to the clef and signatures
+([saxo-app.md](saxo-app.md) §7). The drums view is simpler — the whole pattern is
 centred and only the cursor sweeps.
 
 ### Where the page stands under the cursor — [placeMeasures.ts](../src/utils/placeMeasures.ts)
@@ -336,12 +342,14 @@ repeats. What `from` and `to` are is the ⚙ setting **Cursor follows** (`scroll
   one ([scoreRaster.ts](../src/utils/scoreRaster.ts) `measureNoteheadLefts`: the heads alone, no
   accidentals). A bar that opens on a rest starts as far past its line as is usual in the score.
   A start is never before its bar line nor after its first notehead.
-- The bar lines themselves (`x`, `width`) stay what they are under both: the clef strip and the
-  loop's repeat signs go by them. By the notes, then, the cursor is half the clearance past a
-  loop's end sign when the loop comes round, as it is past every bar line it crosses; and the
-  start sign, which waits by the cursor while the loop plays, waits that much before it — where
-  its bar line is as the loop begins (`placeAt` in
-  [useLoopMarks.ts](../src/hooks/useLoopMarks.ts)), and where the end sign meets it.
+- The bar lines themselves (`x`, `width`) stay what they are under both: the loop's repeat signs
+  go by them, and the clef strip is the same under both. By the notes, then, the cursor is half
+  the clearance past a loop's end sign when the loop comes round, as it is past every bar line it
+  crosses; and the start sign, which waits by the cursor while the loop plays, waits that much
+  before it — where its bar line is as the loop begins (`placeAt` in
+  [useLoopMarks.ts](../src/hooks/useLoopMarks.ts)), and where the end sign meets it. On the
+  saxophone, whose strip has three staff spaces of bare staff before the cursor, it waits no
+  further before it than that has room for (`room`).
 - Both placements are made when a score is loaded (`placeScore`); the setting swaps the one the
   ticker and the drag read, with nothing drawn again.
 - **What it does, and does not.** Measured on the 468 bundled scores (two drum patterns hold no
@@ -415,7 +423,8 @@ once: the sound (`isMetronomeMuted`), the tempo slider, `countIn`, `midiStartAny
 (`useStoredFlag` in [GameContext.tsx](../src/context/GameContext.tsx)) — then **Timing**, the
 device's delay with a button to measure it ([judging.md](judging.md) §1), and what is the
 instrument's own: the piano's keyboard range with **Recalibrate**, the octave the saxophone's
-controller sends. It shares its cards with
+controller sends and the size its notation is drawn at ([saxo-app.md](saxo-app.md) §7). It shares
+its cards with
 the 🎧 [PlaybackPanel](../src/components/PlaybackPanel.tsx) ([dialogStyles.ts](../src/components/dialogStyles.ts)):
 an icon, a name, and what the option does in its `title`. The dialog is portalled
 to `<body>`: on a phone the bar lives in a sliding drawer whose transform would otherwise hold a
@@ -443,11 +452,15 @@ precision chart over the song's records; the whole piece as a strip with each wr
 note; and in rhythm the visual metronome's wave over the whole piece (`swingAt(beatsAt(...))` at
 the meter's `pulseTicksOf` — the cursor's own) as a scrolling SVG, every key a dot on it coloured
 by how close it was, and under it on the same bars how hard each key was struck, against what the
-score asks. **⟲ Loop bars…** puts the bars where the mistakes were thickest on a loop
+score asks — or, on the saxophone with a controller that says, the breath through the whole piece
+([breath.ts](../src/utils/breath.ts)). After Practice, which has no wave, the velocities or the
+breath have a strip of their own ([judging.md](judging.md) §4). **⟲ Loop bars…** puts the bars where the mistakes were thickest on a loop
 ([practice.md](practice.md) §3); ↺ Replay calls `usePlayToggle()`; Play next sets the next piece
 ([useSongNeighbours.ts](../src/hooks/useSongNeighbours.ts), the header's ◀ ▶ too) and plays it once
 its timemap has loaded; Rhythm, after a Practice session, sets the mode to `standard` and plays once
-it has turned. `npm run check:session`.
+it has turned. On the piano the hands stand left of ↺ Replay
+([HandSelector.tsx](../src/components/HandSelector.tsx), the play bar's own control): whatever the
+results start next plays with them. `npm run check:session`.
 
 ## 7. Score assets
 

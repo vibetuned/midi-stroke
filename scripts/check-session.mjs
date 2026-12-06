@@ -21,6 +21,9 @@
  *      keyboard's range, the mode, the hands, the piece last played, the
  *      saxophone controller's octave — written and read back, and anything
  *      that is not what was written read as the default.
+ *   7. The saxophone's breath (src/utils/breath.ts): kept and set aside with
+ *      the session; a wait is one sample; a level held is a flat line and a
+ *      change a step; a jump starts a new line; the count-in is left out.
  *
  *   node scripts/check-session.mjs        (npm run check:session)
  */
@@ -45,6 +48,7 @@ export { completeTies, ensureCountInMeasure, ensureNoteIds, removeInstrumentName
 export { expandRepeats } from ${JSON.stringify(join(ROOT, 'src/utils/expandRepeats.ts'))};
 export * as R from ${JSON.stringify(join(ROOT, 'src/utils/remembered.ts'))};
 export * as LS from ${JSON.stringify(join(ROOT, 'src/utils/localScores.ts'))};
+export * as B from ${JSON.stringify(join(ROOT, 'src/utils/breath.ts'))};
 `);
 // countdown.ts (musicStartOf) imports Tone, which the checks never run: a stand-in.
 writeFileSync(join(outDir, 'tone.mjs'), 'export const now = () => 0; export const immediate = () => 0; export class MembraneSynth {}');
@@ -106,6 +110,15 @@ const Q = E.TONE_PPQ;
     eq('2. at the tempo of each note: 50 ms at ♩ = 120, 100 ms at ♩ = 60', changing.meanMs, Math.round((50 + 100 + 100) / 3));
     eq('2. no timing with fewer than three timed hits', E.timingOf(events.slice(0, 2), 120), null);
     eq('2. practice hits carry no offset, so no timing', E.summarizeSession(t, [{ tick: 1, kind: 'hit' }, { tick: 2, kind: 'hit' }, { tick: 3, kind: 'hit' }]).timing, undefined);
+    // A practice answer says how hard it was struck, for the results to draw: nothing is judged from it.
+    eq('2. how hard an answer was struck: one key, its velocity', E.struck([80]), { vel: 80 });
+    eq('2. …a chord, the mean, and each key', E.struck([60, 100, 80]), { vel: 80, vels: [60, 100, 80] });
+    eq('2. …nothing held, nothing said', E.struck([]), {});
+    eq('2. a dot a key: a chord\'s keys, one key\'s, none', [E.keyVelocities({ tick: 0, kind: 'hit', ...E.struck([60, 100]) }), E.keyVelocities({ tick: 0, kind: 'wrong', vel: 70 }), E.keyVelocities({ tick: 0, kind: 'miss' })], [[60, 100], [70], []]);
+    const answers = [[40], [60, 100], [90], [110, 120], [30], [75]].map((keys, i) => ({ tick: i * Q, kind: 'hit', scored: i !== 2, keys }));
+    const practised = withVel => [...answers.map(({ keys, ...e }) => ({ ...e, ...(withVel ? E.struck(keys) : {}) })), { tick: 6 * Q, kind: 'wrong', vel: 64 }];
+    eq('2. a practice session\'s record is the same whether or not its answers say how hard', E.summarizeSession(t, practised(true)), E.summarizeSession(t, practised(false)));
+    eq('2. …and has no dynamics judged: nothing is asked of a practice answer', E.summarizeSession(t, practised(true)).dynamics, undefined);
     const many = Array.from({ length: 9 }, (_, i) => ({ tick: i, kind: 'hit', scored: true }));
     eq('2. precision never above 100%', E.summarizeSession(t, many).precision, 1);
     eq('2. nothing to play: 0, not NaN', [E.summarizeSession({ ...t, notes: 0 }, []).precision, E.summarizeSession({ ...t, notes: 0 }, []).accuracy], [0, 0]);
@@ -283,6 +296,8 @@ eq('describeTiming', [E.describeTiming(4), E.describeTiming(-9), E.describeTimin
         eq(`6. "${junk}" is not an octave: the default`, R.rememberedSaxoTranspose(), R.SAXO_INPUT_TRANSPOSE_SEMITONES);
     }
     eq('6. the octaves offered: below, as written, above', [...R.SAXO_INPUT_TRANSPOSES], [12, 0, -12]);
+    eq('6. the saxophone\'s notation sizes offered: full, and three quarters of it', [[...R.SAXO_NOTATION_SIZES], R.SAXO_NOTATION_SIZE_KEY], [['100', '75'], 'midi-stroke-saxo-notation-size']);
+    eq('6. …three quarters until one is chosen, and that is one of those offered', [R.SAXO_NOTATION_SIZE_DEFAULT, R.SAXO_NOTATION_SIZES.includes(R.SAXO_NOTATION_SIZE_DEFAULT)], ['75', true]);
 
     // Storage that refuses (private mode): nothing thrown, the defaults.
     Object.defineProperty(globalThis, 'localStorage', { value: { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } }, configurable: true, writable: true });
@@ -291,6 +306,94 @@ eq('describeTiming', [E.describeTiming(4), E.describeTiming(-9), E.describeTimin
     eq('6. storage that refuses: nothing is thrown, and the defaults are read',
         [threw, R.rememberedPianoRange(), R.rememberedMode('piano'), R.rememberedHand(), R.rememberedSong('piano'), R.rememberedSaxoTranspose()],
         [false, null, 'standard', 'both', null, 12]);
+}
+
+// ------------------------------------------------------------ 7. the saxophone's breath
+{
+    const { B } = E;
+    const near = (label, got, want, by = 1e-6) => ok(label, got.length === want.length && got.every((g, i) => Math.abs(g - want[i]) <= by), `got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+
+    // In the log: kept with the session, emptied with it, set aside with it.
+    E.sessionPlaying(false, 0);
+    E.clearSessionLog(0);
+    E.takeFinishedSession();
+    E.logSessionBreath({ tick: 0, level: 0, fresh: true });
+    E.logSessionBreath({ tick: 100, level: 60 });
+    eq('7. the breath is kept in the order it came', E.sessionBreath().map(s => s.level), [0, 60]);
+    E.clearSessionLog(0);
+    eq('7. a clear empties it', E.sessionBreath().length, 0);
+    E.logSessionBreath({ tick: 5, level: 40, fresh: true });
+    E.logSessionBreath({ tick: 50, level: 80 });
+    const done = E.finishSession(0);
+    eq('7. the end of a session sets it aside with the events', done.breath, [{ tick: 5, level: 40, fresh: true }, { tick: 50, level: 80 }]);
+    eq('7. …and the next session starts with none', E.sessionBreath().length, 0);
+    E.logSessionBreath({ tick: 1, level: 9, fresh: true });
+    eq('7. …and what comes after is not the finished session\'s', [done.breath.length, E.takeFinishedSession().breath.length], [2, 2]);
+    E.clearSessionLog(0);
+
+    // A wait: the music stands still, and everything blown in it is one sample.
+    const wait = [];
+    for (const s of [{ tick: 0, level: 0, fresh: true }, { tick: 192, level: 90 }, { tick: 384, level: 0 }, { tick: 384, level: 0 }, { tick: 384.2, level: 30 }, { tick: 384, level: 70 }, { tick: 480, level: 110 }]) B.addBreath(wait, s);
+    eq('7. everything blown while the music waits is one sample: the level it moved on at', wait, [{ tick: 0, level: 0, fresh: true }, { tick: 192, level: 90 }, { tick: 384, level: 70 }, { tick: 480, level: 110 }]);
+    // Practice runs a moment past the note it waits at and is put back on it: what was kept past it goes.
+    const back = [];
+    for (const s of [{ tick: 0, level: 0, fresh: true }, { tick: 380, level: 88 }, { tick: 386, level: 90 }, { tick: 391, level: 89 }, { tick: 393.4, level: 91 }, { tick: 384, level: 90 }, { tick: 384, level: 0 }, { tick: 384, level: 70 }, { tick: 388, level: 71 }, { tick: 400, level: 69 }]) B.addBreath(back, s);
+    eq('7. the music put back a little: what was kept past there goes, and the note has its one sample', back, [{ tick: 0, level: 0, fresh: true }, { tick: 380, level: 88 }, { tick: 384, level: 70 }, { tick: 388, level: 71 }, { tick: 400, level: 69 }]);
+    eq('7. …one line still', B.breathLines(back, 4).length, 1);
+    const early = [];
+    for (const s of [{ tick: 393, level: 50, fresh: true }, { tick: 384, level: 60 }, { tick: 390, level: 62 }]) B.addBreath(early, s);
+    eq('7. …and a line that started past there starts there', early, [{ tick: 384, level: 60, fresh: true }, { tick: 390, level: 62 }]);
+    const two = [];
+    B.addBreath(two, { tick: 384, level: 50 });
+    B.addBreath(two, { tick: 384, level: 20, fresh: true });
+    eq('7. a fresh start at the same tick is kept apart', two.length, 2);
+    const many = [];
+    for (let i = 0; i <= B.BREATH_MAX; i++) B.addBreath(many, { tick: i, level: i % 100 });
+    ok('7. a session keeps so many samples and no more, the newest', many.length < B.BREATH_MAX && many.length >= 30000 && many[many.length - 1].tick === B.BREATH_MAX && many[0].fresh === true, `${many.length} kept, from tick ${many[0].tick}`);
+
+    // Where a message falls after the last: on, a little back, or somewhere else.
+    const tps = 384; // 120 quarter notes a minute
+    eq('7. the first message starts a line', B.placeBreath(null, 500, 1000, tps), { tick: 500, fresh: true });
+    eq('7. a message as far on as the time since: joined', B.placeBreath({ tick: 500, at: 1000 }, 500 + tps, 2000, tps), { tick: 500 + tps, fresh: false });
+    eq('7. a level held ten seconds, then a message: still joined', B.placeBreath({ tick: 500, at: 1000 }, 500 + 10 * tps, 11000, tps), { tick: 500 + 10 * tps, fresh: false });
+    eq('7. a tick a little behind the last — the music put back on the note it waits at — is joined', B.placeBreath({ tick: 393.4, at: 1000 }, 384, 1010, tps), { tick: 384, fresh: false });
+    eq('7. back a bar — a loop coming round — starts a new line', B.placeBreath({ tick: 1536, at: 1000 }, 768, 1010, tps), { tick: 768, fresh: true });
+    eq('7. on by four bars in a moment — a seek — starts a new line', B.placeBreath({ tick: 500, at: 1000 }, 500 + 3072, 1050, tps), { tick: 3572, fresh: true });
+    eq('7. waiting on a note (no tick gone by, however long) is joined', B.placeBreath({ tick: 384, at: 1000 }, 384, 31000, tps), { tick: 384, fresh: false });
+
+    // Lines to draw: steps, a point a pixel.
+    const held = B.breathLines([{ tick: 0, level: 100, fresh: true }, { tick: 400, level: 20 }, { tick: 800, level: 20 }], 4);
+    eq('7. a level held with nothing said is one flat line, and the change a step', held.length === 1 && held[0].filter(p => p.tick < 398).every(p => p.level === 100) && held[0].filter(p => p.tick > 402).every(p => p.level === 20), true);
+    ok('7. …of few points: a flat stretch is its two ends', held[0].length <= 6, `${held[0].length} points`);
+    eq('7. …from its first tick to its last', [held[0][0].tick, held[0][held[0].length - 1].tick], [0, 800]);
+    const fine = B.breathLines([{ tick: 0, level: 0, fresh: true }, { tick: 1, level: 40 }, { tick: 2, level: 80 }, { tick: 3, level: 120 }, { tick: 4, level: 120 }, { tick: 8, level: 120 }], 4);
+    near('7. messages closer than a pixel are its mean', fine[0].map(p => p.level), [60, 60, 120, 120]);
+    const ends = B.breathLines([{ tick: 0, level: 50, fresh: true }, { tick: 100, level: 0 }], 4);
+    eq('7. a line ends at the level last said', ends[0][ends[0].length - 1], { tick: 100, level: 0 });
+    const parts = B.breathLines([
+        { tick: 0, level: 10, fresh: true }, { tick: 100, level: 30 },
+        { tick: 2000, level: 60, fresh: true }, { tick: 2100, level: 60 },
+        { tick: 500, level: 90 }, { tick: 640, level: 90 },
+        { tick: 3000, level: 5, fresh: true },
+    ], 4);
+    eq('7. a new line at a fresh start and where the tick goes back; one sample alone draws nothing', parts.map(l => [l[0].tick, l[l.length - 1].tick]), [[0, 100], [2000, 2100], [500, 640]]);
+    const counted = B.breathLines([{ tick: 0, level: 77, fresh: true }, { tick: 50, level: 33 }, { tick: 300, level: 33 }], 4, 96);
+    eq('7. the count-in is left out: the piece starts at the level in force', [counted[0][0], counted[0][counted[0].length - 1]], [{ tick: 96, level: 33 }, { tick: 300, level: 33 }]);
+    eq('7. no samples, no lines', B.breathLines([], 4), []);
+    // The session is set aside a moment after the piece's end: what was said past it is not the piece's.
+    const over = B.breathLines([{ tick: 0, level: 80, fresh: true }, { tick: 380, level: 80 }, { tick: 418, level: 0 }], 4, 0, 400);
+    eq('7. past the piece\'s end: the level in force is drawn up to it, and what came after is left out', [over.length, over[0][0], over[0].at(-1)], [1, { tick: 0, level: 80 }, { tick: 400, level: 80 }]);
+    const after = B.breathLines([{ tick: 0, level: 80, fresh: true }, { tick: 300, level: 60 }, { tick: 410, level: 50, fresh: true }, { tick: 430, level: 90 }, { tick: 100, level: 40, fresh: true }, { tick: 200, level: 40 }], 4, 0, 400);
+    eq('7. …a line that starts past the end is not drawn, and joins nothing', after.map(l => [l[0].tick, l.at(-1).tick]), [[0, 300], [100, 200]]);
+
+    // Is there a breath to draw at all?
+    const stream = (levels) => levels.map((level, i) => ({ tick: i * 10, level, ...(i ? {} : { fresh: true }) }));
+    eq('7. a breath: a level that moves, and keeps being said', B.hasBreath(stream([0, 10, 30, 60, 80, 85, 80, 60, 30, 0])), true);
+    eq('7. nothing said: none', B.hasBreath([]), false);
+    eq('7. a controller that sends none — the level as play starts and stops, 0 — none', B.hasBreath(stream([0, 0, 0, 0])), false);
+    eq('7. one stray message: none', B.hasBreath(stream([0, 100, 100])), false);
+    eq('7. a pedal moved a few times: none', B.hasBreath(stream([0, 40, 80, 127, 64, 64])), false);
+    eq('7. a sensor at rest, a level or two of noise: none', B.hasBreath(stream([0, 1, 0, 2, 1, 0, 1, 2, 0, 1, 0, 2])), false);
 }
 
 if (fails.length) {

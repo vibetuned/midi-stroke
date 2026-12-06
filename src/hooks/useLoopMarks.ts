@@ -19,6 +19,10 @@ export interface LoopMarksLayout {
     staves: Array<{ top: number; bottom: number }>;
     /** Where the start sign goes: the stage, above the sticky clef strip. */
     overlay: PIXI.Container;
+    /** How much bare staff that strip has before the cursor, on the page, when
+     *  it is cut down to its clef and signatures (the saxophone's): the start
+     *  sign waits within it. Left out when the strip is a whole measure. */
+    room?: number;
 }
 
 export interface LoopMarks {
@@ -47,15 +51,18 @@ export interface LoopMarks {
  * the cursor when the page goes by the bar lines; by the notes a bar begins
  * a little past its line (the ⚙ setting "Cursor follows"), and the sign waits
  * that much before the cursor, on its own bar line, not on the bar's first
- * note.
+ * note. Never so far before it as to leave the strip's bare staff for its
+ * time signature (`room`): a bar that begins a long way past its line has the
+ * sign short of that line, which the strip hides.
  */
 export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null>, color: number): LoopMarks {
     const { loopRange } = useGame();
     const layoutRef = useRef<LoopMarksLayout | null>(null);
     const endRef = useRef<PIXI.Graphics | null>(null);
     const startRef = useRef<PIXI.Graphics | null>(null);
-    /** The start bar line on the page and its tick, or null when there is no range. */
-    const startAtRef = useRef<{ x: number; tick: number } | null>(null);
+    /** The start bar line on the page, its tick, and how wide the sign before
+     *  it is drawn; null when there is no range. */
+    const startAtRef = useRef<{ x: number; tick: number; width: number } | null>(null);
     const [layoutId, setLayoutId] = useState(0);
 
     const [api] = useState<LoopMarks>(() => ({
@@ -86,7 +93,9 @@ export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null
             if (!start || !layout || !at) return;
             // How far past its bar line the bar begins under the cursor.
             const lead = Math.max(0, layout.placeAt(at.tick) - at.x);
-            start.x = Math.max(scrollX + at.x * layout.scale, cursorX - lead * layout.scale);
+            // …as far as the strip has bare staff for the sign.
+            const back = layout.room === undefined ? lead : Math.min(lead, Math.max(0, layout.room - at.width));
+            start.x = Math.max(scrollX + at.x * layout.scale, cursorX - back * layout.scale);
         },
     }));
 
@@ -130,10 +139,11 @@ export function useLoopMarks(scrollContainerRef: RefObject<PIXI.Container | null
         if (startX !== undefined) {
             const dotX = -gap - dotR;
             const thinX = dotX - dotR - gap - thin;
-            start.rect(thinX - gap - thick, systemTop, thick, height).fill(color);
+            const thickX = thinX - gap - thick;
+            start.rect(thickX, systemTop, thick, height).fill(color);
             start.rect(thinX, systemTop, thin, height).fill(color);
             dots(start, dotX);
-            startAtRef.current = { x: startX, tick: loopRange.start };
+            startAtRef.current = { x: startX, tick: loopRange.start, width: -thickX };
         }
         // End :‖ — dots, thin, and the thick line over the bar line itself.
         const endX = xAt(loopRange.end);

@@ -148,6 +148,17 @@ TravelSax raised an octave uses one of the other two. The default is not written
 later change of it reaches everyone who never chose. The value is `saxoInputTranspose` in the game
 context, read by `useGameLogic`, By ear and `VirtualSaxo`.
 
+### Breath
+
+A wind controller says how hard it is blown as CC 2 (breath), CC 7 (the TravelSax's default),
+CC 11 (expression) or channel pressure; [midiInput.ts](../src/utils/midiInput.ts) reads all four
+as one level, 0–127. It goes two places: the **breath meter** beside the fingering chart (the
+state's `breath`), and, while a piece plays in Rhythm or Practice, the session's log
+([useBreathLog.ts](../src/hooks/useBreathLog.ts)), from which the results draw the breath through
+the whole piece ([breath.ts](../src/utils/breath.ts); [judging.md](judging.md) §4). A controller
+that sent two of the four with different values would have them interleaved; that has not been
+tried with one.
+
 ### Range
 Alto written range ≈ **B♭3–F6**. The curated first set (§2) is deliberately A4–E5, well inside both
 the instrument range and the basic fingering table, so no clamping/octave-folding is needed yet.
@@ -301,7 +312,39 @@ scripts/
 Fork `ScoreView` and:
 - Load the baked saxo MEI directly (no runtime adaptation).
 - Remove the grand-staff hand-overlay block (single staff → no midpoint).
-- Keep the sticky clef + minimap (still useful) or trim to taste.
+- Keep the minimap, and the sticky clef **cut down to the head of the staff**: the page as far
+  as its clef, key and time signature, then three staff spaces of bare staff before the cursor
+  (`measureStaffHead` in [scoreRaster.ts](../src/utils/scoreRaster.ts); `STRIP_LEAD_SPACES` and
+  `STRIP_ROOM_SPACES` in the view). The piano pins its whole count-in measure. At this view's
+  size — a staff space is 25 px of the page, against the piano's 11 — that measure and the margin
+  beside it took about half the score's width, and left a tablet one bar of music to read ahead.
+  - The strip is the page from half a staff space before the staff to a column just past the
+    signs where nothing but the staff lines is drawn, then one column of the strip's own pixels
+    drawn out to the cursor, with the background painted behind both. The count-in's rest, which
+    stood in that stretch, is not shown. The page drawn a second time from that column, a pixel
+    of it stretched, left a seam in the staff lines, and at a device pixel ratio that is not a
+    whole number a change in their weight.
+- **The notation's size** is the ⚙ setting *Notation size* (`saxoNotationSize`, remembered as
+  `midi-stroke-saxo-notation-size`; `SaxoNotationSize` in [remembered.ts](../src/utils/remembered.ts)):
+  **100 %**, the page scaled to fill the band's height (twice its raster at most), or **75 %** of
+  that, which is how it comes (`SAXO_NOTATION_SIZE_DEFAULT`; a device that chose 100 % keeps it).
+  It multiplies the one scale everything on the page goes by — the slices, the strip, the
+  cursor's width, the loop's signs, the metronome's span — and the staff stays in the middle of
+  its band. Smaller, about half as much music again fits ahead of the cursor: *Pop Goes the
+  Weasel* 1.43 → 2.18 bars at 1366 × 1024, the Czerny Op. 824 No. 1 0.98 → 1.54.
+  - The load reads it through a ref (`notationSizeRef`): `processSvgToPixi` is called as it was at
+    the first render.
+  - Changed with a score up, the page is laid out again from the SVG and timemap kept at load
+    (`loadedRef`; `processSvgToPixi(…, again)`), with no `loadTimemap` and no `seek(0)`: the
+    music keeps its place and plays on, the session's log is untouched, and the loop's signs and
+    By ear's veil are drawn again when the page is attached.
+  - Each laying-out takes a number (`layoutRunRef`), and one that another has overtaken while its
+    image loaded stops there: two in flight would otherwise both put their sprites on the page.
+  - The bare staff is the room of a loop's start sign, 1.8 staff spaces wide: `room` in
+    [useLoopMarks.ts](../src/hooks/useLoopMarks.ts) keeps the sign inside it when *Cursor
+    follows: notes* would have it wait further before the cursor than that.
+  - No clef found in the first measure, or a strip that would come out no narrower: the whole
+    measure, as on the piano.
 - Bump Verovio `scale` (single staff has vertical room; ~80–90 like drums).
 - **Main porting detail:** the piano view assumes the score spans the full `window.innerWidth`
   (fixed-cursor X, drag bounds, scroll math all use `window.innerWidth`). In the saxo layout the

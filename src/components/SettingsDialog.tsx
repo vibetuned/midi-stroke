@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { TEMPO_MAX, TEMPO_MIN, useGame } from '../context/game';
 import { useMobileLayout } from '../hooks/useMobileLayout';
 import { usePlayToggle } from '../hooks/usePlayToggle';
-import { SAXO_INPUT_TRANSPOSES } from '../utils/remembered';
+import { SAXO_INPUT_TRANSPOSES, SAXO_NOTATION_SIZES, type SaxoNotationSize } from '../utils/remembered';
 import type { TempoMap } from '../utils/tempo';
 import { SCROLL_ANCHORS, type ScrollAnchor } from '../utils/placeMeasures';
 import { cardIconStyle, cardStyle, cardTitleStyle, closeStyle } from './dialogStyles';
@@ -19,7 +19,8 @@ import { LatencyCalibration } from './games/LatencyCalibration';
  * playing: the mode, the hands, reset and play, the loop. Cards as in the 🎧
  * playback panel (dialogStyles.ts): what each does is in its title, on hover.
  * Each instrument adds what is its own: the piano, its keyboard's range, to
- * calibrate again; the saxophone, the octave its controller sends. And the
+ * calibrate again; the saxophone, the octave its controller sends and how
+ * large its notation is drawn. And the
  * device's delay, measured by playing along to clicks (games/latency.ts): what
  * the judge takes off a key's time before it says early or late.
  */
@@ -59,7 +60,7 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         isMetronomeMuted, setMetronomeMuted, visualMetronome, setVisualMetronome,
         countIn, setCountIn, midiStartAnywhere, setMidiStartAnywhere, pauseOnScroll, setPauseOnScroll,
         tempo, setTempo, scoreTempo, tempoLock, instrument,
-        pianoRange, setPianoRange, saxoInputTranspose, setSaxoInputTranspose, isPlaying,
+        pianoRange, setPianoRange, saxoInputTranspose, setSaxoInputTranspose, saxoNotationSize, setSaxoNotationSize, isPlaying,
         stepsRestart, setStepsRestart, scrollAnchor, setScrollAnchor,
     } = useGame();
     const togglePlay = usePlayToggle();
@@ -235,6 +236,30 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             )
             : null;
 
+    // The saxophone's single staff is drawn large: smaller, more bars fit ahead of the cursor.
+    const size = instrument === 'saxo'
+        ? (
+            <div title="How large the notes are drawn. At 100 % the staff fills its band of the screen, which leaves a bar or two ahead of the cursor; at 75 %, as it comes, there is about half as much music again to read ahead." style={cardStyle(false)}>
+                <span style={cardIconStyle} aria-hidden="true">🔍</span>
+                <span style={{ ...cardTitleStyle, flex: 1, minWidth: 0 }}>Notation size</span>
+                <span role="radiogroup" aria-label="How large the notation is drawn" style={{ display: 'flex', gap: '0.3rem', flexShrink: 0 }}>
+                    {SAXO_NOTATION_SIZES.map(choice => (
+                        <button
+                            key={choice}
+                            role="radio"
+                            aria-checked={saxoNotationSize === choice}
+                            onClick={() => setSaxoNotationSize(choice)}
+                            title={SAXO_SIZE_TITLE[choice]}
+                            style={chipStyle(saxoNotationSize === choice)}
+                        >
+                            {choice} %
+                        </button>
+                    ))}
+                </span>
+            </div>
+        )
+        : null;
+
     return (
         <div
             style={{
@@ -262,11 +287,11 @@ const SettingsDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 {phone
                     ? (
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
-                            <div style={columnStyle}>{sound}{tempoCard}{wave}{follow}{timing}</div>
+                            <div style={columnStyle}>{sound}{tempoCard}{wave}{follow}{size}{timing}</div>
                             <div style={columnStyle}>{count}{midStart}{scroll}{stepsAgain}{own}</div>
                         </div>
                     )
-                    : <div style={columnStyle}>{sound}{tempoCard}{count}{midStart}{scroll}{follow}{stepsAgain}{wave}{timing}{own}</div>}
+                    : <div style={columnStyle}>{sound}{tempoCard}{count}{midStart}{scroll}{follow}{size}{stepsAgain}{wave}{timing}{own}</div>}
             </div>
             {calibrating && (
                 <div onClick={e => e.stopPropagation()}>
@@ -303,6 +328,12 @@ const SAXO_OCTAVE_TITLE: Record<number, string> = {
     12: 'The controller sends the octave below the staff — a TravelSax does.',
     0: 'The controller sends the notes as they are written on the staff.',
     [-12]: 'The controller sends the octave above the staff.',
+};
+
+/** The saxophone's notation sizes (utils/remembered.ts SaxoNotationSize). */
+const SAXO_SIZE_TITLE: Record<SaxoNotationSize, string> = {
+    100: 'Full size: the staff fills its band of the screen — larger notes, a bar or two ahead of the cursor.',
+    75: 'Three quarters of that, as it comes: about half as much music again fits ahead of the cursor.',
 };
 
 /** A setting that is on or off: a card with its icon, its name and a switch; what it does on hover. */

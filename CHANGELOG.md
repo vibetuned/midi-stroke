@@ -57,6 +57,27 @@ published or released any more without the lint, the build and every check passi
     struck, with a line through the playing that rises through a crescendo and falls through a
     diminuendo, and what the score asks behind it, dashed: flat from marking to marking, sloping
     under a hairpin. (Hairpins are drawn, not yet counted: the judging goes by the markings.)
+    - The strip is there after **Practice** too, on bars of its own: a Practice answer now says
+      how hard it was struck — each key of a chord, one dot over another — and stands at the note
+      it was waited for at, however long the wait. Nothing is judged from it: Practice asks for
+      the notes, and its record is what it was. On any instrument whose velocities vary; one that
+      says the same velocity for every key has no strip, as in Rhythm.
+  - **Breath**, on the saxophone ([src/utils/breath.ts](src/utils/breath.ts)): with a controller
+    that says how hard it is blown — CC 2, 7 or 11, or channel pressure — the strip under the wave
+    is the breath through the whole piece, not a dot per key: the attack of each note, how evenly
+    it was held, how it was let go, with what the score asks dashed behind. It is there after
+    **Practice** too, on bars of its own. Practice waits for each note, and the waiting takes no
+    room: what is drawn is the breath while the music moved, and at each note the level it moved
+    on at.
+    - The messages are steps — a level held sends nothing — so each stands until the next: a held
+      level is a flat line and a change a step. They are kept at the tick the player was at, the
+      one the judge puts their keys at; a seek, or a loop coming round, starts a new line.
+    - Nothing is judged from it and nothing is stored: the *Dynamics* number still goes by the
+      keys' velocities, and the breath belongs to the results of the session just played.
+    - A controller that sends no breath keeps the strip of velocities, and so does a stray
+      message or a few: a breath is a level that moves and keeps being said.
+      The piano and the drums are as they were: a keyboard's aftertouch and its volume pedal are
+      the same messages, and are not kept.
 - **A pressed key is coloured by what the judge said of that press.** The keyboard used to colour
   it from the landing glow's own window, which could call a key right that the judge had found
   late.
@@ -71,6 +92,12 @@ published or released any more without the lint, the build and every check passi
 
 ### Practice that reacts
 
+- **The hands, beside ↺ Replay** (piano): the results at the end of a piece carry the same
+  **L / L+R / R** as the play bar, directly left of ↺ Replay — the right hand done, the left is one
+  press away, or both together. It is the one choice of hands, set as it is pressed and
+  remembered; whatever the results start next plays with it: ↺ Replay, and Rhythm, ⟲ Loop and Play
+  next beside it. The header keeps saying which hands the session shown was played with. One
+  control now, in both places ([src/components/HandSelector.tsx](src/components/HandSelector.tsx)).
 - **▤ Steps** (piano and saxophone): the piece cut into steps of about four bars, each looping
   until it is played cleanly — every note, no wrong key — then the music stops, the next step is
   put in its place and counted in; after the last, the whole piece. **A cut never falls inside a
@@ -174,10 +201,40 @@ published or released any more without the lint, the build and every check passi
     brings less, and in 36 of the 468 scores it is worse than the bar lines on one count or the
     other — the mean in 24, by up to 0.6 of a notehead; the furthest note in 31, by up to 1.2.
     They are 27 drum patterns, 6 jazz licks and 3 English folk tunes.
-  - The bar lines themselves are where they were: the clef strip and the loop's signs go by them.
-    A loop's start sign, which waits by the cursor while the loop plays, waits on its own bar
+  - The bar lines themselves are where they were, and the loop's signs go by them; the clef strip
+    is the same under both. A loop's start sign, which waits by the cursor while the loop plays, waits on its own bar
     line: by the notes that is half the clearance before the cursor, not on the bar's first note
     ([src/hooks/useLoopMarks.ts](src/hooks/useLoopMarks.ts)).
+- **The saxophone's clef strip is cut down to its clef and signatures**, and there is more music
+  to read ahead of the cursor. The strip pinned at the left of the score was the whole count-in
+  measure — the page's margin, the clef, key and time signature, the count-in's rest and the empty
+  staff after it — and at the saxophone's size it left about one bar to read ahead on an iPad. It
+  is now the page as far as its time signature, then three staff spaces of empty staff before the
+  cursor ([src/utils/scoreRaster.ts](src/utils/scoreRaster.ts) `measureStaffHead`): 134 page px
+  narrower on 72 of the 73 bundled scores (372 → 238 on most), 75 on the other. This leaves the
+  size of the notes alone (that is the entry after this one); the piano and the drums are as they
+  were.
+  - *Pop Goes the Weasel* at five window sizes: the strip and the margin beside it were 45–56 % of
+    the score's width and are 32–39 %. Bars ahead of the cursor, before and after: 1.04 → 1.43 at
+    1366 × 1024 and 1.21 → 1.60 at 1194 × 834 (iPads), 1.56 → 1.95 at 1480 × 924, 1.62 → 2.01 at
+    1600 × 1000, 1.55 → 1.94 on a phone at 844 × 390.
+  - A score of wide bars still shows about one. The saxophone's Czerny Op. 824 No. 1 — three
+    sharps, 4/4 — has 0.98 of a bar ahead at 1366 × 1024 and 1.10 at 1194 × 834; a jazz lick 1.40
+    and 1.54. What is left is the size of the notation. (These figures are at 100 %.)
+  - The empty staff is the room of a loop's start sign, which is kept inside it. By the notes the
+    sign waits before the cursor by as much as its bar begins past its bar line — about a staff
+    space at most in 1657 of the saxophone's 1659 bundled bars; the other two, in *British
+    Grenadiers*, begin three spaces past, and would have put it on the time signature.
+  - A score with no clef to find keeps the whole measure.
+- **The saxophone's notation is drawn at three quarters of the size it was**, and ⚙ → **Notation
+  size** chooses: *75 %*, as it comes, or *100 %*, as it was. The single staff used to be drawn
+  to fill its band of the screen; at three quarters of that, about half as much music again fits
+  ahead of the cursor. Bars ahead at 100 % and at 75 %, *Pop Goes the Weasel*: 1.43 → 2.18 at
+  1366 × 1024, 1.60 → 2.40 at 1194 × 834, 2.01 → 2.95 at 1600 × 1000, 1.94 → 2.86 on a phone at
+  844 × 390; the Czerny: 0.98 → 1.54 at 1366 × 1024, 1.10 → 1.72 at 1194 × 834. The choice is
+  remembered on the device. Changed part-way through a piece, the page is laid out again where it
+  stands: the music keeps its place — and plays on, if it was playing — and what was played is
+  kept ([src/components/saxo/SaxoScoreView.tsx](src/components/saxo/SaxoScoreView.tsx)).
 
 ### Offline, and when something breaks
 
@@ -221,8 +278,8 @@ published or released any more without the lint, the build and every check passi
   staccato and slurs in the timemap), `check:progress` (export, import, merging), `check:import`
   (MusicXML, `.mxl`, parts, a transposing part, ZIPs), `check:steps` (the cuts, the bars to go back
   to, the tempo ramp), `check:curriculum`, `check:scroll` (where the page stands under the cursor,
-  by the bar lines and by the notes). `check:session` covers the record made from the log and
-  what is remembered; `check:metronome`, where the click falls.
+  by the bar lines and by the notes). `check:session` covers the record made from the log, what
+  is remembered and the saxophone's breath; `check:metronome`, where the click falls.
 - `esbuild` and `@xmldom/xmldom`, which the checks import, are declared; xmldom is 0.8.15, the
   0.8 line's current release — 0.8.11 to 0.8.14 are marked as having critical issues.
 - `check:groove --quick` checks its one take in ten against a bound of its own (2% of strokes lost

@@ -20,7 +20,8 @@ device. For another keyboard, ⚙ → *Keyboard* shows the range it has and
 ## Hand selection
 
 The two staves map to hands: treble = right, bass = left. The **L / R /
-both** toggle in the play controls:
+both** toggle in the play controls — and, at the end of a piece, beside the
+results' **↺ Replay**, for playing it again with the other hand or with both:
 
 - dims the inactive staff on the score,
 - stops its notes from being expected (both for scoring and for practice

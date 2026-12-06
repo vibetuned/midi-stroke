@@ -127,3 +127,18 @@ export function rememberSaxoTranspose(semitones: number): void {
     // The default is not written down, so a later change of it reaches everyone who never chose.
     write(SAXO_TRANSPOSE_KEY, semitones === SAXO_INPUT_TRANSPOSE_SEMITONES ? null : String(semitones));
 }
+
+// ------------------------------------------------- the saxophone's notation size
+
+/**
+ * How large the saxophone's notation is drawn, as a percentage of the size
+ * that fills its band of the screen (components/saxo/SaxoScoreView.tsx).
+ * Smaller, more bars fit ahead of the cursor: a single staff at full size
+ * leaves a tablet a bar or two to read, so three quarters of it is how it
+ * comes. A ⚙ setting, kept by the context (context/GameContext.tsx,
+ * `midi-stroke-saxo-notation-size`): a device that chose full size keeps it.
+ */
+export type SaxoNotationSize = '100' | '75';
+export const SAXO_NOTATION_SIZES: readonly SaxoNotationSize[] = ['100', '75'];
+export const SAXO_NOTATION_SIZE_DEFAULT: SaxoNotationSize = '75';
+export const SAXO_NOTATION_SIZE_KEY = 'midi-stroke-saxo-notation-size';

@@ -14,11 +14,18 @@ E♭ alto, exactly as a saxophonist reads them.
 The score scrolls on the right; on the left, a minimalist full-key
 saxophone shows **the fingering for the current note**: keys to press glow,
 keys to release show red, and the note name sits right above the chart.
+The clef, key and time signature stay at the left of the score, and the
+music runs under the cursor beside them. The staff is drawn at three quarters
+of the size that would fill its band, so there is more music to read ahead;
+⚙ → *Notation size* → **100 %** draws it larger, with about a third less
+ahead of the cursor.
 
 - **Mirror toggle (⇄)** — by default the sax is mirrored, the way you see
   your own hands looking down; toggle for a front-facing chart.
 - **Breath meter** — a live column showing your breath level, read from the
-  controller (CC 2 / 7 / 11 or channel pressure).
+  controller (CC 2 / 7 / 11 or channel pressure). At the end of a piece, in
+  Rhythm and in Practice, the [results](../../getting-started/#at-the-end-of-a-piece)
+  draw your breath through the whole of it.
 
 ## Live key display (no breath needed)
 

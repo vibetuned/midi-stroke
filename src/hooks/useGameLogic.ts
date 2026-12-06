@@ -6,7 +6,7 @@ import { useMidiNotes } from './useMidi';
 import { getMidiState, type MidiNote } from '../utils/midiInput';
 import { useDrumMap } from './useDrumMap';
 import { drumScorePosition, inputAnswersPad, inputScorePitch } from '../utils/drumMap';
-import { logSessionEvent, logSessionRelease, onSessionEnding, type SessionEvent } from '../utils/sessionLog';
+import { logSessionEvent, logSessionRelease, onSessionEnding, struck, type SessionEvent } from '../utils/sessionLog';
 import { heardTicks, heardTicksPerSecond, playedTicks } from '../utils/playClock';
 import { HIT_WINDOW_SEC, RhythmJudge, judgeOnsets } from '../utils/rhythmJudge';
 import { useFinishSession } from './useFinishSession';
@@ -219,7 +219,8 @@ export function useGameLogic(): GameLogicState {
 
         const firstAttempt = !groupWrongedRef.current;
         groupWrongedRef.current = false;
-        if (selectedSong) count(selectedSong, 'practice', { tick: heardTicks(), kind: 'hit', scored: firstAttempt });
+        // One hit for the answer, with how hard its keys were struck: nothing is judged from that, it is drawn.
+        if (selectedSong) count(selectedSong, 'practice', { tick: heardTicks(), kind: 'hit', scored: firstAttempt, ...struck(held.map(d => d!.velocity)) });
         resumePractice();
     };
 

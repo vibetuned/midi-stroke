@@ -122,6 +122,53 @@ export function measureStaffLines(hiddenDiv: HTMLElement, svgTop: number): Array
     return staves.sort((a, b) => a.top - b.top);
 }
 
+/**
+ * The head of the staff on the page — its clef, key signature and time
+ * signature — for a sticky clef strip that shows those and no more: `left`,
+ * where the staff lines begin, and `cut`, a place just past the last of the
+ * signs where the page is nothing but staff lines from top to bottom (so that
+ * one column of it, drawn wide, is more staff). Page pixels from the SVG's
+ * left edge.
+ *
+ * Whatever reaches past the signs — a tempo marking set over them — is taken
+ * with them, so nothing is cut through. Null when the first measure has no
+ * clef, or no such place before whatever comes next.
+ */
+export function measureStaffHead(hiddenDiv: HTMLElement, svgLeft: number): { left: number; cut: number } | null {
+    const first = hiddenDiv.querySelector('.system .measure');
+    if (!first) return null;
+    // What is drawn, shape by shape: a group with nothing in it (a key
+    // signature of no sharps) has no box worth the name.
+    const box = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 ? { left: r.left - svgLeft, right: r.right - svgLeft } : null;
+    };
+    const drawn = (els: Iterable<Element>) => [...els].map(box).filter(b => b !== null);
+    const lines = new Set<Element>(first.querySelectorAll(':scope > .staff > path'));
+    const shapes = [...first.querySelectorAll('path, use, text, rect, ellipse, circle, polygon, polyline, line')].filter(el => !lines.has(el));
+    const signs = drawn(shapes.filter(el => el.closest('.clef, .keySig, .meterSig')));
+    if (!first.querySelector('.clef') || signs.length === 0) return null;
+
+    const staff = drawn(lines);
+    const left = staff.length ? Math.min(...staff.map(b => b.left)) : first.getBoundingClientRect().left - svgLeft;
+    const all = drawn(shapes);
+    // Past the signs, and past anything that reaches over their end.
+    let clear = Math.max(...signs.map(b => b.right));
+    for (let moved = true; moved;) {
+        moved = false;
+        for (const b of all) {
+            if (b.left < clear && b.right > clear) { clear = b.right; moved = true; }
+        }
+    }
+    const next = Math.min(...all.filter(b => b.left >= clear).map(b => b.left));
+    const room = (isFinite(next) ? next : clear) - clear;
+    if (room < MIN_CLEAR_PX) return null;
+    return { left, cut: clear + Math.min(room / 2, MIN_CLEAR_PX * 2) };
+}
+
+/** The least clear staff there must be after the signs for a strip to end there. */
+const MIN_CLEAR_PX = 4;
+
 /** Width of a rendered notehead on the page (in SVG pixels), or a fallback
  *  derived from the staff line spacing (~1.35 staff spaces). */
 export function measureNoteheadWidth(

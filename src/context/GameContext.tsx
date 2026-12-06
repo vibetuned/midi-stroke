@@ -13,6 +13,7 @@ import { useAccompanimentFor } from '../hooks/useAccompaniment';
 import {
     rememberHand, rememberMode, rememberPianoRange, rememberSaxoTranspose, rememberSong,
     rememberedHand, rememberedMode, rememberedPianoRange, rememberedSaxoTranspose,
+    SAXO_NOTATION_SIZES, SAXO_NOTATION_SIZE_DEFAULT, SAXO_NOTATION_SIZE_KEY, type SaxoNotationSize,
 } from '../utils/remembered';
 
 /** Where playback sends notes; remembered across sessions. */
@@ -134,6 +135,7 @@ export const GameProvider: React.FC<{
         setSaxoInputTransposeState(semitones);
         rememberSaxoTranspose(semitones);
     }, []);
+    const [saxoNotationSize, setSaxoNotationSize] = useStoredChoice<SaxoNotationSize>(SAXO_NOTATION_SIZE_KEY, SAXO_NOTATION_SIZES, SAXO_NOTATION_SIZE_DEFAULT);
     // The piece last played here, for the song picker to offer again.
     useEffect(() => {
         if (selectedSong && instrument !== 'theory') rememberSong(instrument, selectedSong);
@@ -316,6 +318,8 @@ export const GameProvider: React.FC<{
             setHandSelection,
             saxoInputTranspose,
             setSaxoInputTranspose,
+            saxoNotationSize,
+            setSaxoNotationSize,
             loopRange,
             setLoopRange,
             playLoop,

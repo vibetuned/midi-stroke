@@ -153,17 +153,25 @@ When a piece plays to its end, its results open:
   where it played nothing, an orange ring where a note went unplayed. A dot in
   a trough is on the beat; on the slope before it, early; after it, late.
   Scroll it, or click the strip above to go to a part.
-- **Dynamics** (Rhythm) — under the wave, on the same bars: how hard each key
-  was struck, higher for louder, with a line through them that rises through
-  a crescendo and falls through a diminuendo. Where the score has dynamics,
-  what it asks is drawn behind as a dashed line — flat from marking to
-  marking, sloping under a hairpin. Compare the shape, not the height: every
-  keyboard is loud in its own way.
+- **Dynamics** (Rhythm and Practice) — how hard each key was struck, higher
+  for louder, with a line through them that rises through a crescendo and
+  falls through a diminuendo. After Rhythm it is under the wave, on the same
+  bars; after Practice, on bars of its own, each key at the note it answered.
+  Where the score has dynamics, what it asks is drawn behind as a dashed line
+  — flat from marking to marking, sloping under a hairpin. Compare the shape,
+  not the height: every keyboard is loud in its own way.
+- **Breath** (saxophone, Rhythm and Practice) — with a wind controller that
+  reports your breath, the strip is how hard you were blowing through the
+  whole piece: the attack of each note, how evenly you held it, how you let it
+  go. Practice waits for each note, and the waiting is left out. Without
+  breath from the controller, it is the dots of *Dynamics*, as on the piano.
 - **⟲ Loop bars…** goes back to where the mistakes were thickest, on a loop.
 - **↺ Replay** plays the piece again, count-in and all; **Play next** opens the
   next piece of the collection and starts it once it has loaded. After a
   Practice session, **Rhythm** switches to Rhythm and plays the piece again,
   timed.
+- On the piano, **L / L+R / R** stands beside ↺ Replay: choose the other hand,
+  or both, and play again. It is the same choice as in the play controls.
 
 A drum pattern loops on, so it has no end to show — each time round is kept as
 a session of its own; *By ear* keeps its own results.
@@ -204,6 +212,9 @@ Four more are not switches:
 - **Controller plays** (saxophone) — which octave your controller sends for a
   note on the staff: **8vb** (a TravelSax, the default), **as written**, or
   **8va**.
+- **Notation size** (saxophone) — **75 %**, as it comes, or **100 %**, which
+  fills the score's band of the screen: larger notes, and about a third less
+  music ahead of the cursor. You can change it part-way through a piece.
 
 ## Moving your progress
 

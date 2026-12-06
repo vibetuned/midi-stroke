@@ -78,8 +78,13 @@ bass**. `handSelection` is `'right' | 'left' | 'both'` and filters notes everywh
 - `useGameLogic()` expected-note computation and rhythm hit detection.
 - `ScoreView` dims the inactive staff with a translucent overlay.
 
-The L / R / L+R toggle lives in [PlayControls.tsx](../src/components/PlayControls.tsx), gated on
-`instrument === 'piano'`.
+The L / R / L+R toggle is [HandSelector.tsx](../src/components/HandSelector.tsx), gated on
+`instrument === 'piano'` in the two places it stands: the play bar
+([PlayControls.tsx](../src/components/PlayControls.tsx)) and, at the end of a piece, directly left of
+the results' ↺ Replay ([SessionResults.tsx](../src/components/SessionResults.tsx)). Both set the one
+`handSelection` as they are pressed — not when the piece next starts: a change of hands takes the
+piece back to its start (the reset in `PlayControls`), and a start made in the same moment would be
+undone by it.
 
 ---
 

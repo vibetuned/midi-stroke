@@ -9,7 +9,7 @@ import * as PIXI from 'pixi.js';
 import { LoopRangeSelector } from '../LoopRangeSelector';
 import { useEarVeil } from '../../hooks/useEarVeil';
 import { useLoopMarks } from '../../hooks/useLoopMarks';
-import { loadSvgImage, measureNoteheadLefts, measureNoteheadWidth, measureNoteLefts, measureStaffLines, sliceToSprites } from '../../utils/scoreRaster';
+import { loadSvgImage, measureNoteheadLefts, measureNoteheadWidth, measureNoteLefts, measureStaffHead, measureStaffLines, sliceToSprites } from '../../utils/scoreRaster';
 import { globalXToTick, placeScore, tickToGlobalX, type Placed, type PlacedMeasure, type ScrollAnchor } from '../../utils/placeMeasures';
 import { expandRepeats } from '../../utils/expandRepeats';
 import { cursorTicks, VisualMetronome } from '../../utils/visualMetronome';
@@ -27,6 +27,15 @@ const CURSOR_HEX = 0xd4a017;
 const EAR_SCROLL_EASE_MS = 140;
 
 const LOADING_STEPS = ['Loading Score...', 'Rendering SVG...', 'Slicing Textures...'];
+
+/** The sticky clef strip, in staff spaces: the page's margin kept before the
+ *  staff, and the empty staff between the signs and the cursor. That is the
+ *  room of the loop's start sign (hooks/useLoopMarks.ts): 1.8 wide, and by the
+ *  notes it waits before the cursor by as much as its bar begins past its bar
+ *  line — a staff space or so in the bundled scores — and no further than
+ *  this room has. */
+const STRIP_LEAD_SPACES = 0.5;
+const STRIP_ROOM_SPACES = 3;
 
 /**
  * Single-staff score view for the Saxo app. Forked from PianoScoreView, with two
@@ -74,7 +83,7 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
     const scrollPause = useScrollPause();
     const scrollPauseRef = useRef(scrollPause);
     // Shown or not (the ∿ button by the transport); read by the ticker, which is registered once.
-    const { visualMetronome, scrollAnchor } = useGame();
+    const { visualMetronome, scrollAnchor, saxoNotationSize } = useGame();
     const metronomeOnRef = useRef(visualMetronome);
     useEffect(() => { metronomeOnRef.current = visualMetronome; }, [visualMetronome]);
     // The page placed both ways (utils/placeMeasures.ts), and the one the ⚙ settings choose: changed
@@ -90,6 +99,13 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
     }, [scrollAnchor]);
     const totalWidthRef = useRef<number>(0);
     const scaleRef = useRef<number>(1);
+    // How large the notation is drawn (⚙ settings; utils/remembered.ts SaxoNotationSize): read
+    // where the page is laid out, which the load calls as it was at the first render.
+    const notationSizeRef = useRef(saxoNotationSize);
+    // The score on the page — what the hidden SVG holds — to lay out again at another size.
+    const loadedRef = useRef<{ svg: string; timemap: TimemapData } | null>(null);
+    // Each laying-out, numbered: one that another has overtaken stops where it is.
+    const layoutRunRef = useRef(0);
 
     // Minimap state + refs
     const [tickPositions, setTickPositions] = useState<number[]>([]);
@@ -355,6 +371,7 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
 
                     if (hiddenSvgRef.current) {
                         hiddenSvgRef.current.innerHTML = svgData;
+                        loadedRef.current = { svg: svgData, timemap: timemapData };
                         requestAnimationFrame(() => {
                             if (hiddenSvgRef.current) {
                                 processSvgToPixi(svgData, hiddenSvgRef.current, timemapData);
@@ -378,8 +395,15 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [toolkit, loadTimemap, selectedSong]);
 
-    const processSvgToPixi = async (svgString: string, hiddenDiv: HTMLDivElement, timemapData: TimemapData) => {
+    /**
+     * The page, from the score's SVG: measured, placed in time, cut into
+     * sprites, with its clef strip. `again`: the score that is already up,
+     * laid out anew — the notation's size was changed — and left where it is:
+     * the music keeps its place, and plays on if it was playing.
+     */
+    const processSvgToPixi = async (svgString: string, hiddenDiv: HTMLDivElement, timemapData: TimemapData, again = false) => {
         if (!appRef.current) return;
+        const run = ++layoutRunRef.current;
         setLoadingMsg('Slicing Textures...');
         const measures = Array.from(hiddenDiv.querySelectorAll('.system .measure'));
         if (measures.length === 0) {
@@ -428,7 +452,23 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
         measureDataRef.current = mData;
         writtenDataRef.current = written;
 
-        stickyWidthRef.current = mData[0].width + 25;
+        // The sticky clef strip, in page pixels: how wide it is — the cursor
+        // stands at its right edge — and what of the page it shows.
+        //
+        // The head of the staff and no more: clef, key signature, time
+        // signature, then empty staff before the cursor, room for the loop's
+        // start sign (hooks/useLoopMarks.ts). At this size the whole count-in
+        // measure — the page's margin, the signs, a rest and the empty staff
+        // after it — took half the width of the score, and left a tablet
+        // about one bar of music to read ahead.
+        const whole = mData[0].width + 25;
+        const head = measureStaffHead(hiddenDiv, svgOuterBBox.left);
+        const space = staves.length ? (staves[0].bottom - staves[0].top) / 4 : 0;
+        const from = head ? Math.max(0, head.left - STRIP_LEAD_SPACES * space) : 0;
+        const width = head ? head.cut - from + STRIP_ROOM_SPACES * space : whole;
+        // Never wider than the measure it was; that measure when there is no head to find.
+        const stripHead = head && space > 0 && width < whole ? { from, cut: head.cut } : null;
+        stickyWidthRef.current = stripHead ? width : whole;
         totalWidthRef.current = svgOuterBBox.width;
 
         // Minimap: per-measure boundary percentages + total tick range.
@@ -459,12 +499,15 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
         }
 
         const img = await loadSvgImage(svgString);
+        // Overtaken while the image loaded — another piece, or another size: that one draws the page.
+        if (run !== layoutRunRef.current || !appRef.current) return;
 
         const TEXTURE_HEIGHT = Math.max(200, img.height || 1000);
         const totalW = Math.max(1, img.width || totalWidthRef.current);
 
-        // Single staff has vertical room — allow a larger scale-up than the piano.
-        const scaleFactor = Math.min(2, appRef.current.screen.height / TEXTURE_HEIGHT);
+        // Single staff has vertical room — allow a larger scale-up than the piano —
+        // and the ⚙ setting may draw it smaller, for more bars ahead of the cursor.
+        const scaleFactor = Math.min(2, appRef.current.screen.height / TEXTURE_HEIGHT) * (Number(notationSizeRef.current) / 100);
         scaleRef.current = scaleFactor;
         cursorWidthRef.current = Math.max(10, noteheadSvgW * scaleFactor);
 
@@ -489,6 +532,30 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
         const stickyCtx = stickyCanvas.getContext('2d');
         if (stickyCtx) {
             stickyCtx.scale(res, res);
+            if (stripHead) {
+                // The page as far as its signs, on whole pixels of the raster…
+                const px = (v: number) => Math.round(v * res) / res;
+                const from = px(stripHead.from);
+                const shown = px(stripHead.cut) - from;
+                stickyCtx.drawImage(img, from, 0, shown, TEXTURE_HEIGHT, 0, 0, shown, TEXTURE_HEIGHT);
+                // …then one column of those pixels, bare staff, drawn out to
+                // the cursor: the strip's own, so the staff lines keep their
+                // weight where the two meet. (The page drawn again from there,
+                // a pixel of it stretched, comes out a different weight when
+                // the raster is not a whole number of pixels to the page's.)
+                const edge = Math.round(shown * res);
+                stickyCtx.save();
+                stickyCtx.setTransform(1, 0, 0, 1, 0, 0);
+                stickyCtx.imageSmoothingEnabled = false;
+                stickyCtx.clearRect(edge - 1, 0, stickyCanvas.width, stickyCanvas.height);
+                stickyCtx.drawImage(stickyCanvas, edge - 2, 0, 1, stickyCanvas.height, edge - 1, 0, stickyCanvas.width - edge + 1, stickyCanvas.height);
+                stickyCtx.restore();
+            } else {
+                stickyCtx.drawImage(img, 0, 0, stickyW, TEXTURE_HEIGHT, 0, 0, stickyW, TEXTURE_HEIGHT);
+            }
+
+            // Behind it the score's background, fading out before the cursor.
+            stickyCtx.globalCompositeOperation = 'destination-over';
             stickyCtx.fillStyle = SCORE_BG_COLOR;
             stickyCtx.fillRect(0, 0, stickyW - 30, TEXTURE_HEIGHT);
 
@@ -497,8 +564,6 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
             gradient.addColorStop(1, 'rgba(136, 136, 136, 0)');
             stickyCtx.fillStyle = gradient;
             stickyCtx.fillRect(stickyW - 30, 0, 30, TEXTURE_HEIGHT);
-
-            stickyCtx.drawImage(img, 0, 0, stickyW, TEXTURE_HEIGHT, 0, 0, stickyW, TEXTURE_HEIGHT);
         }
 
         const stickyContainer = new PIXI.Container();
@@ -531,6 +596,7 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
             placeAt: tick => tickToGlobalX(measureDataRef.current, tick),
             staves,
             overlay: appRef.current.stage,
+            room: stripHead ? STRIP_ROOM_SPACES * space : undefined,
         });
 
         // The metronome's wave spans the staff, top line to bottom line; it and the cursor stay on top.
@@ -547,8 +613,18 @@ export const SaxoScoreView: React.FC<{ fill?: boolean }> = ({ fill }) => {
 
         setLoadingMsg('');
 
-        seek(0);
+        if (!again) seek(0);
     };
+
+    // The notation's size, changed in the ⚙ settings: the page is laid out again as it stands.
+    useEffect(() => {
+        if (notationSizeRef.current === saxoNotationSize) return;
+        notationSizeRef.current = saxoNotationSize;
+        const loaded = loadedRef.current;
+        if (loaded && hiddenSvgRef.current) void processSvgToPixi(loaded.svg, hiddenSvgRef.current, loaded.timemap, true);
+        // processSvgToPixi reads only refs and stable setters (see the load above).
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [saxoNotationSize]);
 
     const stepIndex = LOADING_STEPS.indexOf(loadingMsg);
     const isError = loadingMsg.startsWith('Error');

@@ -90,8 +90,12 @@ Everything a session's record says is made from its **log** alone: every key jud
 - `hit` — at the tick played; in rhythm, `offset` is the distance from the note's own tick (+ late);
   `scored` marks the hit that makes its note one of the notes right the first time.
 - `wrong` — at the tick played. `miss` — at the note's tick.
-- `vel` is the key's velocity; `want` the level the score asks for at that note.
+- `vel` is the key's velocity; `want` the level the score asks for at that note. A practice
+  answer is one hit for all its keys: `vel` is their mean, and for a chord `vels` each key's
+  (`struck`). It is drawn (§4), and nothing is judged from it.
 - Apart from those, each note let go (`logSessionRelease`): how far from its written end.
+- And on the saxophone, the breath (`logSessionBreath`, [breath.ts](../src/utils/breath.ts)):
+  `{ tick, level, fresh? }`, the level from that tick on. It is drawn, not judged (§4).
 
 The counters in the header (`sessionStats`, [StatsContext.tsx](../src/context/StatsContext.tsx)) are
 what is shown while playing; they are fed by the same call as the log (`count` in `useGameLogic`),
@@ -158,13 +162,37 @@ playing go the same way?
   falls through a diminuendo where single notes jump about. Behind it, dashed, **what the score
   asks** (`askedContour`): flat from marking to marking, and under a hairpin a slope — towards the
   marking that follows it when that lies the way the hairpin goes, else one step — or a ring for a
-  note's own level. Drawn only when the instrument sends velocities that vary.
+  note's own level. Drawn only when the instrument sends velocities that vary. After Practice,
+  which has no wave, the same strip is on bars of its own, numbered: each answer at the note it
+  was waited for at, a chord's keys one over another (`keyVelocities`).
+- **The saxophone's breath** ([breath.ts](../src/utils/breath.ts)) takes the place of the dots
+  when the controller says how hard it is blown, in Rhythm under the wave and after Practice on
+  bars of its own. A wind player's dynamics are in the air through a note, not in how its key
+  went down.
+  - *Kept* by [useBreathLog.ts](../src/hooks/useBreathLog.ts), mounted with the results, while a
+    piece plays on the saxophone: every message (`subscribeMidiBreath`), at
+    `playedTicks(arrival)` — the tick the judge puts keys at. The level is said once more as play
+    starts, as it stops, and as the piece ends: a level held sends no message.
+  - *Steps.* Each level stands until the next message. `breathLines` draws a point a pixel, the
+    mean over it, so a held level is a flat line and a change a step.
+  - *Practice.* The transport stands still at each note, so everything blown in a wait arrives
+    at one tick; `addBreath` keeps the last: the level the music moved on at. A wait takes no
+    room on the bars. (The transport runs a moment past the note before it is put back on it:
+    a tick a little behind the last is the same line, and what was kept past it goes.)
+  - *A new line* (`fresh`) where play starts, and where the music is not where the time since
+    the last message could have taken it (`placeBreath`, as `syncJudge` reckons a jump): a seek,
+    a loop coming round.
+  - Not judged, not stored: `judgeDynamics` goes by velocities, and `SessionRecord` has no
+    breath. A session keeps at most `BREATH_MAX` samples, the newest. The saxophone only — a
+    keyboard's aftertouch and volume pedal are the same messages. Drawn when the level moved and
+    kept being said (`hasBreath`: a stray message or a few is not a breath), up to the piece's
+    end; else the velocities, as before.
 - **Hairpins** (`<hairpin form="cres|dim">`, `timemap.hairpins`) are read and drawn; the judging
   still goes by the markings alone, so a crescendo that ends on no marking is seen, not counted.
   None of the bundled scores has one: they come with scores brought in.
 
 Twelve of the bundled piano scores engrave dynamics, and the grooves carry a level on every note.
-`npm run check:engine`.
+`npm run check:engine`; the breath, `npm run check:session`.
 
 ---
 

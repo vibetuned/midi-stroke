@@ -3,12 +3,13 @@ import { createPortal } from 'react-dom';
 import { isTrackActiveForHand, useGame } from '../context/game';
 import { useStats } from '../context/stats';
 import type { TimemapData } from '../utils/timemap';
-import { sessionPlaying, takeFinishedSession, type SessionEvent } from '../utils/sessionLog';
+import { keyVelocities, sessionPlaying, takeFinishedSession, type SessionEvent } from '../utils/sessionLog';
 import {
     compareSessions, countNotes, formatPlayed, hitMs, musicSpan, summarizeSession, type SessionRecord,
 } from '../utils/sessionResults';
 import { PRESS, grade } from '../games/judge';
-import { askedContour, velocityTrend } from '../utils/dynamics';
+import { askedContour, velocityTrend, type AskedSegment } from '../utils/dynamics';
+import { breathLines, hasBreath, type BreathSample } from '../utils/breath';
 import { beatsAt, pulseTicksOf, swingAt } from '../utils/metronomeBeat';
 import { effectiveBpm } from '../utils/tempo';
 import { drumScoreLoops } from '../utils/drumGrid';
@@ -18,7 +19,9 @@ import { songFileName } from '../utils/localScores';
 import { usePlayStart } from '../hooks/usePlayToggle';
 import { useSongNeighbours } from '../hooks/useSongNeighbours';
 import { useMobileLayout } from '../hooks/useMobileLayout';
+import { useBreathLog } from '../hooks/useBreathLog';
 import { cardStyle, closeStyle } from './dialogStyles';
+import { HandSelector } from './HandSelector';
 
 /**
  * The end of a piece: its session recorded, and the results shown — the
@@ -26,8 +29,14 @@ import { cardStyle, closeStyle } from './dialogStyles';
  * a strip of the whole piece, and the visual metronome's wave for the whole
  * piece with a dot for every key played, coloured by how close it was — and
  * under it, on the same bars, how hard each key was struck, against the
- * dynamics the score engraves where it has some — then ↺ Replay or Play
- * next, and after Practice, Rhythm: the same piece again, timed.
+ * dynamics the score engraves where it has some (after Practice, which has
+ * no wave, on bars of its own) — then ↺ Replay or Play
+ * next, and after Practice, Rhythm: the same piece again, timed. On the
+ * piano the hands are beside ↺ Replay (HandSelector.tsx): the right hand
+ * done, the left is one press away, or both.
+ *
+ * On the saxophone, with a controller that says how hard it is blown, the
+ * strip is the breath through the whole piece instead (utils/breath.ts).
  *
  * Mounted once in each app (piano, saxophone, drums). A drum pattern loops
  * on: each pass is recorded, but there is no end to show. Learn by ear has
@@ -41,6 +50,8 @@ interface Result {
     /** This song's sessions before this one, in this mode. */
     previous: SessionRecord[];
     events: SessionEvent[];
+    /** The saxophone's breath through the session (utils/breath.ts); empty otherwise. */
+    breath: BreathSample[];
     timemap: TimemapData;
     /** The beat the wave swings in (utils/metronomeBeat.ts pulseTicksOf). */
     beatTicks: number;
@@ -69,6 +80,8 @@ export const SessionResults: React.FC = () => {
 
     // Time is counted while playing (utils/sessionLog.ts).
     useEffect(() => { sessionPlaying(isPlaying); }, [isPlaying]);
+    // The saxophone's breath is kept while playing.
+    useBreathLog();
 
     // The piece has ended, or a drum pattern has come round: the session was
     // set aside at that moment (hooks/useFinishSession.ts) — its record is
@@ -98,7 +111,7 @@ export const SessionResults: React.FC = () => {
             const map = scoreTempo, slider = tempo;
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setResult({
-                song: selectedSong, mode, record, previous, events: done.events, timemap,
+                song: selectedSong, mode, record, previous, events: done.events, breath: done.breath, timemap,
                 beatTicks: pulseTicksOf(timemap.meter, tempo), bpmAt: tick => effectiveBpm(map, tick, slider),
             });
         }
@@ -176,6 +189,7 @@ const ResultsDialog: React.FC<{
     onLoop: ((range: LoopRange) => void) | null;
 }> = ({ result, nextTarget, onClose, onRhythm, onReplay, onNext, onLoop }) => {
     const { songName } = useSongNeighbours();
+    const { instrument } = useGame();
     const phone = useMobileLayout();
     const { record, previous, mode } = result;
     const rhythm = mode === 'rhythm';
@@ -209,9 +223,49 @@ const ResultsDialog: React.FC<{
     const timing = record.timing;
     const { grades, release, dynamics } = record;
     const timed = grades ? grades.perfect + grades.good + grades.ok : 0;
-    // How hard the keys were struck is worth drawing when the instrument says, and it varies.
-    const velocities = useMemo(() => result.events.filter(e => e.kind !== 'miss' && e.vel !== undefined).map(e => e.vel!), [result.events]);
-    const showVelocity = rhythm && velocities.length >= 3 && Math.max(...velocities) - Math.min(...velocities) >= 4;
+    // The saxophone's breath is worth drawing when the controller says, and keeps saying (utils/breath.ts hasBreath)…
+    const breath = useMemo(
+        () => (hasBreath(result.breath) ? breathLines(result.breath, result.beatTicks / PX_PER_BEAT, span.start - result.beatTicks / 2, span.end) : []),
+        [result.breath, result.beatTicks, span],
+    );
+    const showBreath = breath.length > 0;
+    // …and so is how hard the keys were struck, where there is no breath to draw.
+    const velocities = useMemo(() => result.events.filter(e => e.kind !== 'miss').flatMap(keyVelocities), [result.events]);
+    const showVelocity = !showBreath && velocities.length >= 3 && Math.max(...velocities) - Math.min(...velocities) >= 4;
+    // The strip that scrolls — the wave, or after Practice the breath or the dynamics — is what the mistakes' strip shows a window of.
+    const scrolls = rhythm ? 'wave' : showBreath ? 'breath' : showVelocity ? 'dynamics' : null;
+    const asksDynamics = (result.timemap.dynamics?.length ?? 0) > 0 || (result.timemap.hairpins?.length ?? 0) > 0;
+    const dynamicsLegend = (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
+            <h3
+                style={headingStyle}
+                title={(rhythm
+                    ? 'Under the wave, on the same bars: how hard each key was struck — higher is louder — and a line through them, smoothed: it rises through a crescendo and falls through a diminuendo.'
+                    : 'How hard each key was struck, over the bars of the piece — higher is louder — and a line through them, smoothed: it rises through a crescendo and falls through a diminuendo. Practice waits for each note, so each key is at its note, however long it took.')
+                    + ' Where the score engraves dynamics, what it asks for is drawn behind, dashed — flat from marking to marking, sloping under a hairpin: compare the shape, not the height — every keyboard is loud in its own way.'}
+            >
+                Dynamics
+            </h3>
+            <Legend color="white" ring="var(--color-accent)" label="how hard you played" />
+            <LineLegend color="var(--color-accent)" label="its rise and fall" />
+            {(asksDynamics || result.events.some(e => e.want !== undefined)) && <LineLegend color="#a78bfa" dashed label="what the score asks" />}
+        </div>
+    );
+    const breathLegend = (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
+            <h3
+                style={headingStyle}
+                title={(rhythm
+                    ? 'Under the wave, on the same bars: how hard you were blowing, as your controller reported it — higher is louder. The attack of each note, how evenly it was held, how it was let go.'
+                    : 'How hard you were blowing, as your controller reported it, over the bars of the piece — higher is louder. Practice waits for each note, and the waiting is left out: this is your breath while the music moved, and at each note the level it moved on at.')
+                    + (asksDynamics ? ' What the score asks for is drawn behind, dashed — flat from marking to marking, sloping under a hairpin: compare the shape, not the height — every controller is loud in its own way.' : '')}
+            >
+                Breath
+            </h3>
+            <LineLegend color="var(--color-accent)" label="how hard you blew" />
+            {asksDynamics && <LineLegend color="#a78bfa" dashed label="what the score asks" />}
+        </div>
+    );
     const tiles: Tile[] = [
         {
             value: `${pct(record.precision)}%`, name: 'Precision', highlight: true,
@@ -298,11 +352,11 @@ const ResultsDialog: React.FC<{
 
                 <section style={sectionStyle}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
-                        <h3 style={headingStyle} title="Where the mistakes were, over the whole piece. Click it to see that part of the wave below.">Mistakes</h3>
+                        <h3 style={headingStyle} title={`Where the mistakes were, over the whole piece.${scrolls ? ` Click it to see that part of the ${scrolls} below.` : ''}`}>Mistakes</h3>
                         <Legend color={RED} label="wrong" />
                         {rhythm && <Legend color={ORANGE} label="missed" />}
                     </div>
-                    <MistakeStrip events={result.events} span={span} view={rhythm ? view : null} onSeek={rhythm ? seekWave : undefined} />
+                    <MistakeStrip events={result.events} span={span} view={scrolls ? view : null} onSeek={scrolls ? seekWave : undefined} />
                 </section>
 
                 {rhythm && (
@@ -322,26 +376,27 @@ const ResultsDialog: React.FC<{
                         </div>
                         <div ref={waveRef} onScroll={syncView} style={{ overflowX: 'auto', overflowY: 'hidden', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)' }}>
                             <WaveStrip result={result} span={span} height={phone ? 84 : 104} />
+                            {showBreath && <BreathStrip result={result} span={span} lines={breath} height={phone ? 58 : 72} />}
                             {showVelocity && <VelocityStrip result={result} span={span} height={phone ? 58 : 72} />}
                         </div>
-                        {showVelocity && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
-                                <h3
-                                    style={headingStyle}
-                                    title="Under the wave, on the same bars: how hard each key was struck — higher is louder — and a line through them, smoothed: it rises through a crescendo and falls through a diminuendo. Where the score engraves dynamics, what it asks for is drawn behind, dashed — flat from marking to marking, sloping under a hairpin: compare the shape, not the height — every keyboard is loud in its own way."
-                                >
-                                    Dynamics
-                                </h3>
-                                <Legend color="white" ring="var(--color-accent)" label="how hard you played" />
-                                <LineLegend color="var(--color-accent)" label="its rise and fall" />
-                                {(result.events.some(e => e.want !== undefined) || (result.timemap.hairpins?.length ?? 0) > 0)
-                                    && <LineLegend color="#a78bfa" dashed label="what the score asks" />}
-                            </div>
-                        )}
+                        {showBreath && breathLegend}
+                        {showVelocity && dynamicsLegend}
                     </section>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', flexWrap: 'wrap' }}>
+                {/* Practice has no wave: the breath, or the dynamics, on bars of its own. */}
+                {!rhythm && (showBreath || showVelocity) && (
+                    <section style={sectionStyle}>
+                        {showBreath ? breathLegend : dynamicsLegend}
+                        <div ref={waveRef} onScroll={syncView} style={{ overflowX: 'auto', overflowY: 'hidden', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)' }}>
+                            {showBreath
+                                ? <BreathStrip result={result} span={span} lines={breath} height={phone ? 76 : 90} numbered />
+                                : <VelocityStrip result={result} span={span} height={phone ? 76 : 90} numbered />}
+                        </div>
+                    </section>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                     {onRhythm && (
                         <button onClick={onRhythm} title="Switch to Rhythm and play this piece again from the start: it plays on in time, and scores your timing" style={buttonStyle(false, true)}>Rhythm</button>
                     )}
@@ -354,7 +409,14 @@ const ResultsDialog: React.FC<{
                             ⟲ Loop {missedBars}
                         </button>
                     )}
-                    <button onClick={onReplay} title="Play this piece again from the start" style={buttonStyle(false, true)}>↺ Replay</button>
+                    {/* The hands, and the button they are for, kept together where the row wraps. The header
+                        above says which hands this session was played with; these are the next one's. */}
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                        {instrument === 'piano' && (
+                            <HandSelector compact hint="for what is played next: ↺ Replay, and the buttons beside it. The same choice as in the play bar" />
+                        )}
+                        <button onClick={onReplay} title="Play this piece again from the start" style={buttonStyle(false, true)}>↺ Replay</button>
+                    </span>
                     <button
                         onClick={() => onNext?.()}
                         disabled={!onNext}
@@ -550,12 +612,19 @@ const WaveStrip = memo(function WaveStrip({ result, span, height }: { result: Re
  * through a diminuendo. Where the score asks for a level — a marking under
  * the staff, a hairpin, a velocity on each note of a groove — that is drawn
  * behind: a dashed line flat from marking to marking and sloping under a
- * hairpin, a ring for a note's own level.
+ * hairpin, a ring for a note's own level. After Practice, which has no wave,
+ * it is on bars of its own, `numbered`: each answer at the note it was
+ * waited for at, a chord's keys one over another.
  */
-const VelocityStrip = memo(function VelocityStrip({ result, span, height }: { result: Result; span: { bars: number[]; start: number; end: number }; height: number }) {
+const VelocityStrip = memo(function VelocityStrip({ result, span, height, numbered }: {
+    result: Result;
+    span: { bars: number[]; start: number; end: number };
+    height: number;
+    numbered?: boolean;
+}) {
     const { beatTicks, events, timemap } = result;
     const { width, xAt, inPiece } = stripGeometry(span, beatTicks);
-    const top = 8, bottom = height - 8;
+    const top = numbered ? 24 : 8, bottom = height - 8;
     const yAt = (vel: number) => bottom - (Math.max(0, Math.min(127, vel)) / 127) * (bottom - top);
     const bars = span.bars.filter(b => b >= span.start && b < span.end);
     const marks = timemap.dynamics ?? [];
@@ -565,20 +634,22 @@ const VelocityStrip = memo(function VelocityStrip({ result, span, height }: { re
     const perNote = marks.length === 0
         ? events.filter(e => e.kind === 'hit' && e.want !== undefined && e.offset !== undefined && inPiece(e.tick))
         : [];
-    const played = events.filter(e => e.kind !== 'miss' && e.vel !== undefined && inPiece(e.tick));
+    // A dot a key: a practice answer that was a chord is each of its keys.
+    const played = events.filter(e => e.kind !== 'miss' && inPiece(e.tick))
+        .flatMap(e => keyVelocities(e).map(vel => ({ tick: e.tick, vel, wrong: e.kind === 'wrong' })));
     // The playing's own line: a beat either side, broken where two bars pass with nothing played.
     const barTicks = span.bars.length > 2 ? span.bars[2] - span.bars[1] : 4 * beatTicks;
     // (Drawn once: the strip is memoised, and scrolling it changes nothing here.)
     const trend = velocityTrend(events.filter(e => inPiece(e.tick)), beatTicks, 2 * barTicks);
     return (
-        <svg width={width} height={height} style={{ display: 'block', borderTop: '1px solid rgba(255,255,255,0.08)' }} role="img" aria-label="How hard each key was struck, over the whole piece">
-            {bars.map(b => <line key={b} x1={xAt(b)} x2={xAt(b)} y1={0} y2={height} stroke="rgba(255,255,255,0.08)" />)}
-            {asked.map((sg, i) => (
-                <g key={i}>
-                    <line x1={xAt(sg.start)} x2={xAt(sg.end)} y1={yAt(sg.from)} y2={yAt(sg.to)} stroke="#a78bfa" strokeOpacity={0.7} strokeWidth={2} strokeDasharray="5 4" />
-                    {sg.label && <text x={xAt(sg.start) + 3} y={Math.max(11, yAt(sg.from) - 4)} fill="#a78bfa" fontSize="11" fontStyle="italic" fontWeight="700">{sg.label}</text>}
+        <svg width={width} height={height} style={{ display: 'block', borderTop: numbered ? undefined : '1px solid rgba(255,255,255,0.08)' }} role="img" aria-label="How hard each key was struck, over the whole piece">
+            {bars.map((b, i) => (
+                <g key={b}>
+                    <line x1={xAt(b)} x2={xAt(b)} y1={numbered ? 14 : 0} y2={height} stroke={numbered ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.08)'} />
+                    {numbered && <text x={xAt(b) + 4} y={13} fill="#6b6b78" fontSize="10">{i + 1}</text>}
                 </g>
             ))}
+            <AskedLines asked={asked} xAt={xAt} yAt={yAt} labelTop={numbered ? 26 : 11} />
             {perNote.map((e, i) => (
                 <circle key={`w${i}`} cx={xAt(e.tick - e.offset!)} cy={yAt(e.want!)} r={4} fill="none" stroke="#a78bfa" strokeOpacity={0.8} strokeWidth={1.4} />
             ))}
@@ -587,8 +658,62 @@ const VelocityStrip = memo(function VelocityStrip({ result, span, height }: { re
                     fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeOpacity={0.9} />
             ))}
             {played.map((e, i) => (
-                <circle key={i} cx={xAt(e.tick)} cy={yAt(e.vel!)} r={2.4}
-                    fill={e.kind === 'wrong' ? RED : 'white'} stroke={e.kind === 'wrong' ? RED : 'var(--color-accent)'} strokeWidth={1} fillOpacity={0.85} />
+                <circle key={i} cx={xAt(e.tick)} cy={yAt(e.vel)} r={2.4}
+                    fill={e.wrong ? RED : 'white'} stroke={e.wrong ? RED : 'var(--color-accent)'} strokeWidth={1} fillOpacity={0.85} />
+            ))}
+        </svg>
+    );
+});
+
+/** What the score asks for, behind a strip: dashed, flat from marking to marking and sloping under a hairpin, each marking by its line. */
+const AskedLines: React.FC<{ asked: AskedSegment[]; xAt: (tick: number) => number; yAt: (level: number) => number; labelTop?: number }> = ({ asked, xAt, yAt, labelTop = 11 }) => (
+    <>
+        {asked.map((sg, i) => (
+            <g key={i}>
+                <line x1={xAt(sg.start)} x2={xAt(sg.end)} y1={yAt(sg.from)} y2={yAt(sg.to)} stroke="#a78bfa" strokeOpacity={0.7} strokeWidth={2} strokeDasharray="5 4" />
+                {sg.label && <text x={xAt(sg.start) + 3} y={Math.max(labelTop, yAt(sg.from) - 4)} fill="#a78bfa" fontSize="11" fontStyle="italic" fontWeight="700">{sg.label}</text>}
+            </g>
+        ))}
+    </>
+);
+
+/**
+ * How hard the saxophone was blown, over the whole piece: the breath its
+ * controller reported, as lines (utils/breath.ts breathLines) with the air
+ * under them filled — on the bars of the wave above it, or after Practice,
+ * which has no wave, on bars of its own, `numbered`. What the score asks for
+ * is drawn behind, as under the velocities. Drawn once: scrolling it changes
+ * nothing here.
+ */
+const BreathStrip = memo(function BreathStrip({ result, span, lines, height, numbered }: {
+    result: Result;
+    span: { bars: number[]; start: number; end: number };
+    lines: Array<Array<{ tick: number; level: number }>>;
+    height: number;
+    numbered?: boolean;
+}) {
+    const { beatTicks, timemap } = result;
+    const { width, xAt } = stripGeometry(span, beatTicks);
+    const top = numbered ? 24 : 8, bottom = height - 8;
+    const yAt = (level: number) => bottom - (Math.max(0, Math.min(127, level)) / 127) * (bottom - top);
+    const bars = span.bars.filter(b => b >= span.start && b < span.end);
+    const asked = askedContour(timemap.dynamics ?? [], timemap.hairpins ?? [], span);
+    const points = (line: Array<{ tick: number; level: number }>) => line.map(p => `${xAt(p.tick).toFixed(1)},${yAt(p.level).toFixed(1)}`).join(' ');
+    return (
+        <svg width={width} height={height} style={{ display: 'block', borderTop: numbered ? undefined : '1px solid rgba(255,255,255,0.08)' }} role="img" aria-label="How hard you were blowing, over the whole piece">
+            <line x1={STRIP_PAD} x2={width - STRIP_PAD} y1={bottom} y2={bottom} stroke="var(--color-accent)" strokeOpacity={0.2} />
+            {bars.map((b, i) => (
+                <g key={b}>
+                    <line x1={xAt(b)} x2={xAt(b)} y1={numbered ? 14 : 0} y2={numbered ? bottom : height} stroke={numbered ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.08)'} />
+                    {numbered && <text x={xAt(b) + 4} y={13} fill="#6b6b78" fontSize="10">{i + 1}</text>}
+                </g>
+            ))}
+            <AskedLines asked={asked} xAt={xAt} yAt={yAt} labelTop={numbered ? 26 : 11} />
+            {lines.map((line, i) => (
+                <g key={i}>
+                    <polygon points={`${xAt(line[0].tick).toFixed(1)},${bottom} ${points(line)} ${xAt(line[line.length - 1].tick).toFixed(1)},${bottom}`} fill="var(--color-accent)" fillOpacity={0.16} />
+                    <polyline points={points(line)} fill="none" stroke="var(--color-accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeOpacity={0.9} />
+                </g>
             ))}
         </svg>
     );

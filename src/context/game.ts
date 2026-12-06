@@ -4,6 +4,7 @@ import type { TempoMap } from '../utils/tempo';
 import type { PlaybackTarget } from '../utils/playback';
 import type { LoopRange } from '../utils/loopRange';
 import type { ScrollAnchor } from '../utils/placeMeasures';
+import type { SaxoNotationSize } from '../utils/remembered';
 
 /**
  * The game state every app shares — transport, tempo, mode, the loaded
@@ -105,6 +106,10 @@ export interface GameState {
      *  (utils/remembered.ts SAXO_INPUT_TRANSPOSE_SEMITONES), chosen in the ⚙ settings. */
     saxoInputTranspose: number;
     setSaxoInputTranspose: (semitones: number) => void;
+    /** Saxophone: how large the notation is drawn, as a percentage of the size that fills its
+     *  band (utils/remembered.ts SaxoNotationSize). A ⚙ setting, remembered; three quarters until changed. */
+    saxoNotationSize: SaxoNotationSize;
+    setSaxoNotationSize: (size: SaxoNotationSize) => void;
     /** Bars chosen on the minimap (null = the whole piece): looped in rhythm
      *  and practice, the melody to learn by ear. Cleared by a new score. */
     loopRange: LoopRange | null;

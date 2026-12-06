@@ -9,11 +9,13 @@
  * roll — arrived as one, and a pad struck again within a frame of its
  * release made no sound at all.
  *
- * Now there is one connection, opened on first use, and two ways to listen:
+ * Now there is one connection, opened on first use, and three ways to listen:
  *   - the state (held notes, last note, devices, breath, sax keys), for
  *     display — hooks/useMidi.ts useMidi();
  *   - note-on / note-off events, one call per message, for anything that
- *     must react to every key — hooks/useMidi.ts useMidiNotes().
+ *     must react to every key — hooks/useMidi.ts useMidiNotes();
+ *   - breath messages, one call per message with the time it arrived, for
+ *     the saxophone's breath through a session — subscribeMidiBreath().
  *
  * Messages arrive from Web MIDI in a browser, or from the Tauri desktop
  * shell's native bridge, whose webviews have no Web MIDI (src-tauri main.rs):
@@ -60,12 +62,24 @@ let state: MidiState = {
     breath: 0,
     saxKeys: [],
 };
+/** A breath message: the level (0–127), and performance.now() when it arrived. */
+export type MidiBreathListener = (level: number, at: number) => void;
+
 const stateListeners = new Set<() => void>();
 const noteListeners = new Set<MidiNoteListener>();
+const breathListeners = new Set<MidiBreathListener>();
 
 function update(patch: Partial<MidiState>): void {
     state = { ...state, ...patch };
     stateListeners.forEach(fn => fn());
+}
+
+/** A breath message: the state for the meter, and every message — a level sent again too — for whoever keeps them. */
+function breath(level: number): void {
+    if (state.breath !== level) update({ breath: level });
+    if (breathListeners.size === 0) return;
+    const at = performance.now();
+    breathListeners.forEach(fn => fn(level, at));
 }
 
 /** Decode one channel-voice message. Exported for the tests. */
@@ -92,10 +106,10 @@ export function handleMidiBytes(status: number, data1: number, data2: number): v
         noteListeners.forEach(l => l.onNoteOff?.(data1, at));
     } else if (command === 0xb0 && (data1 === 2 || data1 === 7 || data1 === 11)) {
         // Control Change — breath. `data1` is the controller number.
-        if (state.breath !== data2) update({ breath: data2 });
+        breath(data2);
     } else if (command === 0xd0) {
         // Channel pressure: some wind controllers send breath here, in data1.
-        if (state.breath !== data1) update({ breath: data1 });
+        breath(data1);
     } else if (command === 0xb0 && data1 === 14) {
         if (!state.saxKeys.includes(data2)) update({ saxKeys: [...state.saxKeys, data2].sort((a, b) => a - b) });
     } else if (command === 0xb0 && data1 === 15) {
@@ -188,4 +202,11 @@ export function subscribeMidiNotes(listener: MidiNoteListener): () => void {
     start();
     noteListeners.add(listener);
     return () => { noteListeners.delete(listener); };
+}
+
+/** Called for every breath message, in order: unlike the state's `breath`, none is merged into the next. */
+export function subscribeMidiBreath(listener: MidiBreathListener): () => void {
+    start();
+    breathListeners.add(listener);
+    return () => { breathListeners.delete(listener); };
 }

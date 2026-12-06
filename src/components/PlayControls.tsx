@@ -6,6 +6,7 @@ import * as Tone from 'tone';
 import { LoopChip } from './LoopRangeSelector';
 import { usePracticeFlow } from '../hooks/usePracticeFlow';
 import { SettingsButton } from './SettingsDialog';
+import { HandSelector } from './HandSelector';
 import { usePlayToggle } from '../hooks/usePlayToggle';
 
 export const PlayControls: React.FC = () => {
@@ -235,42 +236,7 @@ export const PlayControls: React.FC = () => {
 
             {/* Hand Selection — piano only, at the right, the modes' mirror. Drums never
                 see this control. By ear it gives way to the ear panel's own treble / bass choice. */}
-            {instrument === 'piano' && !byEar && (
-                <div style={{
-                    display: 'flex',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    borderRadius: '20px',
-                    padding: '4px',
-                    marginLeft: '1rem',
-                }}>
-                    {(['left', 'both', 'right'] as const).map(hand => {
-                        const active = handSelection === hand;
-                        const label = hand === 'left' ? 'L' : hand === 'right' ? 'R' : 'L+R';
-                        const title = hand === 'left' ? 'Left hand only' : hand === 'right' ? 'Right hand only' : 'Both hands';
-                        return (
-                            <button
-                                key={hand}
-                                onClick={() => setHandSelection(hand)}
-                                title={title}
-                                style={{
-                                    background: active ? 'var(--color-accent)' : 'transparent',
-                                    color: active ? 'white' : 'var(--color-text-secondary)',
-                                    border: 'none',
-                                    borderRadius: '16px',
-                                    padding: '0.5rem 0.9rem',
-                                    fontSize: '0.85rem',
-                                    fontWeight: 600,
-                                    cursor: 'pointer',
-                                    transition: 'all 0.2s',
-                                    minWidth: '2.5rem',
-                                }}
-                            >
-                                {label}
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
+            {instrument === 'piano' && !byEar && <HandSelector style={{ marginLeft: '1rem' }} />}
         </div>
     );
 };
